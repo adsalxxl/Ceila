@@ -10,6 +10,8 @@
 .bench h1 { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 .bench-row { display: flex; align-items: center; justify-content: space-between; padding-inline: calc(var(--edge) - 0.75rem); }
 .bench-piece { position: relative; flex: 1; min-block-size: 0; }
+/* No shadow ends in a line. */
+.bench-piece canvas { mask-image: linear-gradient(#000 calc(100% - 0.6rem), transparent); }
 /* The chain of a necklace goes on past the top and fades out below the header. */
 [data-base='necklace'] .bench-piece { margin-block-start: calc(var(--head) * -0.6); }
 [data-base='necklace'] .bench-piece canvas { mask-image: linear-gradient(transparent 1rem, #000 5rem calc(100% - 1.75rem), transparent); }
