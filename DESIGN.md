@@ -99,3 +99,10 @@ export const BASES   // [{ id:'bag-charm'|'bracelet'|'necklace'|'phone-strap', n
 Stills: `public/products/<slug>-1.webp`, `-2.webp` (1200x1500, transparent, soft contact shadow in the alpha) for each product
 in `src/data/products.json` with `"image": "render"`. Loose pieces: `public/pieces/<id>-<colour>.webp` (320x320, transparent).
 `public/products/hero-still.webp` and `hero-still-phone.webp`: the hero strand without letters, for the first paint and as fallback.
+
+## Decisions
+- Display face: **Rozha One**. Set next to the wordmark it is the closest relative: the same ball terminals on c, a and r,
+  the same strong thick and thin, and narrower than Chonburi and Yeseva One, so headlines can be set larger.
+  Letter beads should use it too, so that the strand, the headlines and the logo speak with one voice.
+- `package.json` and `vite.config.js` belong to the site builder; scripts and dev dependencies may be added to them.
+  Pages are written by `site/pages.js` and served as virtual files; `strand-lab.html` keeps working as a plain file in dev.
