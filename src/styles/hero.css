@@ -1,1 +1,82 @@
-/* The home hero. */
+/* The home hero: the table, the necklace, and the words inside its loop.
+   Everything hangs on four numbers per window: --h its height, --w the width of the loop, --cx its middle, --name the
+   line the name lies on. The canvas and the server's picture (site/hero.js) both read them, so neither can drift. */
+.hero {
+  --shape: wide;
+  --h: max(100svh, 35rem);
+  --w: min(0.92 * var(--h), 72vw);
+  --cx: 50%;
+  --name: calc(var(--h) - 0.315 * var(--w) - 0.02 * var(--h));
+  --size: calc(0.083 * var(--w));
+  position: relative; isolation: isolate; block-size: var(--h); overflow: clip; color: var(--wine);
+}
+.hero-loop { position: absolute; inset-block-start: var(--name); left: calc(var(--cx) - var(--w) / 2); inline-size: var(--w); block-size: 0; z-index: 1; }
+.still { display: none; position: absolute; left: 0; top: 0; inline-size: 100%; block-size: auto; max-inline-size: none; overflow: visible; pointer-events: none; }
+.still-wide { display: block; }
+.is-live .still { display: none; }
+
+/* The table */
+.hero-table { position: absolute; inset: 0; z-index: 0; background: linear-gradient(115deg, #fdeeec 0%, #fbe5e2 32%, #f7d8d5 68%, #f2c9c8 100%); }
+.hero-light { position: absolute; inset: 0; mix-blend-mode: multiply; }
+.prop { position: absolute; block-size: auto; max-inline-size: none; display: none; }
+
+/* The words, inside the loop */
+.hero-words { position: absolute; z-index: 2; pointer-events: none; left: calc(var(--cx) - var(--w) / 2); inline-size: var(--w); text-align: center; inset-block-start: calc(var(--name) - 0.545 * var(--w)); }
+.hero h1 { font-size: var(--size); line-height: 1.06; letter-spacing: -0.012em; color: var(--berry); }
+.hero h1 span { display: block; }
+.hero-form { position: absolute; z-index: 3; left: calc(var(--cx) - var(--form) / 2); inline-size: var(--form); --form: min(0.6 * var(--w), 30rem); inset-block-start: calc(var(--name) - 0.305 * var(--w)); }
+.name-bar { display: flex; align-items: center; gap: 0.25rem; padding: 0.3rem; border-radius: 99px; background: var(--pearl); box-shadow: 0 1px 1px rgb(168 60 78 / 0.1), 6px 10px 22px rgb(168 60 78 / 0.16); }
+.name-bar:focus-within { outline: 2px solid var(--berry); outline-offset: 2px; }
+.name-bar input { flex: 1; min-inline-size: 0; block-size: 3rem; padding: 0 0.5rem 0 1.25rem; border: 0; background: none; outline: none; font: 400 1.375rem / 1.2 var(--display); letter-spacing: 0.01em; text-transform: lowercase; color: var(--berry); }
+.name-bar input::placeholder { font: 400 1.0625rem / 1.2 var(--text); letter-spacing: 0; text-transform: none; color: color-mix(in srgb, var(--wine) 82%, var(--pearl)); opacity: 1; line-height: 3rem; }
+.name-bar .btn { flex: none; min-block-size: 3rem; padding: 0.5rem 1.35rem; font-weight: 500; white-space: nowrap; }
+.hero-form .hint { position: absolute; inset-inline: 0; text-align: center; margin-block-start: 0.5rem; }
+.hero-form .hint:not(.is-telling) { inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.hero-form .hint.is-telling { font-weight: 500; }
+
+/* Charms are buttons; the pictures are on the canvas. */
+.swap { position: absolute; z-index: 2; border-radius: 1rem; touch-action: pan-y; }
+.swap-tag { position: absolute; z-index: 2; padding: 0.35rem 0.85rem; border-radius: 99px; background: var(--pearl); font-size: var(--t-small); line-height: 1.4; white-space: nowrap; pointer-events: none; color: var(--wine); transition: opacity 0.4s; animation: appear 0.6s both; }
+.swap-tag::before { content: ''; position: absolute; left: 1.4rem; bottom: 100%; block-size: var(--lead, 1.25rem); border-inline-start: 2px dotted var(--cherry); }
+.swap-tag.is-done { opacity: 0; }
+@keyframes appear { from { opacity: 0; } }
+
+/* On load, once: the beads slide together along the thread and the charms come to rest. */
+@media (prefers-reduced-motion: no-preference) {
+  .still g[style] { animation: together 1.15s cubic-bezier(0.25, 0.75, 0.25, 1) var(--d) both; }
+  @keyframes together { from { transform: translate(var(--x), var(--y)); } to { transform: translate(0, 0); } }
+  .still .sway { animation: sway 2.1s linear both; }
+  @keyframes sway { 0% { transform: rotate(11deg); } 22% { transform: rotate(-7deg); } 44% { transform: rotate(4deg); } 64% { transform: rotate(-2deg); } 82% { transform: rotate(0.8deg); } 100% { transform: rotate(0); } }
+}
+
+/* Tablets upright */
+@media (max-aspect-ratio: 5/4) {
+  .hero { --shape: mid; --w: min(86vw, 0.72 * var(--h)); --name: min(1.16 * var(--w), var(--h) - 0.315 * var(--w) - 1.25rem); --size: calc(0.088 * var(--w)); }
+  .still-wide { display: none; }
+  .still-mid { display: block; }
+  .hero-words { inset-block-start: calc(var(--name) - 0.72 * var(--w)); }
+  .hero-form { --form: min(0.68 * var(--w), 30rem); inset-block-start: calc(var(--name) - 0.43 * var(--w)); }
+}
+/* Phones upright: the field comes below, in reach of the thumb */
+@media (max-width: 599.9px) and (max-aspect-ratio: 5/4) {
+  .hero { --h: max(100svh, 30rem); --shape: tall; --w: min(91vw, 0.66 * var(--h)); --name: min(1.5 * var(--w), var(--h) - 0.33 * var(--w) - 5.6rem); --size: calc(0.133 * var(--w)); }
+  .still-mid { display: none; }
+  .still-tall { display: block; }
+  .hero-words { inset-block-start: calc(var(--name) - 0.56 * var(--w) - 2.02 * var(--size)); }
+  .hero h1 { line-height: 1.01; }
+  .hero h1 span { inline-size: min-content; min-inline-size: 5.6em; margin-inline: auto; text-wrap: balance; max-inline-size: 5.6em; }
+  .hero-form { --form: min(100vw - 2rem, 26rem); inset-block-start: auto; inset-block-end: max(1.25rem, env(safe-area-inset-bottom), (var(--h) - var(--name) - 0.33 * var(--w) - 3.6rem) / 2); }
+  .hero-form .hint { inset-block-end: 100%; margin-block: 0 0.4rem; }
+}
+/* Low and wide: the loop at one side, the words beside it */
+@media (max-height: 559.9px) and (min-aspect-ratio: 5/4) {
+  .hero { --h: max(100svh, 21rem); --shape: wide; --w: min(0.92 * var(--h), 47vw); --cx: 72%; --size: min(0.13 * var(--h), 5.4vw); --words: calc(72vw - var(--w) / 2 - var(--edge) - 1.5rem); }
+  .hero-words { left: var(--edge); inline-size: var(--words); text-align: start; inset-block-start: calc(var(--h) / 2 + var(--head) / 2 - 2.2 * var(--size) - 1rem); }
+  .hero h1 span { white-space: nowrap; }
+  .hero-form { left: var(--edge); --form: min(var(--words), 27rem); inset-block-start: calc(var(--h) / 2 + var(--head) / 2 + 0.25rem); }
+}
+@media (max-width: 359.9px), (min-aspect-ratio: 5/4) and (max-width: 700px) {
+  .name-bar .btn { padding-inline: 1rem; }
+  .name-bar input { padding-inline-start: 0.9rem; font-size: 1.25rem; }
+  .name-bar input::placeholder { font-size: 1rem; }
+}

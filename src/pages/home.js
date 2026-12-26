@@ -1,56 +1,105 @@
 import { T } from '../texts.js'
-import { $, $$, esc, say } from '../lib/shell.js'
-import { HERO_NAME, heroStart, withPiece, withName, readName, encode, nameOf, pieceOf } from '../lib/design.js'
+import { $, say } from '../lib/shell.js'
+import { heroStart, withPiece, withName, readName, encode, nameOf, pieceOf, isLetter, isCharm } from '../lib/design.js'
 import { saveDesign } from '../lib/store.js'
 import { wireName } from '../lib/name-input.js'
-import { mountStage } from '../lib/stage.js'
-import { pieceFigure } from '../lib/figure.js'
+import { mountNecklace } from '../necklace/index.js'
+import { mountFlight } from '../lib/logo-flight.js'
 
-const CLIPS = [['cherry'], ['bow'], ['heart'], ['flower'], ['star'], ['pearl']]
 const hero = $('[data-hero]')
-const el = $('[data-stage]', hero)
+const loop = $('[data-loop]', hero)
 const input = $('#hero-name')
-let design = heroStart()
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-const stage = mountStage(el, { design, view: 'hero', keepStill: !!$('.hero-still', el) })
-const set = (d) => { design = d; stage.set(d); measure() }
-// An emptied field brings the shop's own name back.
-wireName(input, () => design, (d) => set(nameOf(d) ? d : withName(d, HERO_NAME).design))
-if (input.value) input.dispatchEvent(new Event('input')) // the browser kept the name after going back
-
-// The strand gets the room above the words, whatever the window.
-const measure = () => {
-  const box = hero.getBoundingClientRect()
-  const words = $('[data-hero-text]').getBoundingClientRect()
-  const form = $('[data-hero-form]').getBoundingClientRect()
-  // In a low window there is nothing left above the form: the strand hangs beside it, over the headline.
-  const beside = box.height < 520 && form.left > words.left
-  const top = beside ? words.top : Math.min(words.top, form.top)
-  // Wide windows: the ends leave at the sides, above the logo's line. On phones the strand is told where the header
-  // ends, and leaves the window below the logo and the bag.
-  const wide = box.width >= 900
-  const out = wide ? -Math.round(box.width * 0.1) : 0
-  const head = wide || beside ? 0 : Math.round($('.head').getBoundingClientRect().bottom - box.top)
-  stage.insets({ top: Math.max(0, head), right: beside ? Math.round(box.right - form.left) : out, bottom: Math.max(0, Math.round(box.bottom - top) + (wide ? 0 : 10)), left: beside ? 0 : out, clear: beside ? 0 : Math.round(words.top - box.top) })
+// Her necklace, and the one on the table: the shop's own letters lie in front of hers, or have left for the corner.
+const start = heroStart()
+const ours = start.pieces.filter(isLetter).map((p) => ({ ...p, logo: true }))
+const spot = start.pieces.findIndex(isLetter)
+let mine = withName(start, '').design
+const onTable = () => {
+  const at = mine.pieces.findIndex(isLetter)
+  const k = at < 0 ? spot : at
+  return { ...mine, pieces: [...mine.pieces.slice(0, k), ...ours, ...mine.pieces.slice(k)] }
 }
-new ResizeObserver(measure).observe(hero)
-document.fonts?.ready.then(measure)
 
-const clips = $('[data-clips]')
-clips.innerHTML = CLIPS.map(([id, colour]) => `<button type="button" class="clip" data-id="${id}"${colour ? ` data-colour="${colour}"` : ''} aria-label="${esc(pieceOf(id).name)}">${pieceFigure(id, colour)}</button>`).join('')
-clips.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-id]')
-  if (!b) return
-  const next = withPiece(design, b.dataset.id, b.dataset.colour)
-  if (!next) return say(T.name.room(0))
-  set(next.design)
-  say(T.make.addedPiece(pieceOf(b.dataset.id).name))
-})
+let flight
+const neck = mountNecklace(loop, { design: onTable(), shape: 'hero', reducedMotion: calm, paused: true, onPick: (i) => swap(i), onFrame: (dt) => flight?.step(dt), onRest: () => handles() })
+flight = mountFlight({ svg: $('.head .logo'), link: $('.head-logo'), head: $('[data-head]'), hero, loop, neck, first: spot, calm, input })
+
+// The still picture has played its one moment: the canvas goes on from exactly there.
+let live = false
+const takeOver = () => {
+  if (live) return
+  live = true
+  neck.show()
+  hero.classList.add('is-live')
+  handles()
+}
+const played = () => Promise.all([...hero.querySelectorAll('.still')].filter((s) => s.checkVisibility()).flatMap((s) => s.getAnimations({ subtree: true })).map((a) => a.finished.catch(() => {})))
+neck.ready.then(() => (flight.away() ? null : played())).then(takeOver)
+addEventListener('scroll', () => neck.ready.then(takeOver), { once: true, passive: true })
+
+// A tap changes a charm for the next one that is not on the necklace yet.
+const CHARMS = ['cherry', 'bow', 'heart', 'flower', 'star']
+const buttons = []
+let tag
+let used = false
+function swap(i) {
+  const list = onTable().pieces
+  const old = list[i]
+  if (!old || !isCharm(old)) return
+  const worn = list.filter(isCharm).map((p) => p.id)
+  let n = CHARMS.indexOf(old.id)
+  do n = (n + 1) % CHARMS.length; while (worn.includes(CHARMS[n]))
+  const id = CHARMS[n]
+  const j = mine.pieces.filter(isCharm).length && mine.pieces.indexOf(old)
+  mine = { ...mine, pieces: mine.pieces.map((p, k) => (k === j ? { id, colour: pieceOf(id).colours[0].id } : p)) }
+  used = true
+  tag?.classList.add('is-done')
+  neck.setDesign(onTable())
+  handles()
+  say(T.home.swapped(pieceOf(id).name))
+}
+function handles() {
+  if (!live) return
+  neck.charmBoxes().forEach((c, n) => {
+    let b = buttons[n]
+    if (!b) {
+      b = buttons[n] = document.createElement('button')
+      b.type = 'button'
+      b.className = 'swap'
+      b.addEventListener('click', () => swap(+b.dataset.i))
+      loop.append(b)
+    }
+    b.dataset.i = c.i
+    b.setAttribute('aria-label', T.home.swapThis(pieceOf(c.id).name))
+    const w = Math.max(44, c.w), h = Math.max(44, c.h)
+    b.style.cssText = `left:${c.x + (c.w - w) / 2}px;top:${c.y + (c.h - h) / 2}px;width:${w}px;height:${h}px`
+    if (n === 1 && !used) {
+      if (!tag) { tag = document.createElement('span'); tag.className = 'swap-tag'; tag.textContent = T.home.swap; tag.setAttribute('aria-hidden', 'true'); loop.append(tag) }
+      const box = loop.getBoundingClientRect(), room = document.documentElement.clientWidth - box.left - tag.offsetWidth - 12
+      const lead = Math.max(14, c.h * 0.16), x = c.x + c.w / 2 - 23
+      tag.style.cssText = `left:${Math.min(x, room)}px;top:${c.y + c.h + lead + 4}px;--lead:${lead}px`
+    }
+  })
+}
+
+// The name field
+const typed = (d) => {
+  const before = nameOf(mine)
+  mine = d
+  const now = nameOf(d)
+  if (now !== before) neck.setDesign(onTable())
+  flight.typed(!!now)
+  handles()
+}
+wireName(input, () => mine, typed)
+if (input.value) input.dispatchEvent(new Event('input')) // the browser kept the name after going back
 
 $('[data-hero-form]').addEventListener('submit', (e) => {
   e.preventDefault()
   // Our name was only the example: without one of her own the strand goes on without letters.
-  const mine = readName(input.value).letters ? design : withName(design, '').design
   saveDesign(mine)
   location.href = `/make/?d=${encode(mine)}`
 })
+if (import.meta.env.DEV || new URLSearchParams(location.search).has('probe')) window.__hero = { neck, flight }

@@ -19,29 +19,30 @@ function still(shape, tallest) {
   for (const p of list) {
     let [x, y] = at.point(p.s)
     if (y < -tallest * W) continue
+    p.shown = true
     // Before the picture settles the pieces lie a little apart; the farther from the name, the farther.
     const n = Math.min(12, Math.abs(p.s))
     const way = Math.sign(p.s) * (p.charm ? 0 : 0.34 * n)
     const [fx, fy] = at.point(p.s + way)
     const move = way ? ` style="--x:${f(fx - x)}px;--y:${f(fy - y)}px;--d:${Math.round(n * 22)}ms"` : ''
-    const m = metaOf(p.key)
+    const m = metaOf(p.pic)
     if (p.charm) {
       const mid = list.find((q) => !q.charm && Math.abs(q.s) < 0.01)
       y += (p.under ? Math.max(0.1, mid ? (metaOf(mid.key).h / UNIT / 2) * 0.9 : 0) : 0.06) * u
-      shadows.push(`<g transform="translate(${f(x)} ${f(y)})"><use class="sway" href="#${id(p.key, true)}"/></g>`)
-      ;(p.under ? under : over).push(`<g transform="translate(${f(x)} ${f(y)})"><use class="sway" href="#${id(p.key)}"/></g>`)
+      shadows.push(`<g transform="translate(${f(x)} ${f(y)})"><use class="sway" href="#${id(p.pic, true)}"/></g>`)
+      ;(p.under ? under : over).push(`<g transform="translate(${f(x)} ${f(y)})"><use class="sway" href="#${id(p.pic)}"/></g>`)
       continue
     }
     const r = turnOf(p, at.angle(p.s, Math.max(0.35, lengthOf(p) / 2))) * (180 / Math.PI)
     const turn = Math.abs(r) > 0.05 ? ` rotate(${f(r)})` : ''
     const cx = (m.shadow.dx + m.shadow.w / 2) * k, cy = (m.shadow.dy + m.shadow.h / 2) * k
     const fall = p.key.startsWith('spacer') ? `translate(${f(x + cx)} ${f(y + cy)})${turn} translate(${f(-cx)} ${f(-cy)})` : `translate(${f(x)} ${f(y)})`
-    shadows.push(`<g${move}><use href="#${id(p.key, true)}" transform="${fall}"/></g>`)
-    beads.push(`<g${move}><use href="#${id(p.key)}" transform="translate(${f(x)} ${f(y)})${turn}"/></g>`)
+    shadows.push(`<g${move}><use href="#${id(p.pic, true)}" transform="${fall}"/></g>`)
+    beads.push(`<g${move}><use href="#${id(p.pic)}" transform="translate(${f(x)} ${f(y)})${turn}"/></g>`)
   }
   let line = ''
   for (let s = -40; s <= 40; s += 1) { const [x, y] = at.point(s); if (y > -tallest * W) line += `${line ? 'L' : 'M'}${f(x)} ${f(y)}` }
-  const keys = [...new Set(list.map((p) => p.key))]
+  const keys = [...new Set(list.filter((p) => p.shown).map((p) => p.pic))]
   const defs = keys.flatMap((key) => {
     const m = metaOf(key), s = m.shadow
     return [

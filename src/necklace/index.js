@@ -96,7 +96,7 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
     const out = [...b.slice(0, h), ...inner, ...b.slice(b.length - t)].map((p) => {
       if (p.was) return Object.assign(p.was, { gone: true, to: 0 })
       const k = kept.get(p)
-      return k ? Object.assign(k, p, { gone: false, to: k.out ? k.to : 1 }) : fresh(p, 0)
+      return k ? Object.assign(k, p, { pic: k.pic, gone: false, to: k.out ? k.to : 1 }) : fresh(p, 0)
     })
     // Charms by their order: the n-th stays the n-th, a different one is swapped on the same ring.
     charmsNew.forEach((p, n) => {
@@ -104,7 +104,7 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
       let piece
       if (c) {
         const change = c.key !== p.key && c.next !== p.key
-        piece = Object.assign(c, { ...p, key: c.key })
+        piece = Object.assign(c, { ...p, key: c.key, pic: c.pic })
         if (change || c.next) { piece.next = p.key; piece.to = 0 }
         if (c.key === p.key) { piece.next = null; piece.to = 1 }
       } else piece = fresh(p, 0)
@@ -117,7 +117,7 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
   }
 
   const load = (keys) => Promise.all(keys.flatMap((k) => [picture(srcOf(k)).ready, picture(shadowOf(k)).ready]))
-  const need = (rows) => [...new Set(rows.map((p) => p.key))]
+  const need = (rows) => [...new Set(rows.map((p) => p.pic))]
 
   // The place: read only when its size changes.
   function measure() {
@@ -178,7 +178,7 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
       if (p.g !== p.to || p.half !== p.to) {
         const f = 1 - Math.exp(-dt / (p.to ? 0.07 : 0.05))
         p.half += (p.to - p.half) * f; p.g += (p.half - p.g) * f
-        if (Math.abs(p.to - p.g) < 0.002 && Math.abs(p.to - p.half) < 0.002) { p.g = p.half = p.to; if (p.next && !p.to) { p.key = p.next; p.next = null; p.to = 1; p.va = 5 } }
+        if (Math.abs(p.to - p.g) < 0.002 && Math.abs(p.to - p.half) < 0.002) { p.g = p.half = p.to; if (p.next && !p.to) { p.key = p.pic = p.next; p.next = null; p.to = 1; p.va = 5 } }
         busy = Math.max(busy, 1)
       }
       if (p.charm) {
@@ -223,7 +223,7 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
 
   // Drawing: every shadow first, then thread, charms behind, beads, charms on the thread.
   function put(p, shadow, u, d) {
-    const m = metaOf(p.key), pic = picture(shadow ? shadowOf(p.key) : srcOf(p.key))
+    const m = metaOf(p.pic), pic = picture(shadow ? shadowOf(p.pic) : srcOf(p.pic))
     if (!pic.ok || p.g < 0.02 || p.out > 0) return
     const y = p.py, edge = stage.y - u * 3
     if (y < edge) return
@@ -290,7 +290,7 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
     raf = requestAnimationFrame(tick)
   }
   const jump = () => { // everything at its goal at once
-    for (const p of list) { if (p.next) { p.key = p.next; p.next = null; p.to = 1 } p.g = p.half = p.to; p.hang = null; p.a = p.va = 0 }
+    for (const p of list) { if (p.next) { p.key = p.pic = p.next; p.next = null; p.to = 1 } p.g = p.half = p.to; p.hang = null; p.a = p.va = 0 }
     mid = copy(goal); cur = copy(goal)
   }
 
@@ -317,7 +317,7 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
     let best = null
     for (const p of list) {
       if (p.out || p.g < 0.5) continue
-      const m = metaOf(p.key), u = cur.unit / UNIT
+      const m = metaOf(p.pic), u = cur.unit / UNIT
       let d
       if (p.charm) { const cx = p.px + (m.w / 2 - m.cx) * u, cy = p.py + (m.h / 2 - m.cy) * u; d = Math.max(Math.abs(x - cx) - (m.w / 2) * u, Math.abs(y - cy) - (m.h / 2) * u, 0) - (Math.abs(x - cx) < (m.w / 2) * u && Math.abs(y - cy) < (m.h / 2) * u ? 1 : 0) } else d = Math.max(0, Math.hypot(x - p.px, y - p.py) - (m.w / 2) * u)
       if (!best || d < best.d) best = { p, d }
@@ -415,6 +415,8 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
       wake()
     },
     resize, wake,
+    busy: () => !asleep && list.some((p) => p.g !== p.to),
+    get asleep() { return asleep },
     sway(force = 3) { for (const p of list) if (p.charm) p.va += force; wake() },
     async still(type = 'image/webp', quality = 0.9) {
       await load(need(list))
@@ -423,7 +425,7 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
       return new Promise((r) => canvas.toBlob(r, type, quality))
     },
     /** For tests: the row with its places. */
-    probe: () => ({ unit: cur?.unit, goal: goal?.unit, asleep, stage, row: list.filter((p) => !p.gone).map((p) => { const m = metaOf(p.key); return { key: p.key, s: p.s, len: lengthOf(p) * p.g, x: p.px, y: p.py, r: p.r, g: p.g, out: p.out, charm: p.charm, w: m.w / UNIT, h: m.h / UNIT, cx: m.cx / UNIT, cy: m.cy / UNIT } }) }),
+    probe: () => ({ unit: cur?.unit, goal: goal?.unit, asleep, stage, row: list.filter((p) => !p.gone).map((p) => { const m = metaOf(p.pic); return { key: p.key, s: p.s, len: lengthOf(p) * p.g, x: p.px, y: p.py, r: p.r, g: p.g, out: p.out, charm: p.charm, w: m.w / UNIT, h: m.h / UNIT, cx: m.cx / UNIT, cy: m.cy / UNIT } }) }),
     destroy() { cancelAnimationFrame(raf); watch.disconnect(); seen.disconnect(); canvas.remove() },
   }
   return api

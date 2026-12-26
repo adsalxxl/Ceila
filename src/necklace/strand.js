@@ -2,10 +2,13 @@
 import META from './sprites.json' with { type: 'json' }
 
 export const UNIT = META.unit
+// Beads of one kind are not all alike: some have more than one picture.
+const LOOKS = META.variants || {}
+export const lookOf = (key, n) => { const all = LOOKS[key]; return all ? all[(n * 7 + (n >> 2)) % all.length] : key }
 export const keyOf = (p) => (p.id === 'letter' ? `letter-${p.letter.toLowerCase()}` : `${p.id}-${p.colour}`)
 export const metaOf = (key) => META.pieces[key] || META.pieces['pearl-white']
 export const srcOf = (key) => `/studio/sprites/${key}.webp`
-export const shadowOf = (key) => `/studio/sprites/${key.startsWith('letter-') ? 'letter' : key}.shadow.webp`
+export const shadowOf = (key) => `/studio/sprites/${metaOf(key).shadowFile || key}.shadow.webp`
 
 const CHARMS = new Set(['cherry', 'bow', 'heart', 'flower', 'star'])
 export const isCharm = (id) => CHARMS.has(id)
@@ -26,6 +29,9 @@ export function row(design, endless) {
     const fill = (n) => ({ key: silver ? MORE[n % MORE.length].replace('gold', 'silver') : MORE[n % MORE.length], id: '', i: -1, letter: '', logo: false, charm: false, under: false })
     for (let n = 0; n < 48; n++) { list.push(fill(n)); list.unshift(fill(n)) }
   }
+  // Counted from the ends, so that a new letter in the middle changes no pearl's face.
+  const half = list.findIndex((p) => p.letter), cut = half < 0 ? list.length / 2 : half
+  list.forEach((p, n) => { p.pic = lookOf(p.key, n < cut ? n : list.length - n + 2) })
   return list
 }
 
