@@ -73,7 +73,7 @@ def tex(t, scale, detail=3, coord='Object', stretch=None):
     c = t.nodes.new('ShaderNodeTexCoord'); n = t.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = detail; src = c.outputs[coord]
     if stretch: g = t.nodes.new('ShaderNodeMapping'); g.inputs['Scale'].default_value = stretch; t.links.new(src, g.inputs[0]); src = g.outputs[0]
     t.links.new(src, n.inputs['Vector']); return n.outputs[0]
-PEARL = {'white': ('#ebd9c8', '#dfc3b4', '#b47a70', '#f2cbbe'), 'blush': ('#e4a5a6', '#d78c93', '#a04a5f', '#eaa6a8'), 'wine': ('#a83a5c', '#7a1a3c', '#4a0a24', '#8a2a4c')}
+PEARL = {'dish': ('#fff6ec', '#fbeade', '#dda99c', '#ffe9df'), 'white': ('#ebd9c8', '#dfc3b4', '#b47a70', '#f2cbbe'), 'blush': ('#e4a5a6', '#d78c93', '#a04a5f', '#eaa6a8'), 'wine': ('#a83a5c', '#7a1a3c', '#4a0a24', '#8a2a4c')}
 def mat(key):
     if key in bpy.data.materials: return bpy.data.materials[key]
     kind, _, tone = key.partition(':'); m, t, b, o = new(key); I = b.inputs; N, L = t.nodes.new, t.links.new
@@ -85,7 +85,7 @@ def mat(key):
         L(ramp(t, k.outputs[0], [(0, a), (.36, c), (.74, d), (1, f)]), I['Base Color'])
         wine = tone == 'wine'
         I['Roughness'].default_value = .30 if wine else .44; I['IOR'].default_value = 1.4 if wine else 2.0; I['Metallic'].default_value = .82 if wine else 0
-        I['Coat Weight'].default_value = .2 if wine else 1; I['Coat Roughness'].default_value = .10 if wine else .19; I['Coat IOR'].default_value = 1.4 if wine else 1.7
+        I['Coat Weight'].default_value = .2 if wine else 1; I['Coat Roughness'].default_value = .10 if wine else .145; I['Coat IOR'].default_value = 1.4 if wine else 1.95
         I['Subsurface Weight'].default_value = 0 if wine else .10; I['Subsurface Radius'].default_value = (.3, .16, .12); I['Subsurface Scale'].default_value = .3
         # no two pearls of a strand are quite the same tone
         oi = N('ShaderNodeObjectInfo'); hsv = N('ShaderNodeHueSaturation'); base = I['Base Color'].links[0].from_socket

@@ -1,9 +1,10 @@
 // Letters for the beads. c e i l a are the outlines of images/logo.svg, untouched; the other 21 come from the companion face.
-//   node scripts/studio/glyphs.mjs [font.woff]   writes scripts/studio/glyphs.json (units of one pearl, y up, box centred on 0,0)
+// DM Serif Display (SIL Open Font License 1.1), chosen for its weight, terminals and x-height next to the logo.
+//   node scripts/studio/glyphs.mjs DMSerifDisplay-Regular.ttf   writes scripts/studio/glyphs.json (units of one pearl, y up, box centred on 0,0)
 import fs from 'node:fs'
 import opentype from 'opentype.js'
 const root = new URL('../../', import.meta.url).pathname
-const FACE = process.argv[2] || root + 'node_modules/@fontsource/rozha-one/files/rozha-one-latin-400-normal.woff'
+const FACE = process.argv[2]; if (!FACE) throw new Error('give the path of DM Serif Display as ttf')
 const svg = fs.readFileSync(root + 'images/logo.svg', 'utf8')
 const d = svg.match(/ d="(m 65[^"]+)"/)[1]
 

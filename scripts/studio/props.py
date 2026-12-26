@@ -32,7 +32,7 @@ def dish(e, x=0, y=0, k=1.0, pearls=46, seed=3):
     o = obj('dish', cached('dish', lambda: grid(len(pr), 432, f, False, True)), 'ceramic', g); 
     # pearls roll into the well and come to rest by themselves
     rn = random.Random(seed); rest = cached(('settle', pearls, seed), lambda: settle(o, pearls, rn))
-    for i, (p, rot, r) in enumerate(rest): q = obj('pearl', bead(r, .05, wob=.022, seed=i % 5), 'pearl:white', g, p, (rot[0], (rot[1] - 3) * .22, rot[2])); c = rn.random(); q.color = (c, c, c, 1)
+    for i, (p, rot, r) in enumerate(rest): q = obj('pearl', bead(r, .05, wob=.022, seed=i % 5), 'pearl:dish', g, p, (rot[0], (rot[1] - 3) * .22, rot[2])); c = rn.random(); q.color = (c, c, c, 1)
     return g
 def settle(dishobj, count, rn):
     """a small, exact enough ball physics: gravity, contact with each other and with the bowl"""
