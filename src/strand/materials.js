@@ -101,7 +101,7 @@ void main(){
 }`
 
 const GLASS = {
-  cherry: { sigma: [0.62, 6.2, 3.9], clearness: 0, glow: 0.55, body: [0.03, 0.0, 0.004] },
+  cherry: { sigma: [1.15, 7.4, 4.3], clearness: 0, glow: 0.75, body: [0.045, 0.0, 0.008] },
   blush: { sigma: [0.05, 0.95, 0.7], clearness: 0.28, glow: 0.3, body: [0.55, 0.22, 0.24] },
   clear: { sigma: [0.1, 0.09, 0.08], clearness: 0.66, glow: 0.25, body: [0.3, 0.29, 0.29] },
 }
@@ -109,7 +109,7 @@ const GLASS = {
 /* ---------- pearl, metal, enamel ---------- */
 
 const PEARL = {
-  white: { base: '#f2e8df', edge: '#d9a9a6', mid: '#fff6ee' },
+  white: { base: '#fbf3ec', edge: '#dcb0ac', mid: '#fffdf9' },
   blush: { base: '#eeb4b8', edge: '#c06a80', mid: '#ffdcd8' },
   wine: { base: '#5c1029', edge: '#2a0316', mid: '#8d2745' },
   face: { base: '#f4ebe2', edge: '#e2bdb4', mid: '#fffaf2' },
@@ -120,7 +120,7 @@ const METAL = { gold: '#ecc987', silver: '#e6e6e8' }
 /** Nacre: light goes in and comes back, so the middle glows and the edge takes a deeper, slightly shifting tone. */
 function pearlMaterial(id) {
   const c = PEARL[id]; const face = id.startsWith('face')
-  const m = new MeshPhysicalMaterial({ color: c.base, vertexColors: true, roughness: face ? 0.34 : 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: face ? 0.1 : 0.13, iridescence: face ? 0.25 : 0.4, iridescenceIOR: 1.35, iridescenceThicknessMinimum: 180, iridescenceThicknessMaximum: 380, ior: 1.85 })
+  const m = new MeshPhysicalMaterial({ color: c.base, vertexColors: true, roughness: face ? 0.34 : 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: face ? 0.1 : 0.13, ior: 1.8, envMapIntensity: 1.12 })
   const uniforms = { uEdge: { value: new Color(c.edge) }, uMid: { value: new Color(c.mid) } }
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms)

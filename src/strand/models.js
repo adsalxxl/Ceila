@@ -175,7 +175,7 @@ function glassBeadGeo(r) {
   const g = grid((u, v, out) => {
     const a = u * PI; const b = v * 2 * PI
     const fat = pow(sin(a), 0.86) // a little fuller than a ball, like pressed glass
-    out.set(-cos(a) * r * 0.93, fat * cos(b) * r, fat * sin(b) * r)
+    out.set(-cos(a) * r * 0.93, fat * cos(b) * r, -fat * sin(b) * r)
   }, 40, 56, { closeV: true })
   return finish(g, { ball: [0, 0, 0, r], shade: holeShade(r * 0.95) })
 }

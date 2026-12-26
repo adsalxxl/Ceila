@@ -180,7 +180,7 @@ export function mountStrand(el, options = {}) {
     let s = lerp(min(wide * 0.043, room * 0.125), min(wide * 0.125, room * 0.105), deep)
     s = min(s, 74, lerp(0.66, 1.0, deep) * wide / max(1, goalCore), room / (drop + 1.9))
     goalS = s; if (!S) S = s
-    const cx = (L + R) / 2, a = wide / 2 - S * (deep > 0.5 ? 0.62 : 0.3), low = bottom - (drop + 0.08) * s
+    const cx = (L + R) / 2, a = wide / 2 - S * lerp(0.3, 0.72, smooth(0, 0.35, deep)), low = bottom - (drop + 0.08) * s
     const cover = goalCore * s / wide
     const curve = hanging(cx, a, max(low, 60), lerp(2.35, 3.3, smooth(0.45, 0.95, cover)))
     // The middle of the row, with room for the ring of the charm.
@@ -213,84 +213,90 @@ export function mountStrand(el, options = {}) {
     plan = { curve, from, to, stiff: 26, loose: 2.1, tilt: 0.72, limit: 0.75, gravity: true, cx, cy: 0, mode: 'hero' }
   }
 
-  function tray() {
-    const pad = 14
+  const off = { x: 0, y: 0, cx: 0, cy: 0, how: 1 }, goalOff = { x: 0, y: 0 } // where the middle of the drawing lies, in pearls
+  const TRAY = {
+    bracelet: { min: 17, p: 2.2, narrow: 0, lo: 1, hi: 1.7, max: 84 },
+    necklace: { min: 32, p: 2.15, narrow: 0.24, lo: 0.72, hi: 1.55, max: 64 },
+    'phone-strap': { min: 15, p: 2.1, narrow: 0.62, lo: 0.6, hi: 1.05, max: 84, strap: true },
+    'bag-charm': { max: 92 },
+  }
+
+  /** Lays the design out once at size 1, measures it and works out size and place: whole, centred, as large as fits. */
+  function fit() {
+    const pad = min(26, W * 0.05)
     const L = insets.left + pad, R = W - insets.right - pad, T = insets.top + pad, B = H - insets.bottom - pad
-    const w = max(80, R - L), h = max(80, B - T), aspect = w / h
-    const base = design.base
+    const w = max(80, R - L), h = max(80, B - T); const shape = TRAY[design.base] || TRAY.necklace
+    const all = [...core, ...hung]; const kept = all.map((o) => o.grow); for (const o of all) o.grow = o.gone ? 0 : 1
+    const was = S; const keep = [off.x, off.y]; S = 1; off.x = off.y = off.cx = off.cy = 0
+    let best = null
+    const tries = design.base === 'bag-charm' ? ['drop', 'laid'] : [clamp(w / h, shape.lo, shape.hi), clamp(w / h * 0.8, shape.lo, shape.hi), clamp(w / h * 1.25, shape.lo, shape.hi)]
+    for (const how of tries) {
+      tray(how); rest(); const b = bounds(); const s = min(w / (b[2] - b[0]), h / (b[3] - b[1]), shape.max)
+      if (!best || s > best.s * (how === 'laid' ? 1.3 : 1.02)) best = { s, how, x: -(b[0] + b[2]) / 2, y: -(b[1] + b[3]) / 2 }
+    }
+    all.forEach((o, i) => { o.grow = kept[i] }); S = was;[off.x, off.y] = keep
+    goalS = best.s; off.how = best.how; goalOff.x = best.x; goalOff.y = best.y
+    off.cx = (L + R) / 2; off.cy = -(T + B) / 2
+    if (!S) S = goalS
+  }
+  function bounds() {
+    const b = [1e9, 1e9, -1e9, -1e9]
+    const add = (x, y, r) => { b[0] = min(b[0], x - r); b[1] = min(b[1], y - r); b[2] = max(b[2], x + r); b[3] = max(b[3], y + r) }
+    for (const o of chain) add(o.rx, o.ry, o.id === 'link' ? 0.14 : max(o.hw, o.hh) * 0.97)
+    for (const c of charms) {
+      const o = c.on; if (!o || c.gone) continue; pend(c); const a = c.goal, d = o.id === 'letter' ? 0.75 : 0.36
+      const x = o.rx + sin(a) * d, y = o.ry - cos(a) * d
+      for (const [sx, sy, r] of c.m.shadow) add(x + cos(a) * sx - sin(a) * sy, y + sin(a) * sx + cos(a) * sy, r + 0.05)
+    }
+    if (plan.clasp) { const o = plan.clasp.on, a = plan.clasp.a === null ? o.rt + PI / 2 : 0; for (const t of [0.8, 1.8]) add(o.rx - sin(a) * t, o.ry + cos(a) * t, 0.5) }
+    if (plan.crown) { const y = max(chain[0].ry, chain[chain.length - 1].ry); plan.crown.crimp ? add((chain[0].rx + chain[chain.length - 1].rx) / 2, y + 1.3, 0.92) : add((chain[0].rx + chain[chain.length - 1].rx) / 2, y, 0.42) }
+    return b
+  }
+
+  function tray(how = off.how) {
+    const base = design.base; const shape = TRAY[base] || TRAY.necklace
+    const X = off.cx + off.x * S, Y = off.cy + off.y * S
     // thread row: pieces, with a ring where a charm hangs, and chain between two charms that would touch
     const row = []; let clear = -9, x = 0; let links = 0
-    const all = [...core, ...hung].filter((o) => !o.gone || o.grow > 0)
+    const all = [...core, ...hung]
     const order = design.pieces.map((p) => all.find((o) => o.index === p.i)).filter(Boolean)
     const leaving = core.filter((o) => o.gone && o.grow > 0)
     const vertical = base === 'bag-charm'
     const tail = vertical && order.length && CHARM[order[order.length - 1].id] ? order.pop() : null
-    order.forEach((o, i) => {
+    order.forEach((o) => {
       if (CHARM[o.id]) {
-        if (!vertical) { while (x - o.hw < clear) { row.push(trim(`g${links++}`, 'link')); x += 0.23 } clear = x + o.hw + 0.12 }
-        const b = trim(`bail${i}`, 'bail'); row.push(b); hang(o, b, false)
+        while (x - o.hw < clear) { row.push(trim(`g${links++}`, 'link')); x += 0.23 } clear = x + o.hw + 0.12
+        const b = trim(`bail${o.index}`, 'bail'); row.push(b); hang(o, b, false)
       } else { row.push(o); x += o.hw * 2 }
     })
     for (const o of leaving) { const i = core.indexOf(o); const next = core.slice(i + 1).find((q) => row.includes(q)); next ? row.splice(row.indexOf(next), 0, o) : row.push(o) }
     charms = hung
-    const drop = hung.reduce((m, o) => max(m, o.m.height + 0.35), 0.62)
 
     if (vertical) {
       const clasp = trim('clasp', 'clasp'), jump = trim('jump', 'jump'), end = trim('end', 'jump')
-      const tailH = tail ? tail.m.height + 0.05 : 0
-      const lenV = row.reduce((n, o) => n + o.hh * 2, 0), lenH = row.reduce((n, o) => n + o.hw * 2, 0)
-      const side = hung.reduce((m, o) => max(m, o.hw), 0.7)
-      const sV = min(w / (side * 2 + 0.3), h / (lenV + 2.7 + tailH + 0.6))
-      // laid out in a wide arc when that shows the pieces larger
-      const across_ = lenH + 3.2, sH = min(w / (across_ * 0.93 + side + 0.4), h / (3.1 + max(tailH + 0.8, drop)))
-      const lying = aspect > 1.05 && sH > sV * 1.12
-      goalS = min(lying ? sH : sV, 92); if (!S) S = goalS
-      if (tail) { hang(tail, end, false) }
-      if (!lying) {
-        clasp.roll = 0; const total = (lenV + 2.7 + tailH) * S
-        const x0 = (L + R) / 2, y0 = -(T + (h - total) / 2)
-        const pts = []; for (let i = 0; i <= 60; i++) { const t = i / 60; pts.push([x0 + sin(t * PI) * 0.0 * S, y0 - 2.25 * S - t * (lenV + 1.2) * S]) }
-        chain = [jump, ...row, end]
-        plan = { curve: new Curve(pts, { zero: 0 }), from: 0, to: chain.length - 1, start: 0.1, upright: true, stiff: 30, loose: 2.4, tilt: 0, limit: 0, gravity: true, clasp: { o: clasp, on: jump, a: 0 }, mode: 'drop' }
-      } else {
-        const len = (lenH + 1.2) * S
-        const pts = []; let px = 0, py = 0; const n = 200
-        // a lazy wave that ends by turning down, so that the charm lies straight
-        for (let i = 0; i <= n; i++) { const t = i / n; pts.push([px, py]); const a = 0.34 * cos(t * PI * 1.35) - 1.15 * smooth(0.86, 1, t); px += cos(a) * len / n; py += sin(a) * len / n }
-        const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1])
-        const x1 = min(...xs) - 2.3 * S, x2 = max(...xs) + side * 0.75 * S, y2 = max(...ys) + 0.7 * S, y1 = min(...ys) - (tailH + 0.2) * S
-        const ox = (L + R) / 2 - (x1 + x2) / 2, oy = -(T + B) / 2 - (y1 + y2) / 2
-        for (const p of pts) { p[0] += ox; p[1] += oy }
-        chain = [jump, ...row, end]
-        plan = { curve: new Curve(pts, { zero: 0 }), from: 0, to: chain.length - 1, start: 0.1, stiff: 60, loose: 7, tilt: 0.8, limit: 0.6, clasp: { o: clasp, on: jump, a: null }, mode: 'laid' }
-      }
+      if (tail) hang(tail, end, false)
+      chain = tail ? [jump, ...row, end] : [jump, ...row]
+      const drop = how === 'drop'
+      const len = chain.reduce((n, o) => n + (drop ? o.hh : o.hw) * 2 * o.grow, 0) * S
+      const pts = []; let px = X, py = Y; const n = 160
+      // hanging straight, or laid in a lazy wave that ends by turning down, so that the charm lies straight
+      for (let i = 0; i <= n; i++) { const t = i / n; pts.push([px, py]); const a = drop ? -PI / 2 : 0.34 * cos(t * PI * 1.35) - 1.15 * smooth(0.86, 1, t); px += cos(a) * len / n; py += sin(a) * len / n }
+      plan = { curve: new Curve(pts, { zero: 0 }), from: 0, to: chain.length - 1, start: 0.1, clasp: { o: clasp, on: jump, a: drop ? 0 : null }, mode: how,
+        ...(drop ? { upright: true, stiff: 30, loose: 2.4, tilt: 0, limit: 0, gravity: true } : { stiff: 60, loose: 7, tilt: 0.8, limit: 0.6 }) }
       return
     }
 
-    const bodyLen = row.reduce((n, o) => n + o.hw * 2 * (o.gone ? 0 : 1), 0)
-    const shape = { bracelet: { min: 17, p: 2.2, narrow: 0, lo: 0.95, hi: 1.75, top: 'clasp' }, necklace: { min: 32, p: 2.15, narrow: 0.24, lo: 0.72, hi: 1.6, top: 'clasp' }, 'phone-strap': { min: 15, p: 2.1, narrow: 0.62, lo: 0.62, hi: 1.15, top: 'crimp' } }[base] || {}
-    const strap = shape.top === 'crimp'
-    const topW = strap ? 0.9 : 1.75
-    const len = max(shape.min, bodyLen + topW + (strap ? 1.2 : 2.6))
-    const asp = clamp(aspect * (strap ? 0.7 : 0.92), shape.lo, shape.hi)
-    const one = loop(len, asp, shape)
-    const xs = one.p.map((p) => p[0]), ys = one.p.map((p) => p[1])
-    const spanX = max(...xs) - min(...xs), spanY = max(...ys) - min(...ys)
-    const dropSide = hung.some((o) => o.on && abs((order.indexOf(o) + 0.5) / order.length - 0.5) > 0.2) ? drop : 0.62
-    const topH = strap ? 2.3 : 0.7
-    goalS = min(w / (spanX + dropSide * 2), h / (spanY + topH + drop), base === 'necklace' ? 60 : 84); if (!S) S = goalS
-    const oy = -(T + B) / 2 + (drop - topH) / 2 * S
-    const curve = loop(len * S, asp, shape); for (const p of curve.p) { p[0] += (L + R) / 2; p[1] += oy }
+    const body = row.reduce((n, o) => n + o.hw * 2 * o.grow, 0)
+    const topW = shape.strap ? 0.7 : 1.75
+    const len = max(shape.min, body + topW + (shape.strap ? 1.2 : 2.6))
+    const curve = loop(len * S, how, shape); for (const p of curve.p) { p[0] += X; p[1] += Y }
     // chain up both sides, clasp or cord end at the top
-    const top = strap ? trim('crimp', 'crimp') : null
-    const spareLen = len - bodyLen - topW; const nl = max(0, floor(spareLen / 2 / 0.232))
+    const nl = max(0, floor((len - body - topW) / 2 / 0.232))
     const left = [], right = []
-    if (strap && spareLen < 3) for (let i = 0; i < nl; i++) { left.push(trim(`a${i}`, 'link')); right.push(trim(`b${i}`, 'link')) }
-    else for (let i = 0; i < nl; i++) { left.push(trim(`a${i}`, 'link')); right.push(trim(`b${i}`, 'link')) }
+    for (let i = 0; i < nl; i++) { left.push(trim(`a${i}`, 'link')); right.push(trim(`b${i}`, 'link')) }
     chain = [...left.reverse(), ...row, ...right]
-    plan = { curve, from: left.length, to: left.length + row.length - 1, stiff: base === 'bracelet' ? 90 : 60, loose: 8, tilt: 0.86, limit: 1.05, outward: true, mode: 'laid', cy: oy, cx: (L + R) / 2,
-      crown: strap ? { crimp: top } : { clasp: trim('clasp', 'clasp'), jump: trim('jump', 'jump') } }
-    if (!row.length) { plan.from = 0; plan.to = -1 }
+    plan = { curve, from: left.length, to: left.length + row.length - 1, stiff: base === 'bracelet' ? 90 : 60, loose: 8, tilt: 0.86, limit: 1.05, outward: true, mode: 'laid',
+      crown: shape.strap ? { crimp: trim('crimp', 'crimp') } : { clasp: trim('clasp', 'clasp'), jump: trim('jump', 'jump') } }
   }
 
   /* ---------- where everything rests ---------- */
@@ -312,7 +318,7 @@ export function mountStrand(el, options = {}) {
         set(o, s)
         const dx = o.rx - prev.rx, dy = o.ry - prev.ry; const dir = plan.upright ? PI / 2 : Math.atan2(dy, dx)
         const e = need(prev, o, prev.ra, o.ra, dir) - hypot(dx, dy)
-        s += d * e; if (abs(e) < 0.05) break
+        s += d * e; if (abs(e) < 0.001 * S) break
       }
       set(o, s)
     }
@@ -337,6 +343,7 @@ export function mountStrand(el, options = {}) {
 
   /** Straight from plan to picture: no motion. */
   function settle() {
+    if (view === 'tray') { fit(); Object.assign(off, goalOff) }
     S = goalS || S; arrange(); S = goalS; arrange(); rest()
     for (const o of chain) { o.x = o.rx; o.y = o.ry; o.z = 0; o.vx = o.vy = o.vz = 0; o.a = o.ra; o.grow = o.gone ? 0 : 1; o.show = 1; o.wait = 0; o.placed = true }
     for (const c of charms) { c.grow = 1; c.show = 1; c.wait = 0; c.placed = true; pend(c); c.w = 0; c.tw = 0; c.ang = c.goal; c.tip = 0 }
@@ -344,7 +351,7 @@ export function mountStrand(el, options = {}) {
   }
   function pend(c) {
     const o = c.on; if (!o) return
-    c.goal = plan.outward ? clamp(o.rt, -PI, PI) * 0.92 : 0
+    c.goal = plan.outward ? o.rt : 0
     if (c.ang === undefined) { c.ang = c.goal; c.w = 0; c.tip = 0; c.tw = 0 }
   }
 
@@ -366,6 +373,7 @@ export function mountStrand(el, options = {}) {
     for (const o of hung) { if (o.wait > 0) { o.wait -= dt; busy = 1 } else if (o.show < 1) { o.grow = 1; const was = o.show; o.show = min(1, o.show + dt / 0.5); if (was < 0.96 && o.show >= 0.96) o.w += (o.seed - 0.3) * 2; busy = 1 } }
     if (core.some((o) => o.gone && o.grow <= 0)) core = core.filter((o) => !(o.gone && o.grow <= 0))
     if (abs(goalS - S) > 0.02) { S += (goalS - S) * (1 - exp(-dt * 7)); busy = 1 } else S = goalS
+    if (view === 'tray') for (const k of ['x', 'y']) if (abs(goalOff[k] - off[k]) > 0.002) { off[k] += (goalOff[k] - off[k]) * (1 - exp(-dt * 7)); busy = 1 }
     if (busy || dirty) { arrange(); rest(); dirty = false }
 
     const steps = max(1, round(dt / STEP)); const h = dt / steps
@@ -645,12 +653,13 @@ export function mountStrand(el, options = {}) {
       if (!W || !alive) return
       if (!motion) { settle(); draw(); return }
       if (rebase) { settle(); for (const o of chain) { o.z = 0; o.y += 0.5 * S } for (const c of charms) c.w = 1.4 }
+      if (view === 'tray') fit()
       dirty = true; arrange(); rest(); wake()
     },
     setInsets(next) {
       const n = { ...insets, ...next }; if (['top', 'right', 'bottom', 'left'].every((k) => n[k] === insets[k])) return
       insets = n; if (!W || !alive) return
-      if (still() || !frame) { settle(); draw() } else { dirty = true; arrange() }
+      if (still() || !frame) { settle(); draw() } else { if (view === 'tray') fit(); dirty = true; arrange() }
     },
     /** Marks a piece from outside, for the keyboard; -1 clears. */
     select(i) { selected = i ?? -1; if (still()) { lift = selected >= 0 ? 1 : 0; if (W && alive) draw() } else { if (selected >= 0) lift = 0; wake() } },
