@@ -1,128 +1,103 @@
-# Ceila: design direction
+# Ceila, version 2: the worktable
 
-Ceila sells accessories for women: ready-made, handmade, and pieces the customer puts together herself.
-The site must be stunning at first sight, fancy and classy. This file is the source of truth for both builders.
+Version 1 was rejected by the owner: "everything feels out of order", products and product pages "look very bad". What went
+wrong: cut-out objects floating on one flat pink, an irregular grid, a fat display face used for everything, big empty
+stretches, no light. What stays: the hero concept (a necklace that spells a name) as the guide for the whole site.
 
-## The idea: the strand
-The product is things threaded and clipped together, so the site is too. A real 3D strand (pearls, glass, brass-coloured
-metal, letter beads) hangs from the top edge of the page. The visitor types her name and the letters thread
-themselves onto it. The hero is the product and the first step of the customiser at once. This is the ONE bold thing.
-Everything around it is calm, generous and exact.
+## The idea
+Every page is the same worktable by the window. Blush satin-paper surface, soft daylight from the UPPER LEFT, long soft rosy
+shadows to the LOWER RIGHT, red light glowing through glass. The necklace being made lies on it, with the maker's things
+around: a scalloped dish of pearls, a spool of gold thread, satin ribbon, real cherries, stray beads. It must read as a
+photograph, in order, unhurried. If something looks like a cut-out on a colour, it is not finished.
 
-The brand already points here: the wordmark is a fat Didone whose ball terminals and i-dot look like beads and
-cherries, and the shop's own photos show a glass cherry bag charm, crocheted lilies with pearls and a cherry mug.
+## Hero: the necklace frames the words
+```
+      Shop  Make yours                                          Search  Bag       (no logo here while at the top)
+ (spool)       o  o                                      o  o          (ribbon)
+            o            Pick the pieces.                    o
+           o             We'll string them.                   o
+          o                                                    o
+ (dish)   o        [ Type your name        | Make it yours ]   o     (cherries)
+           o                                                  o
+             o  o  o  (c) (e) (i) (l) (a)  o  o  o
+                           |          |
+                        cherry       bow
+```
+- Centred. The necklace is a deep loop that enters from the top edge, swells, and closes at the bottom with the name. Headline
+  and name field stand INSIDE the loop, so typing happens right above the letters that thread on.
+- One window high at every size, the whole name and both charms visible, no text ever touched by a bead, prop or shadow.
+- Phone, upright: loop nearly the full width, headline inside it, name and charms, then field and button below in thumb reach.
+  Low and wide windows: loop at one half, words beside it. Small windows show fewer props, cropped by the edge, never shrunk to toys.
+- With the phone's keyboard open the letters and the field are both in view.
+- Tap a charm: it is swapped for the next one. One small tag with a dotted leader tells this at the bow ("Tap to swap"),
+  gone after the first use. No row of pieces under the field.
 
-## Colour
+## The logo flies
+At the top of the home page the corner is empty: the necklace IS the logo. The five oval beads carry the wordmark's own
+letterforms (outlines from images/logo.svg), lower case.
+- Scroll down: the five letters leave the necklace one after another on an arc, the gold and enamel dissolve on the way, and
+  they land in the corner as the exact wordmark with its exact spacing. The necklace closes the gap with pearls. Follows the
+  scroll, softly smoothed, fully reversible, fine after a flick or a jump, right after resize, rotation, reload mid-page and going back.
+- She types her own name: the same flight. The ceila beads leave for the corner, her letters thread on. Emptied field at the
+  top of the page: they come back.
+- Header sticks to the top after the hero. Other pages: the logo simply is in the corner. Reduced motion: a plain cross-fade.
+
+## How the necklace works: pictures, not live 3D
+The live WebGL strand is retired. Every bead, letter and charm is a path-traced picture with its shadow as a second picture,
+all in the same light, drawn on a 2D canvas along a curve. Photographic on every device, light on batteries, no waiting.
+- The curve is designed (a spline in the stage's own proportions), not left to physics: same good shape at every size.
+  Pieces sit by arc length, touching, from the middle of the name outwards to beyond the top edge.
+- Springs hold each piece to its place on the curve: it gives way to pointer or finger, neighbours follow, it settles calmly.
+  Charms swing. New letters come in from the side along the thread and push the others on. Never jitter, overlap or gaps.
+- Pieces rotate with the curve by at most what keeps the light believable; shadows never rotate, they always fall to the lower right.
+
+## Colour (taken from the reference and the logo)
 | Name | Hex | Use |
 |---|---|---|
-| Blush | #FED7DC | the main ground (the icon's own pink). Flood it, no white page with pink accents |
-| Petal | #FFF1F2 | lighter surface: drawers, inputs |
-| Cherry | #C81D5C | the logo's colour: main buttons, big headlines. On blush only for large text (about 4:1) |
-| Wine | #4A0A22 | all reading text; ground of the customiser (velvet tray) |
-| Leaf | #4F5B22 | rare: marks what is handmade. Nothing else |
-Brass and pearl exist only as materials in the 3D work, never as flat CSS gold or CSS gradients.
-Home goes from blush to a wine velvet section once, like opening a jewellery box, and back.
+| Petal | #FCEBE9 | page ground, light side |
+| Blush | #F6D3D1 | the table, shade side, picture grounds |
+| Berry | #7A1238 | headlines, icons |
+| Wine | #4A0A22 | reading text |
+| Cherry | #C81D5C | the wordmark, main buttons |
+| Pearl | #FFF9F6 | fields, drawers |
+Leaf #4F5B22 only for the small handmade mark. Gold only as material in pictures.
 
 ## Type
-- Display: a face that can stand beside the wordmark (ball terminals, real thick and thin). Try Chonburi, Rozha One and
-  Yeseva One next to the logo in a screenshot, choose one, note why at the end of this file. Large, tight, sentence case.
-- Text and interface: Hanken Grotesk. Self-host both (fontsource), subset, `font-display: swap` with metric fallbacks.
-- A clear scale; body 17-18 px, lines under 70 characters. Headlines in one colour and one style.
+- Display: a refined Didone with ball terminals that belongs to the wordmark but is less heavy than Rozha One. Compare DM Serif
+  Display, Abril Fatface, Gloock, Bodoni Moda (optical sizes) beside the logo and choose. Page headlines only, sentence case.
+- Letter beads: c, e, i, l, a are always the logo's own outlines, in every name. The other 21 lower-case letters come from the face
+  that sits closest beside them, weight and x-height matched. Someone reading "michelle" must not see two alphabets.
+- Everything else, product names too: Hanken Grotesk, 400 and 500. Prices tabular.
 
-## Layout
-Left aligned. The objects vary in size and break the grid; the text never does.
-
-Home, desktop:
-```
-[ceila            Shop  Make yours            Search  Bag]
- \                                                     /
-   o o                                             o o
-       o o o                                 o o o
-             O  [L] [A] [Y] [L] [A]  O  O            <- letters thread on as she types
-                        |
-                     (cherry)
-Pick the pieces.                      Your name [ Layla     ]
-We'll string them.                    (o)(o)(o)(o) loose pieces to clip on
-                                      [Make it yours]  Shop ready-made
-```
-1. Hero, one full window.
-2. Ready-made: objects laid out like on a dressing table, different sizes and offsets, name and price beneath. No boxes,
-   no card borders, no grey shadows.
-3. Handmade: the crocheted lily photo with leaf green, one short text.
-4. Make yours: the wine velvet tray; choose what to make (bag charm, bracelet, necklace, phone strap), goes to /make/.
-5. Footer: useful links and the wordmark very large, undistorted, cropped by nothing.
-
-Phone: same order; the strand hangs as a deep U in the top 55 %, headline and name field below, all in one window.
-
-Pages: `/`, `/shop/` (filters by kind, handmade, customisable; sort by price; state in the URL), `/product/<slug>/`, `/make/`,
-404, and a bag drawer that opens from every page.
-
-## Motion
-- One orchestrated moment: on load the strand drops in and settles. After that it moves only because of the visitor:
-  pointer, drag, scroll, typing, clipping on a piece.
-- No fade-and-slide on every section, no hover effects on everything. Reduced motion: still strand, no swing.
+## Order (every page after the hero)
+12 columns, 1280 px content width, one left edge, one vertical rhythm. Everything lines up: pictures of one ratio (4:5), names
+on one line, prices on one line. Generous but never empty: at 1440x900 no window without something to look at.
+Products are PHOTOGRAPHED on the table, full-frame pictures with light, shadow and one or two props, never cut-outs.
+Small radius 4 px on pictures, pills only for buttons and fields. No cards, no borders, no grey shadow.
 
 ## Words
-Plain, warm, short, sentence case. Buttons say what happens ("Add to bag", then "Added to bag").
-Headline: "Pick the pieces. We'll string them."
-Never invent facts: no company story, reviews, counters, discounts, delivery promises, certificates, or real-metal and
-real-gem claims. Say "gold-tone", "pearl beads", "glass".
-
-## Not allowed
-Cream page with a terracotta accent; small all-caps labels above headings; middle dots joining facts; arrows after link text;
-one coloured or italic word inside a headline; numbered 01/02/03 sections; rows of identical rounded cards;
-glassmorphism; gradient washes; emoji as icons; stock photos (none of the old Unsplash pictures); a distorted or redrawn logo.
+"Pick the pieces. We'll string them." Plain, warm, sentence case. No invented facts: "pearl beads" not "genuine freshwater pearls",
+"glass cherries" not "hand-blown", until the owner confirms. No emoji, no all-caps labels, no middle dots, no arrows after links.
 
 ## Floor
-320 to 1920 px wide without sideways scroll; AA contrast; everything by keyboard with visible focus; touch targets 44 px;
-logical CSS properties throughout so Arabic can be added; texts in one file; first view useful before the 3D has loaded;
-3D code loaded separately from the page code; a still picture where WebGL is missing or lost.
+320 to 2560 wide, 360 to 1440 high, AA contrast, keyboard, 44 px targets, logical properties, reduced motion, 60 frames a second on a
+middling phone, home page under 900 KB at first view, noindex stays.
 
-## Who owns what
-Strand builder: `src/strand/**`, `public/products/**`, `public/pieces/**`, `scripts/render*`, `strand-lab.html`.
-Site builder: everything else.
-
-### Contract between the two
-```js
-// src/strand/index.js  (loaded with dynamic import)
-mountStrand(el, { design, view: 'hero' | 'tray', interactive: true, onReady, onFail, onSelect(index) })
-  -> { setDesign(design), setInsets({top,right,bottom,left}), destroy(), still() /* Promise<Blob>, webp */ }
-// setDesign animates the difference: new pieces thread on, removed ones slip off.
-
-// src/strand/pieces.js  (plain data, no three.js import)
-export const PIECES  // [{ id, name, kind: 'bead'|'letter'|'charm', price, colours: [{id,name,hex}] }]
-export const BASES   // [{ id:'bag-charm'|'bracelet'|'necklace'|'phone-strap', name, price, min, max }]
-
-// design, also what is stored in the bag
-{ base:'necklace', metal:'gold'|'silver', pieces:[ { id:'pearl', colour:'white' }, { id:'letter', letter:'L', colour:'white' }, { id:'cherry', colour:'cherry' } ] }
+## Contract
 ```
-Stills: `public/products/<slug>-1.webp`, `-2.webp` (1200x1500, transparent, soft contact shadow in the alpha) for each product
-in `src/data/products.json` with `"image": "render"`. Loose pieces: `public/pieces/<id>-<colour>.webp` (320x320, transparent).
-`public/products/hero-still.webp` and `hero-still-phone.webp`: the hero strand without letters, for the first paint and as fallback.
-
-Added by the site builder: the hero strand is `src/data/hero-design.json`; render the hero stills from that file, so the
-live strand takes over the same pieces. The page shows the still with `object-fit: cover; object-position: top` over the whole
-hero (a window of 1440x900, on phones 390x844). `mountStrand` may return `select(index)` as well: the page calls it with the
-picked piece, or -1, so the strand can mark it.
-
-Added by the strand builder (all optional, nothing above changes):
-- `mountStrand` also takes `insets`, `intro: false` (start settled, no drop) and `ground: 'blush' | 'wine'` (light and shadow;
-  by default blush for `hero`, wine for `tray`). The handle also has `select(index)`.
-- Hero: letters set the size and sit in the middle, charms hang below them, other beads run up both sides and are continued
-  to the top edge. Negative left and right insets let the ends leave at the sides; the name itself always stays on the screen.
-  With a top inset the beads leave at the sides below it. `insets.clear` (px from the top) is where words begin: shadows and
-  falling pieces end above it.
-- `src/data/hero-design.json` starts with C E I L A. After a change to it, to the page's insets or to the materials:
-  `npm run dev -- --port 5199`, then `node scripts/render/hero.mjs` (it holds the insets of the two still sizes, and also takes `public/social.jpg`).
-- Product pictures: `node scripts/render/scenes.mjs`, then
-  `blender -b --factory-startup --python scripts/render/render.py -- --only heart-necklace-1 --samples 40`, then
-  `node scripts/render/webp.mjs heart-necklace-1`. Same models as the live strand, photographed by Blender's path tracer
-  (4.5 LTS, no graphics card needed, some minutes each). Loose pieces carry no shadow; the letter bead is blank.
-- `strand-lab.html` in dev: every piece, base, name, ground and size by hand; `?sheet=blush` shows all pieces side by side.
-
-## Decisions
-- Display face: **Rozha One**. Set next to the wordmark it is the closest relative: the same ball terminals on c, a and r,
-  the same strong thick and thin, and narrower than Chonburi and Yeseva One, so headlines can be set larger.
-  Letter beads should use it too, so that the strand, the headlines and the logo speak with one voice.
-- `package.json` and `vite.config.js` belong to the site builder; scripts and dev dependencies may be added to them.
-  Pages are written by `site/pages.js` and served as virtual files; `strand-lab.html` keeps working as a plain file in dev.
+public/studio/sprites/<id>-<colour>.webp          the piece, transparent, light from upper left
+public/studio/sprites/<id>-<colour>.shadow.webp   its shadow alone (rosy, red glow for glass), same scale
+public/studio/sprites/letter-<a..z>.webp          oval bead, gold rim, ivory enamel, berry letter; letter.shadow.webp shared
+src/necklace/sprites.json
+  { "unit": 160,                      px of one pearl diameter in the files
+    "pieces": { "pearl-white": { "w":..,"h":.., "cx":..,"cy":..,    pivot in px: centre of a bead, loop of a charm
+        "len": 1.0,                   length along the thread in units
+        "shadow": { "w":..,"h":..,"dx":..,"dy":.. },               offset of the shadow picture from the pivot
+        "glyph": { "x":..,"y":..,"w":..,"h":.. } } } }             letters only: box of the letter in the bead
+public/studio/props/<name>.webp                    dish, spool, ribbon-1, ribbon-2, cherries-1, cherries-2, beads-1, beads-2 (own shadow inside)
+public/studio/light.webp                           soft window light and shade for the table, to multiply over the ground
+public/studio/products/<slug>-1.webp, -2.webp      1200x1500 full-frame photographs on the table
+src/necklace/index.js   mountNecklace(el, { design, shape: 'hero'|'necklace'|'bracelet'|'bag-charm'|'phone-strap', onPick, reducedMotion })
+                        -> { setDesign, letterBoxes(), release(i, amount), resize, still(), destroy }
+```
+Pieces and colours as in src/strand/pieces.js; the `design` object is unchanged.
