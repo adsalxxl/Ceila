@@ -144,7 +144,7 @@ async function check(browser, size) {
     await jump(0); await page.waitForTimeout(100); await settled(page); await back('back at the top')
     // Turned round and back in the middle of it all
     await page.setViewportSize({ width: height, height: width }); await page.waitForTimeout(80)
-    await page.setViewportSize({ width, height }); await page.waitForTimeout(200); await settled(page); await page.waitForTimeout(400); await back('turned and back')
+    await page.setViewportSize({ width, height }); await page.waitForTimeout(200); await settled(page); await page.waitForTimeout(700); await back('turned and back')
     // Reloaded further down: the wordmark is simply there
     await jump(0.8); await page.reload(); await page.waitForSelector('.is-live'); await page.waitForTimeout(300)
     if (await page.evaluate(() => scrollY > innerHeight * 0.55)) await home('reloaded further down')

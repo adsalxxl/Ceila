@@ -1,8 +1,8 @@
 /* The header of every page. On the home page the wordmark arrives from the necklace (src/lib/logo-flight.js). */
 html { --logo: clamp(4.5rem, 3.8rem + 2.4vw, 6.5rem); --logo-gap: clamp(0.75rem, 2.2vw, 2.25rem); --nav-gap: clamp(0.1rem, 1vw, 1rem); --nav-pad: 0.45rem; scroll-padding-block-start: var(--head); }
 .head { position: sticky; inset-block-start: 0; z-index: 10; display: flex; align-items: center; gap: var(--nav-gap); block-size: var(--head); min-block-size: 0; padding: 0 var(--edge); flex: none; }
-.head::before { content: ''; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--petal) 97%, transparent); }
-.on-wine .head::before { background: color-mix(in srgb, var(--wine) 94%, transparent); }
+.head::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--petal); }
+.on-wine .head::before { background: var(--wine); }
 .head-logo { flex: none; display: grid; align-items: center; min-block-size: 2.75rem; margin-inline-end: var(--logo-gap); color: var(--cherry); }
 .head .logo { inline-size: var(--logo); block-size: auto; overflow: visible; max-inline-size: none; }
 .head-nav { display: flex; gap: clamp(0rem, 1.4vw, 1.25rem); margin-inline-end: auto; }
