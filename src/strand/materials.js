@@ -73,6 +73,12 @@ const glassFragment = `
 uniform samplerCube tent; uniform vec3 sigma; uniform float clearness, glow; uniform vec3 body;
 varying vec3 vP, vN, vE, vS; varying vec4 vB; varying float vF; varying mat3 vM;
 vec3 sky(vec3 d, float lod){ d = vM * d; return textureLod(tent, vec3(-d.x, d.y, d.z), lod).rgb; }
+vec3 shown(vec3 c){
+  gl_FragColor = vec4(c, 1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  return gl_FragColor.rgb;
+}
 float fres(float c){ float f = 1. - clamp(c, 0., 1.); return .075 + .925 * f*f*f*f*f; }
 void main(){
   vec3 N = normalize(vN), V = normalize(vP - vE); if (dot(N, V) > 0.) N = reflect(N, V);
@@ -87,23 +93,22 @@ void main(){
   vec3 through = sky(tir > .5 ? I : O, 2.2);
   vec3 inside = sky(I, 3.2);
   vec3 a1 = exp(-sigma * way), a2 = exp(-sigma * way * 1.55);
-  vec3 refr = mix(through, inside, .16 + .5 * tir) * a1 + inside * a2 * glow + body * (1. - a1);
+  vec3 refr = mix(through, inside, .16 + .5 * tir) * a1 + inside * a2 * glow + body * (1. - exp(-dot(sigma, vec3(.333)) * way));
   vec3 refl = sky(reflect(V, N), .0) * F;
   float rim = smoothstep(.0, .5, nv); // thick glass goes dark just inside its edge
   refr *= mix(.55, 1., rim) * mix(vec3(1.), vS, .85);
   float alpha = mix(1., clamp(1. - clearness * smoothstep(.05, .75, nv), 0., 1.), step(.001, clearness));
-  vec3 col = refr * (1. - F) * alpha + refl;
-  gl_FragColor = vec4(col, 1.);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-  float spec = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b));
-  gl_FragColor.a = max(alpha, min(1., spec * step(.001, clearness) * F * 6.));
+  // the page shows through behind: mix as the browser does, after tone mapping, and lay the reflections on top
+  vec3 inner = refr * (1. - F);
+  if (clearness < .001) { gl_FragColor = vec4(shown(inner + refl), 1.); return; }
+  float lamp = 1. - exp(-1.9 * max(0., dot(refl, vec3(.333)) - .03));
+  gl_FragColor = vec4(mix(shown(inner) * alpha, vec3(1.), lamp), mix(alpha, 1., lamp));
 }`
 
 const GLASS = {
   cherry: { sigma: [1.15, 7.4, 4.3], clearness: 0, glow: 0.75, body: [0.045, 0.0, 0.008] },
-  blush: { sigma: [0.05, 0.95, 0.7], clearness: 0.28, glow: 0.3, body: [0.55, 0.22, 0.24] },
-  clear: { sigma: [0.1, 0.09, 0.08], clearness: 0.66, glow: 0.25, body: [0.3, 0.29, 0.29] },
+  blush: { sigma: [0.05, 0.95, 0.7], clearness: 0.28, glow: 0.3, body: [0.95, 0.27, 0.33] },
+  clear: { sigma: [0.1, 0.09, 0.08], clearness: 0.74, glow: 0.25, body: [0.3, 0.29, 0.29] },
 }
 
 /* ---------- pearl, metal, enamel ---------- */
@@ -161,7 +166,7 @@ export function createMaterials(renderer, ground = 'blush') {
     const g = GLASS[tone]
     const m = new ShaderMaterial({
       vertexShader: glassVertex, fragmentShader: glassFragment,
-      uniforms: { tent: { value: cube.texture }, sigma: { value: new Vector3(...g.sigma) }, clearness: { value: g.clearness }, glow: { value: g.glow }, body: { value: new Vector3(...g.body).multiplyScalar(ground === 'wine' && tone === 'blush' ? 1.8 : 1) } },
+      uniforms: { tent: { value: cube.texture }, sigma: { value: new Vector3(...g.sigma) }, clearness: { value: g.clearness }, glow: { value: g.glow }, body: { value: new Vector3(...g.body).multiplyScalar(ground === 'wine' && tone === 'blush' ? 1.5 : 1) } },
       transparent: g.clearness > 0, depthWrite: true,
     })
     if (g.clearness) Object.assign(m, { blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor })
