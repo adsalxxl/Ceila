@@ -49,7 +49,7 @@ export function mountStrand(el, options = {}) {
   scene.environment = materials.surroundings
 
   let design = normalise(options.design)
-  let insets = { top: 0, right: 0, bottom: 0, left: 0, ...options.insets }
+  let insets = { top: 0, right: 0, bottom: 0, left: 0, clear: 0, ...options.insets } // clear: from here down (px from the top) neither shadows nor falling pieces go
   let W = 0, H = 0, S = 0, goalS = 0
   let chain = []        // everything on the thread, left to right (or top to bottom)
   let charms = []       // what hangs from it
@@ -57,7 +57,7 @@ export function mountStrand(el, options = {}) {
   let plan = null       // the line and how it is used
   let selected = -1
   let alive = true, seen = true, frame = 0, last = 0, quiet = 0, clock = 0, spare = 0, ready = false
-  let ratio = 1, slow = 0, frames = 0
+  let ratio = 1, best = 1, pace = 9, slow = 0, frames = 0
 
   /* ---------- pools: one instanced mesh per shape and material ---------- */
 
@@ -86,10 +86,11 @@ export function mountStrand(el, options = {}) {
 
   const shade = new Color(GROUNDS[ground].shadow)
   const shadowMaterial = new ShaderMaterial({
-    uniforms: { c: { value: shade }, a: { value: ground === 'wine' ? 0.62 : 0.3 } }, transparent: true, depthTest: false, depthWrite: false,
+    uniforms: { c: { value: shade }, a: { value: ground === 'wine' ? 0.62 : 0.3 }, edge: { value: [-1e6, -1e6 + 1] } }, transparent: true, depthTest: false, depthWrite: false,
     blending: CustomBlending, blendEquation: MaxEquation, blendSrc: OneFactor, blendDst: OneFactor,
-    vertexShader: 'varying vec2 u; void main(){ u = uv * 2. - 1.; gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.); }',
-    fragmentShader: 'varying vec2 u; uniform vec3 c; uniform float a; void main(){ float d = 1. - min(1., length(u)); d = d * d * (3. - 2. * d); gl_FragColor = vec4(c, 1.); \n#include <colorspace_fragment>\n gl_FragColor = vec4(gl_FragColor.rgb, 1.) * d * a; }',
+    // the plane is flat, so its scale along z is free to carry the strength of the shadow
+    vertexShader: 'varying vec2 u; varying float k; varying float y; void main(){ u = uv * 2. - 1.; k = length(instanceMatrix[2].xyz); vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.); y = w.y; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: 'varying vec2 u; varying float k; varying float y; uniform vec3 c; uniform float a; uniform vec2 edge; void main(){ float d = 1. - min(1., length(u)); d = d * d * (3. - 2. * d); gl_FragColor = vec4(c, 1.); \n#include <colorspace_fragment>\n gl_FragColor = vec4(gl_FragColor.rgb, 1.) * d * a * k * smoothstep(edge.x, edge.y, y); }',
   })
   const quad = new PlaneGeometry(2, 2)
   const threadMaterial = new MeshStandardMaterial({ color: ground === 'wine' ? '#d9a9a2' : '#8c2a48', roughness: 0.6 })
@@ -194,8 +195,14 @@ export function mountStrand(el, options = {}) {
     const cx = (L + R) / 2
     const lineFor = (k) => {
       const cover = goalCore * k / min(wide, W)
-      return hanging(cx, wide / 2 - k * lerp(0.3, 0.68, small), max(bottom - (drop + 0.08) * k, 60), lerp(2.35, 3.3, smooth(0.45, 0.95, cover)))
+      const low = max(bottom - (drop + 0.08) * k, 60), round = lerp(2.35, 3.3, smooth(0.45, 0.95, cover))
+      let a = wide / 2 - k * lerp(0.3, 0.68, small)
+      let c = hanging(cx, a, low, round)
+      // With a header (insets.top) the beads leave at the sides of the screen before they come up to it.
+      if (top > 0) for (let i = 0; i < 40 && reachAt(c, -(top + 0.62 * k)) < W / 2 + 0.55 * k; i++) { a *= 1.06; c = hanging(cx, a, low, round) }
+      return c
     }
+    const reachAt = (c, y) => { let x = 0; for (const p of c.p) if (p[1] <= y) x = max(x, abs(p[0] - cx)); return x }
     // Measured, not assumed: both ends of the name stay on the screen and below the header, whatever the insets are.
     for (let i = 0; i < 24; i++) {
       const q = lineFor(s).at(goalCore * s / 2)
@@ -273,6 +280,16 @@ export function mountStrand(el, options = {}) {
     return b
   }
 
+  /** The charms directly before and after the letters, as many as have room side by side below them. */
+  function besideName(order) {
+    const one = order.findIndex((o) => o.letter), end = order.findLastIndex((o) => o.letter); if (one < 0) return []
+    let a = one, b = end; while (a > 0 && CHARM[order[a - 1].id]) a--; while (b < order.length - 1 && CHARM[order[b + 1].id]) b++
+    const all = [...order.slice(a, one), ...order.slice(end + 1, b + 1)]
+    const room = order.slice(one, end + 1).reduce((n, o) => n + (CHARM[o.id] ? 0 : o.hw * 2), 0)
+    if (order.slice(one, end + 1).some((o) => CHARM[o.id])) return []
+    return all.length < 2 || max(...all.map((o) => o.hw)) * 2 * (all.length - 1) + 0.2 <= room ? all : [order[end + 1] && CHARM[order[end + 1].id] ? order[end + 1] : order[one - 1]]
+  }
+
   function tray(how = off.how) {
     const base = design.base; const shape = TRAY[base] || TRAY.necklace
     const X = off.cx + off.x * S, Y = off.cy + off.y * S
@@ -283,13 +300,30 @@ export function mountStrand(el, options = {}) {
     const leaving = core.filter((o) => o.gone && o.grow > 0)
     const vertical = base === 'bag-charm'
     const tail = vertical && order.length && CHARM[order[order.length - 1].id] ? order.pop() : null
+    // A charm right beside the name belongs to it and hangs from its middle, as in the hero. Moved further away, or in
+    // between the letters, it hangs where it was put.
+    const middle = vertical ? [] : besideName(order)
     order.forEach((o) => {
+      if (middle.includes(o)) return
       if (CHARM[o.id]) {
         while (x - o.hw < clear) { row.push(trim(`g${links++}`, 'link')); x += 0.23 } clear = x + o.hw + 0.12
         const b = trim(`bail${o.index}`, 'bail'); row.push(b); hang(o, b, false)
       } else { row.push(o); x += o.hw * 2 }
     })
     for (const o of leaving) { const i = core.indexOf(o); const next = core.slice(i + 1).find((q) => row.includes(q)); next ? row.splice(row.indexOf(next), 0, o) : row.push(o) }
+    if (middle.length) {
+      const one = row.findIndex((o) => o.letter), end = row.findLastIndex((o) => o.letter), name = row.slice(one, end + 1)
+      if (middle.length === 1 && name.length % 2) hang(middle[0], name[(name.length - 1) / 2], true)
+      else {
+        const gap = max(...middle.map((o) => o.hw)) * 2 + 0.2, half = across(name) / 2; const spots = []
+        middle.forEach((o, k) => {
+          const want = half + (k - (middle.length - 1) / 2) * gap; let s = 0, best = 0, off_ = 1e9
+          for (let i = 0; i <= name.length; i++) { if (abs(s - want) < off_ - 1e-6) { off_ = abs(s - want); best = i } if (i < name.length) s += name[i].hw * 2 * name[i].grow }
+          spots.push([one + best, o])
+        })
+        for (const [i, o] of spots.reverse()) { const b = trim(`bail${o.index}`, 'bail'); row.splice(i, 0, b); hang(o, b, false) }
+      }
+    }
     charms = hung
 
     if (vertical) {
@@ -459,7 +493,7 @@ export function mountStrand(el, options = {}) {
       }
     }
     for (const o of chain) energy = max(energy, abs(o.vx), abs(o.vy), abs(o.vz), abs(o.x - o.rx) < 40 * S ? 0 : 9)
-    falling = falling.filter((f) => { f.t += dt; f.vy -= 2600 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z = (f.z || 0) + f.vz * dt; f.a += f.spin * dt; return f.t < 0.55 })
+    falling = falling.filter((f) => { f.t += dt; f.vy -= 1700 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z = (f.z || 0) + f.vz * dt; f.a += f.spin * dt; return f.t < 0.34 })
     if (falling.length || pointer.grab) busy = 1
     pointer.vx *= exp(-dt * 12); pointer.vy *= exp(-dt * 12)
     lift += ((selected >= 0 ? 1 : 0) - lift) * (1 - exp(-dt * 12)); if (abs((selected >= 0 ? 1 : 0) - lift) > 0.01) busy = 1
@@ -471,16 +505,16 @@ export function mountStrand(el, options = {}) {
   /* ---------- drawing ---------- */
 
   const metalOf = (key) => (key === 'metal' ? `metal:${design.metal}` : key)
-  function drawModel(m, sig, x, y, z, a, scale, { roll = 0, tip = 0, yaw = 0, seed = 0 } = {}) {
+  function drawModel(m, sig, x, y, z, a, scale, { roll = 0, tip = 0, yaw = 0, seed = 0, shadow = 1 } = {}) {
     dummy.position.set(x, y, z); dummy.scale.setScalar(max(scale, 1e-4)); dummy.rotation.set(0, 0, 0)
     dummy.rotation.order = 'ZYX'; dummy.rotation.set(roll + tip, yaw, a)
     m.parts.forEach((p, i) => { const k = metalOf(p.material); const mt = materials.get(k); put(pool(p.geometry, mt, `${sig}/${i}/${k}`, mt.transparent ? 5 : 1), seed) })
     // shadow on the page behind: down and to the right, away from the key light
     const ca = cos(a), sa = sin(a)
     const gap = view === 'tray' ? 0.16 : 0.3
-    for (const [sx, sy, r] of m.shadow || []) {
+    if (shadow > 0.02) for (const [sx, sy, r] of m.shadow || []) {
       dummy.position.set(x + (ca * sx - sa * sy) * scale + scale * gap * 0.62 + z * 0.2, y + (sa * sx + ca * sy) * scale - scale * gap - z * 0.3, -S * 0.6)
-      dummy.rotation.set(0, 0, 0); const q = r * scale * (view === 'tray' ? 1.62 : 1.9) + abs(z) * 0.3; dummy.scale.set(q, q, 1)
+      dummy.rotation.set(0, 0, 0); const q = r * scale * (view === 'tray' ? 1.62 : 1.9) + abs(z) * 0.3; dummy.scale.set(q, q, shadow)
       put(pool(quad, shadowMaterial, 'shadow', -5))
     }
   }
@@ -496,12 +530,13 @@ export function mountStrand(el, options = {}) {
       if (plan.mode === 'hero' && o.y > top + 60) return
       if (o.gone || o.wait > 0 && o.show === 0) return
       let { x, y, z } = o; let sc = S
-      if (o.show < 1) { const e = 1 - (1 - o.show) ** 3; y += (1 - e) * 2.4 * S; z += (1 - e) * 2.2 * S; sc *= lerp(0.55, 1, min(1, o.show * 2.2)) * min(1, o.show * 6) }
+      let shadow = 1
+      if (o.show < 1) { const e = 1 - (1 - o.show) ** 3; shadow = e * e; y += (1 - e) * 2.4 * S; z += (1 - e) * 2.2 * S; sc *= lerp(0.55, 1, min(1, o.show * 2.2)) * min(1, o.show * 6) }
       const on = o.index >= 0 && o.index === selected
       if (on) { z += lift * S * 0.9; sc *= 1 + 0.1 * lift; ringAt(x, y, S * 0.92) }
       const roll = o.id === 'link' ? (i % 2 ? PI / 2 + 0.25 : 0.25) : o.id === 'letter' ? 0 : o.roll
       const a = turned(o, o.a)
-      drawModel(o.m, o.sig, x, y, z, a, sc, { seed: o.seed, roll: o.id === 'bail' ? 0 : roll, yaw: o.id === 'letter' ? clamp(o.z / S * 0.05, -0.3, 0.3) : 0 })
+      drawModel(o.m, o.sig, x, y, z, a, sc, { seed: o.seed, shadow, roll: o.id === 'bail' ? 0 : roll, yaw: o.id === 'letter' ? clamp(o.z / S * 0.05, -0.3, 0.3) : 0 })
       if (o.index >= 0) spot.set(o, [[x, y, max(o.hw, o.hh) * S]])
     })
     // thread between beads; chain needs none
@@ -518,21 +553,25 @@ export function mountStrand(el, options = {}) {
       let down = o.id === 'bail' ? 0.29 : o.id === 'jump' ? 0.17 : reach(o.hw, o.hh, o.p, o.a, dir)
       if (o.id === 'jump' && plan.upright) down = 0.17
       let sc = S, lx = 0, ly = 0, lz = 0
-      if (c.show < 1) { const e = 1 - (1 - c.show) ** 3; ly = -(1 - e) * 2.6 * S; lz = (1 - e) * 2 * S; sc *= min(1, c.show * 3) }
+      if (c.show < 1) { const e = 1 - (1 - c.show) ** 3; ly = -(1 - e) * (insets.clear ? 0.8 : 2.6) * S; lz = (1 - e) * 2 * S; sc *= min(1, c.show * 3) }
       const on = c.index === selected && selected >= 0; if (on) { lz += lift * S * 0.5; sc *= 1 + 0.05 * lift }
       if (o.id === 'letter' || (o.id !== 'bail' && o.id !== 'jump')) {
         drawModel(model('loop'), 'loop', o.x + cos(dir) * down * S, o.y + sin(dir) * down * S, o.z, c.ang, S)
         down += 0.1
       }
       const x = o.x + cos(dir) * down * S + lx, y = o.y + sin(dir) * down * S + ly, z = o.z + lz + 0.02 * S
-      drawModel(c.m, c.sig, x, y, z, c.ang, sc, { tip: c.tip, yaw: c.w * 0.05 })
+      if (c.show < 1 && insets.clear) sc = min(sc, lerp(max(0, y + insets.clear) / (c.m.height + 0.3), S, smooth(0.6, 1, c.show)))
+      drawModel(c.m, c.sig, x, y, z, c.ang, sc, { tip: c.tip, yaw: c.w * 0.05, shadow: smooth(0.3, 1, c.show) })
+      c.x = x; c.y = y; c.z = z; c.a = c.ang; c.placed = true // where it would fall from
       const ca = cos(c.ang), sa = sin(c.ang)
       spot.set(c, (c.m.shadow || []).map(([sx, sy, r]) => [x + (ca * sx - sa * sy) * S, y + (sa * sx + ca * sy) * S, r * S * 1.1]))
       if (on) { const m = c.m.height / 2; ringAt(x + sa * m * S, y - ca * m * S, max(c.m.height, c.hw * 2) * 0.62 * S) }
     }
-    drawEnds()
+    drawEnds(); if (insets.clear) shadowMaterial.uniforms.edge.value = [-insets.clear, -insets.clear + 0.5 * S]
     for (const f of falling) {
-      const sc = S * (1 - smooth(0.3, 0.55, f.t)); drawModel(f.m, f.sig, f.x, f.y, f.z, f.a || 0, sc, { roll: f.roll })
+      let sc = S * (1 - smooth(0.1, 0.34, f.t))
+      if (insets.clear) sc = min(sc, max(0, f.y + insets.clear) / (f.m.height ? f.m.height + 0.1 : f.hh * 1.25)) // gone before it reaches the words
+      drawModel(f.m, f.sig, f.x, f.y, f.z, f.a || 0, sc, { roll: CHARM[f.id] ? 0 : f.roll, tip: f.tip || 0, seed: f.seed, shadow: 1 - smooth(0, 0.14, f.t) })
     }
     let calls = 0
     for (const q of pools.values()) { q.mesh.count = q.n; q.mesh.visible = q.n > 0; q.mesh.instanceMatrix.needsUpdate = true; if (q.mesh.instanceColor) q.mesh.instanceColor.needsUpdate = true; calls += q.n > 0 }
@@ -579,7 +618,7 @@ export function mountStrand(el, options = {}) {
   const still = () => calm.matches
   function wake() {
     if (still()) { if (W && alive) { settle(); draw() } return }
-    quiet = 0; if (!frame && alive && seen && !document.hidden && W) { last = 0; frame = requestAnimationFrame(run) }
+    quiet = 0; if (!frame && alive && seen && !document.hidden && W) { last = 0; if (ratio > pace) { ratio = pace; size(); draw() } frame = requestAnimationFrame(run) }
   }
   function run(now) {
     frame = 0; if (!alive || !seen || document.hidden) return
@@ -587,9 +626,10 @@ export function mountStrand(el, options = {}) {
     const dt = min(real, 1 / 20)
     const moving = tick(dt); draw()
     // a slow device gets fewer pixels, not fewer frames
-    if (real < 0.5 && ++frames > 8) { slow = slow * 0.9 + real * 0.1; if (frames > 40 && slow > 1 / 38 && ratio > 1) { ratio = max(1, ratio - 0.25); size(); frames = 0; slow = 0 } }
+    if (real < 0.5 && ++frames > 8) { slow = slow * 0.9 + real * 0.1; if (frames > (slow > 1 / 15 ? 12 : 40) && slow > 1 / 38 && ratio > 1) { ratio = slow > 1 / 15 ? 1 : max(1, ratio - 0.25); size(); draw(); frames = 0; slow = 0; pace = ratio } }
     quiet = moving ? 0 : quiet + 1
     if (quiet < 24) frame = requestAnimationFrame(run)
+    else if (ratio < best) { ratio = best; size(); draw() } // at rest there is time for every pixel
   }
 
   function size() {
@@ -600,7 +640,9 @@ export function mountStrand(el, options = {}) {
     const w = el.clientWidth, h = el.clientHeight
     if (!w || !h || (w === W && h === H)) return
     const first = !W; W = w; H = h
-    if (first) ratio = min(devicePixelRatio || 1, options.pixelRatio || 2, sqrt(5.2e6 / (W * H)))
+    // plain screens get twice the pixels, scaled down by the browser: thin gold rims need it
+    if (first) best = ratio = max(1, min(2, sqrt(5.4e6 / (W * H))))
+    if (options.pixelRatio) best = ratio = options.pixelRatio
     size()
     if (first) begin(); else { settle(); draw() }
   }
@@ -698,7 +740,7 @@ export function mountStrand(el, options = {}) {
       dirty = true; arrange(); rest(); wake()
     },
     setInsets(next) {
-      const n = { ...insets, ...next }; if (['top', 'right', 'bottom', 'left'].every((k) => n[k] === insets[k])) return
+      const n = { ...insets, ...next }; if (['top', 'right', 'bottom', 'left', 'clear'].every((k) => n[k] === insets[k])) return
       insets = n; if (!W || !alive) return
       if (still() || !frame) { settle(); draw() } else { if (view === 'tray') fit(); dirty = true; arrange() }
     },

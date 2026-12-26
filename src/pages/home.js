@@ -26,10 +26,12 @@ const measure = () => {
   // In a low window there is nothing left above the form: the strand hangs beside it, over the headline.
   const beside = box.height < 520 && form.left > words.left
   const top = beside ? words.top : Math.min(words.top, form.top)
-  // The ends leave the window at its sides, below the logo and the bag. On a phone a long name needs that room itself.
-  const letters = nameOf(design).length
-  const out = -Math.round(box.width >= 900 ? box.width * 0.1 : box.width * 0.13 * Math.min(1, Math.max(0, (10 - letters) / 4)))
-  stage.insets({ top: 0, right: beside ? Math.round(box.right - form.left) : out, bottom: Math.max(0, Math.round(box.bottom - top) + (box.width < 900 ? 10 : 0)), left: beside ? 0 : out })
+  // Wide windows: the ends leave at the sides, above the logo's line. On phones the strand is told where the header
+  // ends, and leaves the window below the logo and the bag.
+  const wide = box.width >= 900
+  const out = wide ? -Math.round(box.width * 0.1) : 0
+  const head = wide || beside ? 0 : Math.round($('.head').getBoundingClientRect().bottom - box.top)
+  stage.insets({ top: Math.max(0, head), right: beside ? Math.round(box.right - form.left) : out, bottom: Math.max(0, Math.round(box.bottom - top) + (wide ? 0 : 10)), left: beside ? 0 : out, clear: beside ? 0 : Math.round(words.top - box.top) })
 }
 new ResizeObserver(measure).observe(hero)
 document.fonts?.ready.then(measure)

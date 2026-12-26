@@ -26,7 +26,7 @@ if (q.has('sheet')) {
     if (letters.length) { const at = window.design.pieces.findIndex((p) => p.id === 'letter'); window.design.pieces = window.design.pieces.filter((p) => p.id !== 'letter'); window.design.pieces.splice(at, 0, ...letters) }
   }
   window.selected = []
-  window.strand = mountStrand(el, { design: window.design, view, ground, insets: { top, right, bottom, left }, intro: !q.has('still'), pixelRatio: +q.get('ratio') || undefined, onReady: () => { window.__ready = true }, onFail: (e) => { window.__failed = String(e); window.__ready = true }, onSelect: (i) => window.selected.push(i) })
+  window.strand = mountStrand(el, { design: window.design, view, ground, insets: { top, right, bottom, left, clear: +q.get('clear') || 0 }, intro: !q.has('still'), pixelRatio: +q.get('ratio') || undefined, onReady: () => { window.__ready = true }, onFail: (e) => { window.__failed = String(e); window.__ready = true }, onSelect: (i) => window.selected.push(i) })
 } else lab()
 
 function lab() {

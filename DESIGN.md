@@ -110,6 +110,8 @@ Added by the strand builder (all optional, nothing above changes):
   by default blush for `hero`, wine for `tray`). The handle also has `select(index)`.
 - Hero: letters set the size and sit in the middle, charms hang below them, other beads run up both sides and are continued
   to the top edge. Negative left and right insets let the ends leave at the sides; the name itself always stays on the screen.
+  With a top inset the beads leave at the sides below it. `insets.clear` (px from the top) is where words begin: shadows and
+  falling pieces end above it.
 - `src/data/hero-design.json` starts with C E I L A. After a change to it, to the page's insets or to the materials:
   `npm run dev -- --port 5199`, then `node scripts/render/hero.mjs` (it holds the insets of the two still sizes).
 - Product pictures: `node scripts/render/scenes.mjs`, then
