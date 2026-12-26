@@ -105,13 +105,17 @@ export function mountFlight({ svg, link, head, hero, loop, neck, first, calm, in
     aim()
     ground()
     if (calm) { p = goal } else {
-      // Critically damped, and never faster than the eye likes, also after a jump down the page.
-      const w = 15, a = w * w * (goal - p) - 2 * w * v
-      v += a * dt
-      v = Math.max(-limit, Math.min(limit, v))
-      p += v * dt
-      if (Math.abs(goal - p) < 0.0004 && Math.abs(v) < 0.01) { p = goal; v = 0 }
-      p = clamp(p)
+      // Critically damped, and never faster than the eye likes, also after a jump down the page. In small steps, so that
+      // a slow phone sees the same motion.
+      const w = 15
+      for (let left = dt; left > 0; left -= 1 / 240) {
+        const h = Math.min(left, 1 / 240)
+        v += (w * w * (goal - p) - 2 * w * v) * h
+        v = Math.max(-limit, Math.min(limit, v))
+        p += v * h
+      }
+      if (p <= 0 || p >= 1) { p = clamp(p); v = 0 }
+      if (Math.abs(goal - p) < 0.0004 && Math.abs(v) < 0.02) { p = goal; v = 0 }
     }
     if (p !== shown || (p > 0 && p < 1 && (scrollY !== last || !neck.asleep))) { shown = p; last = scrollY; show(p) }
     return p !== goal || (p > 0 && p < 1 && neck.busy?.())
@@ -146,7 +150,7 @@ export function mountFlight({ svg, link, head, hero, loop, neck, first, calm, in
     typed(on) { if (on !== name) { name = on; limit = 1.35; neck.wake() } },
     away: () => goal > 0,
     /** For tests: what the flight thinks, and a way to hold it. */
-    probe: () => ({ p, goal, q: letters.map((o) => o.q) }),
+    probe: () => (aim(), { p, goal, q: letters.map((o) => o.q) }),
     set(P) { name = false; goal = P; set(P) },
   }
 }

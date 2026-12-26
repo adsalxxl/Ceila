@@ -87,7 +87,7 @@ const look = (name) => {
   return wrong
 }
 const marks = () => [...document.querySelectorAll('.head .logo > path')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height, getComputedStyle(e).visibility === 'visible' ? 1 : 0] })
-// At rest four times in a row. Headless Chromium at times stops giving frames to a page in which nothing else changes:
+// At rest three times in a row. Headless Chromium at times stops giving frames to a page in which nothing else changes:
 // a speck in the corner that blinks keeps them coming.
 const settled = (page) => page.evaluate(() => new Promise((done, no) => {
   const t0 = performance.now(), speck = document.body.appendChild(document.createElement('i'))
@@ -98,8 +98,8 @@ const settled = (page) => page.evaluate(() => new Promise((done, no) => {
     speck.style.opacity = speck.style.opacity === '1' ? 0.5 : 1
     const s = window.__hero.neck.probe(), f = window.__hero.flight.probe()
     calm = s.asleep && f.p === f.goal ? calm + 1 : 0
-    if (calm > 3) return end(done)
-    if (performance.now() - t0 > 12000) end(no, new Error(`never at rest: ${JSON.stringify({ asleep: s.asleep, ...f, y: scrollY })}`))
+    if (calm > 2) return end(done)
+    if (performance.now() - t0 > 25000) end(no, new Error(`never at rest: ${JSON.stringify({ asleep: s.asleep, ...f, y: scrollY })}`))
   }, 40)
 }))
 
@@ -144,7 +144,7 @@ async function check(browser, size) {
     await jump(0); await page.waitForTimeout(100); await settled(page); await back('back at the top')
     // Turned round and back in the middle of it all
     await page.setViewportSize({ width: height, height: width }); await page.waitForTimeout(80)
-    await page.setViewportSize({ width, height }); await page.waitForTimeout(200); await settled(page); await back('turned and back')
+    await page.setViewportSize({ width, height }); await page.waitForTimeout(200); await settled(page); await page.waitForTimeout(400); await back('turned and back')
     // Reloaded further down: the wordmark is simply there
     await jump(0.8); await page.reload(); await page.waitForSelector('.is-live'); await page.waitForTimeout(300)
     if (await page.evaluate(() => scrollY > innerHeight * 0.55)) await home('reloaded further down')

@@ -392,7 +392,7 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
     ready,
     canvas,
     /** Starts drawing: the server's picture stood in until now. */
-    show() { if (paused) { paused = false; el.append(canvas) } if (stage) { place(0); draw() } wake() },
+    show() { if (paused) { paused = false; el.append(canvas) } if (!stage) resize(); if (stage) { place(0); draw() } wake() },
     setDesign(next, atOnce = false) {
       now = next
       const rows = row(next, hero)
@@ -407,6 +407,7 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
     letterBoxes: () => list.filter((p) => p.letter && !p.gone).map((p) => ({ i: p.i, letter: p.letter, logo: p.logo, x: p.px, y: p.py, angle: p.r, unit: cur?.unit || 0, there: p.g })),
     /** Charms as they will hang when all is still. */
     charmBoxes() {
+      if (!goal) return []
       const c = reader(goal), k = goal.unit / UNIT
       const still = list.filter((p) => !p.gone).map((p) => ({ ...p }))
       string(still, (p) => (p.next ? 1 : p.to))
