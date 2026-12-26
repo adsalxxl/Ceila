@@ -232,3 +232,33 @@ $('[data-add]', root).addEventListener('click', async (e) => {
 history.replaceState(null, '', `?d=${D.encode(design)}`)
 render()
 wells()
+
+// The row of links shows what the panel holds and which part is in view.
+const jump = $('[data-jump]', panel)
+const links = $$('a', jump)
+const steps = links.map((a) => $(a.hash))
+const wide = () => getComputedStyle(panel).overflowY === 'auto'
+const mark = () => {
+  const line = jump.getBoundingClientRect().bottom + 40
+  const box = wide() ? panel : document.scrollingElement
+  const end = box.scrollTop + box.clientHeight >= box.scrollHeight - 4
+  let at = steps.findLastIndex((s) => s.getBoundingClientRect().top <= line)
+  if (end) at = steps.length - 1
+  links.forEach((a, i) => (i === Math.max(0, at) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')))
+  root.classList.toggle('at-end', end)
+}
+jump.addEventListener('click', (e) => {
+  const a = e.target.closest('a')
+  if (!a) return
+  e.preventDefault()
+  const step = $(a.hash)
+  const top = jump.getBoundingClientRect().bottom + 16
+  const how = { top: step.getBoundingClientRect().top - top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }
+  ;(wide() ? panel : window).scrollBy(how)
+  // The keyboard goes along.
+  $('input:checked, input, button', step)?.focus({ preventScroll: true })
+})
+panel.addEventListener('scroll', mark, { passive: true })
+addEventListener('scroll', mark, { passive: true })
+new ResizeObserver(mark).observe(panel)
+mark()

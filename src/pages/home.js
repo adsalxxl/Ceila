@@ -1,12 +1,12 @@
 import { T } from '../texts.js'
 import { $, $$, esc, say } from '../lib/shell.js'
-import { heroStart, withPiece, encode, nameOf, pieceOf } from '../lib/design.js'
+import { HERO_NAME, heroStart, withPiece, withName, readName, encode, nameOf, pieceOf } from '../lib/design.js'
 import { saveDesign } from '../lib/store.js'
 import { wireName } from '../lib/name-input.js'
 import { mountStage } from '../lib/stage.js'
 import { pieceFigure } from '../lib/figure.js'
 
-const CLIPS = [['cherry'], ['bow'], ['heart'], ['flower'], ['star'], ['glass']]
+const CLIPS = [['cherry'], ['bow'], ['heart'], ['flower'], ['star'], ['pearl']]
 const hero = $('[data-hero]')
 const el = $('[data-stage]', hero)
 const input = $('#hero-name')
@@ -14,7 +14,8 @@ let design = heroStart()
 
 const stage = mountStage(el, { design, view: 'hero', keepStill: !!$('.hero-still', el) })
 const set = (d) => { design = d; stage.set(d); measure() }
-wireName(input, () => design, set)
+// An emptied field brings the shop's own name back.
+wireName(input, () => design, (d) => set(nameOf(d) ? d : withName(d, HERO_NAME).design))
 if (input.value) input.dispatchEvent(new Event('input')) // the browser kept the name after going back
 
 // The strand gets the room above the words, whatever the window.
@@ -46,6 +47,8 @@ clips.addEventListener('click', (e) => {
 
 $('[data-hero-form]').addEventListener('submit', (e) => {
   e.preventDefault()
-  saveDesign(design)
-  location.href = `/make/?d=${encode(design)}`
+  // Our name was only the example: without one of her own the strand goes on without letters.
+  const mine = readName(input.value).letters ? design : withName(design, '').design
+  saveDesign(mine)
+  location.href = `/make/?d=${encode(mine)}`
 })

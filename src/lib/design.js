@@ -127,8 +127,10 @@ const STARTS = {
   'phone-strap': 'pearl*3 glass:cherry pearl*3 glass:blush spacer heart spacer glass:blush pearl*3 glass:cherry pearl*3',
 }
 // The necklace starts as the strand of the home page, which hero-still.webp shows too.
-export const starter = (base) => (base === 'necklace' ? clone(hero) : { base, metal: 'gold', pieces: read(STARTS[base]) })
-export const heroStart = () => clone(hero)
+export const starter = (base) => (base === 'necklace' ? withName(hero, '').design : { base, metal: 'gold', pieces: read(STARTS[base]) })
+// On the home page the strand spells the shop's name until she types her own. /make/ starts without letters.
+export const HERO_NAME = 'CEILA'
+export const heroStart = () => withName(hero, HERO_NAME).design
 export const fromProduct = (slug) => {
   const kind = bySlug[slug]?.kind
   if (slug === 'pearl-cherry-necklace') return { base: 'necklace', metal: 'gold', pieces: read('pearl*13 cherry pearl*13') }

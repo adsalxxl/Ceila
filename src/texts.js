@@ -62,6 +62,8 @@ export const T = {
     title: 'Make yours',
     metaTitle: 'Make yours, Ceila',
     description: 'Choose a base, type a name, add pearl beads, glass and charms, and see the strand change as you go.',
+    jump: 'Go to',
+    steps: { base: 'Base', metal: 'Metal', name: 'Name', bead: 'Beads', charm: 'Charms' },
     base: 'What are we making?',
     metal: 'Metal',
     metals: { gold: 'Gold-tone', silver: 'Silver-tone' },

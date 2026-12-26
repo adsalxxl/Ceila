@@ -76,17 +76,15 @@ function shop() {
     title: T.shop.metaTitle,
     description: T.shop.description,
     body: `<section class="shop">
-  <h1>${T.shop.title}</h1>
   <form class="filters" data-filters>
+    <h1>${T.shop.title}</h1>
+    <label class="sort"><span>${T.shop.sort}</span><span class="select"><select name="sort"><option value="">${T.shop.sorts.chosen}</option><option value="low">${T.shop.sorts.low}</option><option value="high">${T.shop.sorts.high}</option></select></span></label>
     <fieldset class="kinds"><legend class="sr">${T.shop.kindLabel}</legend>${kinds.map(([k, n], i) => `<label class="chip"><input type="radio" name="kind" value="${k === 'all' ? '' : k}"${i ? '' : ' checked'}><span>${n}</span></label>`).join('')}</fieldset>
-    <div class="filters-row">
-      <fieldset class="only"><legend class="sr">${T.shop.onlyLabel}</legend>
-        <label class="check"><input type="checkbox" name="handmade" value="1"><span>${T.shop.handmade}</span></label>
-        <label class="check"><input type="checkbox" name="customisable" value="1"><span>${T.shop.customisable}</span></label>
-      </fieldset>
-      <label class="sort"><span>${T.shop.sort}</span><select name="sort"><option value="">${T.shop.sorts.chosen}</option><option value="low">${T.shop.sorts.low}</option><option value="high">${T.shop.sorts.high}</option></select></label>
-      <p class="count" role="status" data-count>${T.shop.count(products.length)}</p>
-    </div>
+    <fieldset class="only"><legend class="sr">${T.shop.onlyLabel}</legend>
+      <label class="check"><input type="checkbox" name="handmade" value="1"><span>${T.shop.handmade}</span></label>
+      <label class="check"><input type="checkbox" name="customisable" value="1"><span>${T.shop.customisable}</span></label>
+    </fieldset>
+    <p class="count" role="status" data-count>${T.shop.count(products.length)}</p>
   </form>
   <script>if (location.search) document.documentElement.classList.add("is-filtering")</script>
   <ul class="shelf" data-shelf>${products.map((p, i) => item(p, '', { lazy: i > 2 })).join('')}</ul>
@@ -141,10 +139,11 @@ function make() {
   </div>
   <form class="maker-panel" data-panel>
     <h1>${T.make.title}</h1>
-    <fieldset><legend>${T.make.base}</legend><div class="picks">${BASES.map((b) => radio('base', b.id, b.name, ` <small>${money(b.price)}</small>`)).join('')}</div></fieldset>
-    <fieldset><legend>${T.make.metal}</legend><div class="picks">${Object.entries(T.make.metals).map(([k, n]) => radio('metal', k, `<i class="dot dot-${k}"></i>${n}`)).join('')}</div></fieldset>
-    <div class="maker-name">${nameField('make-name', T.make.name, T.make.nameHint)}</div>
-    ${['bead', 'charm'].map((kind) => `<fieldset><legend>${T.make[kind + 's']}</legend><div class="wells" data-wells="${kind}">${PIECES.filter((p) => p.kind === kind).map((p) => `<div class="piece" data-piece="${p.id}"></div>`).join('')}</div></fieldset>`).join('')}
+    <nav class="jump" data-jump aria-label="${T.make.jump}">${Object.entries(T.make.steps).map(([k, n]) => `<a href="#step-${k}">${n}</a>`).join('')}</nav>
+    <fieldset id="step-base"><legend>${T.make.base}</legend><div class="picks">${BASES.map((b) => radio('base', b.id, b.name, ` <small>${money(b.price)}</small>`)).join('')}</div></fieldset>
+    <fieldset id="step-metal"><legend>${T.make.metal}</legend><div class="picks">${Object.entries(T.make.metals).map(([k, n]) => radio('metal', k, `<i class="dot dot-${k}"></i>${n}`)).join('')}</div></fieldset>
+    <div class="maker-name" id="step-name">${nameField('make-name', T.make.name, T.make.nameHint)}</div>
+    ${['bead', 'charm'].map((kind) => `<fieldset id="step-${kind}"><legend>${T.make[kind + 's']}</legend><div class="wells" data-wells="${kind}">${PIECES.filter((p) => p.kind === kind).map((p) => `<div class="piece" data-piece="${p.id}"></div>`).join('')}</div></fieldset>`).join('')}
   </form>
   <div class="maker-bar"><p class="maker-count" data-count></p><p class="maker-total"><span class="sr">${T.make.total}</span><span data-total></span></p><button type="button" class="btn" data-add>${T.product.add}</button></div>
 </div>`,
