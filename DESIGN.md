@@ -113,7 +113,7 @@ Added by the strand builder (all optional, nothing above changes):
   With a top inset the beads leave at the sides below it. `insets.clear` (px from the top) is where words begin: shadows and
   falling pieces end above it.
 - `src/data/hero-design.json` starts with C E I L A. After a change to it, to the page's insets or to the materials:
-  `npm run dev -- --port 5199`, then `node scripts/render/hero.mjs` (it holds the insets of the two still sizes).
+  `npm run dev -- --port 5199`, then `node scripts/render/hero.mjs` (it holds the insets of the two still sizes, and also takes `public/social.jpg`).
 - Product pictures: `node scripts/render/scenes.mjs`, then
   `blender -b --factory-startup --python scripts/render/render.py -- --only heart-necklace-1 --samples 40`, then
   `node scripts/render/webp.mjs heart-necklace-1`. Same models as the live strand, photographed by Blender's path tracer

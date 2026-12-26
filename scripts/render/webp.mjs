@@ -35,11 +35,26 @@ for (const name of list) {
     } else if (a > 247) p[q + 3] = 255
     else if (a) { const m = Math.max(p[q], p[q + 1], p[q + 2]); if (m < 70) { const k = 1 - m / 70; p[q] += k * 80; p[q + 1] += k * 10; p[q + 2] += k * 30 } p[q + 3] = Math.round(a / 4) * 4 }
   }
-  let out, quality = 90
+  // Pale glass and soft focus leave grain in the alpha, which does not compress: even it out among such pixels only.
+  const even = () => {
+    const glass = (i) => p[i * 4 + 3] > 0 && p[i * 4 + 3] < 250 && !dark[i]; const next = new Map()
+    for (let y = 3; y < h - 3; y++) for (let u = 3; u < w - 3; u++) {
+      const i = y * w + u; if (!glass(i)) continue; const t = [0, 0, 0, 0]; let n = 0, all = 0
+      for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) { const j = i + a * w + b; all++; if (glass(j)) { n++; for (let c = 0; c < 4; c++) t[c] += p[j * 4 + c] } }
+      if (n / all > 0.7) next.set(i, t.map((c) => c / n)) // inside only: outlines stay sharp
+    }
+    for (const [i, t] of next) p[i * 4 + 3] = Math.round(t[3] / 6) * 6
+  }
+  let out, quality = 90, evened = false, size = w
   for (; ; quality -= 5) {
-    out = await sharp(p, { raw: { width: w, height: h, channels: 4 } }).webp({ quality, alphaQuality: 88, smartSubsample: true, effort: 5 }).toBuffer()
-    if (out.length <= limit || quality <= 55) break
+    out = await sharp(p, { raw: { width: w, height: h, channels: 4 } }).resize(size).webp({ quality, alphaQuality: 88, smartSubsample: true, effort: 5 }).toBuffer()
+    if (out.length <= limit * 1.06) break
+    if (quality <= 60) { // softness and glass cost bytes: first even them out, then a slightly smaller picture rather than a coarse one
+      if (!evened) { even(); evened = true } else size = Math.round(size * 0.9)
+      if (size < w * 0.6) break
+      quality = 80
+    }
   }
   const file = new URL(piece ? `public/pieces/${name.slice(6)}.webp` : `public/products/${name}.webp`, root)
-  mkdirSync(new URL('.', file), { recursive: true }); writeFileSync(file, out); console.log(name, Math.round(out.length / 1024) + ' KB', 'q' + quality)
+  mkdirSync(new URL('.', file), { recursive: true }); writeFileSync(file, out); console.log(name, Math.round(out.length / 1024) + ' KB', 'q' + quality, size + 'px')
 }
