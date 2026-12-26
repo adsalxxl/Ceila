@@ -1,5 +1,5 @@
 // What a strand is made of, and every rule about changing one. No DOM in here.
-import { PIECES, BASES } from '../strand/pieces.js'
+import { PIECES, BASES } from './pieces.js'
 import hero from '../data/hero-design.json' with { type: 'json' }
 import { bySlug } from './catalogue.js'
 
@@ -27,8 +27,8 @@ export const nameOf = (d) => d.pieces.filter(isLetter).map((p) => p.letter).join
 export const priceOf = (d) => d.pieces.reduce((sum, p) => sum + pieceOf(p.id).price, baseOf(d.base).price)
 export const roomFor = (d) => baseOf(d.base).max - d.pieces.length
 
-// Where new pieces go when nothing is selected: in the middle, or at the lower end of a charm.
-const middle = (d) => (d.base === 'bag-charm' ? d.pieces.length : Math.ceil(d.pieces.length / 2))
+// Where new pieces go when nothing is selected: in the middle.
+const middle = (d) => Math.ceil(d.pieces.length / 2)
 
 /** Letters that stay are left where they are; only what changed is taken off or threaded on. */
 export function withName(d, name) {
@@ -37,16 +37,21 @@ export function withName(d, name) {
   const had = nameOf(d)
   let keep = 0
   while (keep < had.length && keep < name.length && had[keep] === name[keep]) keep++
-  const room = roomFor(d) + had.length
+  // A name always finds its place: plain beads at the two ends make room for it.
+  for (let over = name.length - had.length - roomFor(d), n = 0; over > 0; over--, n++) {
+    const plain = out.pieces.flatMap((p, i) => (isLetter(p) || isCharm(p) ? [] : [i]))
+    if (!plain.length) break
+    const i = n % 2 ? plain[0] : plain[plain.length - 1]
+    out.pieces.splice(i, 1)
+    at.forEach((a, k) => { if (a > i) at[k]-- })
+  }
+  const room = roomFor(out) + had.length
   const fits = name.slice(0, Math.max(0, room))
   const colour = at.length ? out.pieces[at[0]].colour : 'white'
   let spot
   if (keep) spot = at[keep - 1] + 1
   else if (at.length) spot = at[0]
-  else if (d.base === 'bag-charm') {
-    const charm = out.pieces.findIndex(isCharm)
-    spot = Math.floor((charm < 0 ? out.pieces.length : charm) / 2)
-  } else {
+  else {
     // A charm in the middle stays in the middle of the name's far side: the name goes right before it.
     spot = Math.floor(out.pieces.length / 2)
   }
@@ -64,10 +69,7 @@ export function withPiece(d, id, colour, after = -1) {
   if (after >= 0) at = after + 1
   else if (isCharm(p)) {
     const last = out.pieces.findLastIndex(isLetter)
-    at = d.base === 'bag-charm' ? out.pieces.length : last >= 0 ? last + 1 : middle(d)
-  } else if (d.base === 'bag-charm') {
-    const charm = out.pieces.findIndex(isCharm)
-    at = charm < 0 ? out.pieces.length : charm
+    at = last >= 0 ? last + 1 : middle(d)
   } else {
     const first = out.pieces.findIndex((x) => isLetter(x) || isCharm(x))
     const last = out.pieces.findLastIndex((x) => isLetter(x) || isCharm(x))
@@ -122,9 +124,9 @@ const read = (s) => s.split(/\s+/).flatMap((part) => {
   return Array.from({ length: +times }, () => (id === 'L' ? letter(colour) : piece(id, colour)))
 })
 const STARTS = {
-  'bag-charm': 'pearl glass:blush spacer pearl spacer glass:cherry pearl cherry',
+  'bag-charm': 'pearl*2 glass:cherry pearl spacer heart spacer pearl glass:cherry pearl*2',
   bracelet: 'pearl*4 spacer glass:blush spacer glass:cherry*2 spacer glass:blush spacer pearl*4',
-  'phone-strap': 'pearl*3 glass:cherry pearl*3 glass:blush spacer heart spacer glass:blush pearl*3 glass:cherry pearl*3',
+  'phone-strap': 'glass:cherry pearl*3 glass:blush pearl*3 glass:cherry pearl*3 glass:blush pearl*3 glass:cherry',
 }
 // The necklace starts as the strand of the home page, which hero-still.webp shows too.
 export const starter = (base) => (base === 'necklace' ? withName(hero, '').design : { base, metal: 'gold', pieces: read(STARTS[base]) })

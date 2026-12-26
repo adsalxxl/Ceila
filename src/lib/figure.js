@@ -1,11 +1,7 @@
-// The picture of one loose piece, or a plain disc in its colour while there is no picture.
-import { hasPiece } from './catalogue.js'
-import { pieceOf } from './design.js'
+// The picture of one loose piece.
+import { metaOf, srcOf, keyOf } from '../necklace/strand.js'
 
-export function pieceFigure(id, colour, letter = '') {
-  const p = pieceOf(id)
-  const c = p.colours.find((x) => x.id === colour) || p.colours[0]
-  const file = `${id}-${c.id}.webp`
-  const pic = hasPiece(file) ? `<img src="/pieces/${file}" alt="" width="320" height="320" decoding="async">` : `<i class="disc" style="background:${c.hex}"></i>`
-  return `<span class="fig fig-${id}">${pic}${letter ? `<b>${letter}</b>` : ''}</span>`
+export function pieceFigure(id, colour, letter = 'a') {
+  const key = keyOf({ id, colour, letter }), m = metaOf(key)
+  return `<span class="fig fig-${id}"><img src="${srcOf(key)}" alt="" width="${m.w}" height="${m.h}" decoding="async"></span>`
 }

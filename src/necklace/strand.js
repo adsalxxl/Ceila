@@ -5,7 +5,7 @@ export const UNIT = META.unit
 // Beads of one kind are not all alike: some have more than one picture.
 const LOOKS = META.variants || {}
 export const lookOf = (key, n) => { const all = LOOKS[key]; return all ? all[(n * 7 + (n >> 2)) % all.length] : key }
-export const keyOf = (p) => (p.id === 'letter' ? `letter-${p.letter.toLowerCase()}` : `${p.id}-${p.colour}`)
+export const keyOf = (p) => (p.id === 'letter' ? `letter-${p.colour === 'blush' ? 'blush-' : ''}${p.letter.toLowerCase()}` : `${p.id}-${p.colour}`)
 export const metaOf = (key) => META.pieces[key] || META.pieces['pearl-white']
 export const srcOf = (key) => `/studio/sprites/${key}.webp`
 export const shadowOf = (key) => `/studio/sprites/${metaOf(key).shadowFile || key}.shadow.webp`
@@ -23,12 +23,12 @@ const MORE = ['pearl-white', 'spacer-gold', 'glass-blush', 'glass-cherry', 'pear
 export function row(design, endless) {
   const list = design.pieces.map((p, i) => ({ key: keyOf(p), id: p.id, i, letter: p.id === 'letter' ? p.letter.toLowerCase() : '', logo: !!p.logo, charm: isCharm(p.id), under: false }))
   const last = list.findLastIndex((p) => p.letter)
-  if (last >= 0 && list[last + 1]?.charm && design.base !== 'bag-charm') list[last + 1].under = true
+  if (last >= 0 && list[last + 1]?.charm) list[last + 1].under = true
   // Pearls that take the place of our own letters while those are away in the corner.
   for (let n = list.length - 1; n >= 0; n--) if (list[n].logo) list.splice(n + 1, 0, { key: 'pearl-white', id: '', i: -1, letter: '', logo: false, charm: false, under: false, fill: true })
   if (endless) {
     const silver = design.metal === 'silver'
-    const fill = (n) => ({ key: silver ? MORE[n % MORE.length].replace('gold', 'silver') : MORE[n % MORE.length], id: '', i: -1, letter: '', logo: false, charm: false, under: false })
+    const fill = (n) => ({ key: endless === 'plain' ? 'pearl-white' : silver ? MORE[n % MORE.length].replace('gold', 'silver') : MORE[n % MORE.length], id: '', i: -1, letter: '', logo: false, charm: false, under: false })
     for (let n = 0; n < 48; n++) { list.push(fill(n)); list.unshift(fill(n)) }
   }
   // Counted from the ends, so that a new letter in the middle changes no pearl's face.

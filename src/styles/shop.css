@@ -1,0 +1,36 @@
+.shop { padding: clamp(0.5rem, 1.4vw, 1.25rem) var(--edge) var(--section); min-block-size: 100svh; }
+.shop h1 { display: inline; }
+.shop-top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* One line: what kind, only which, in what order. It stays while she looks. */
+.filters { position: sticky; inset-block-start: var(--head); z-index: 5; display: flex; align-items: center; gap: 0 1.5rem; margin-inline: calc(var(--edge) * -1); padding: 0.25rem var(--edge); margin-block-end: clamp(0.75rem, 1.4vw, 1.25rem); background: var(--petal); }
+.filters-in { display: flex; align-items: center; gap: 0 clamp(1rem, 2vw, 1.75rem); flex: 1; min-inline-size: 0; }
+.kinds, .only { flex: none; }
+.kinds { display: flex; gap: 0 clamp(1rem, 1.7vw, 1.6rem); }
+.kind { position: relative; flex: none; }
+.kind input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.kind span { display: inline-flex; align-items: center; justify-content: center; min-block-size: 2.75rem; min-inline-size: 2.75rem; white-space: nowrap; text-decoration: underline transparent; text-decoration-thickness: 2px; text-underline-offset: 0.45em; transition: text-decoration-color 0.2s; }
+.kind:hover span { text-decoration-color: var(--thread); }
+.kind input:checked + span { color: var(--cherry); font-weight: 500; text-decoration-color: currentColor; }
+.kind span::after { content: attr(data-t); font-weight: 500; block-size: 0; visibility: hidden; inline-size: 0; }
+.kind input:focus-visible + span { outline: 2px solid var(--berry); outline-offset: 2px; border-radius: var(--round); }
+.only { display: flex; gap: 0 1.25rem; margin-inline-start: auto; }
+.check { display: inline-flex; align-items: center; gap: 0.5rem; min-block-size: 2.75rem; white-space: nowrap; cursor: pointer; }
+.check input { appearance: none; flex: none; display: grid; place-items: center; inline-size: 1.2rem; block-size: 1.2rem; margin: 0; border-radius: var(--round); background: var(--pearl); box-shadow: inset 0 0 0 1px #b9798a; cursor: pointer; }
+.check input:checked { background: var(--cherry); box-shadow: none; }
+.check input:checked::before { content: ''; inline-size: 0.62rem; block-size: 0.32rem; border: solid var(--pearl); border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+.select { position: relative; display: block; flex: none; }
+.select select { appearance: none; min-block-size: 2.75rem; padding-inline: 0 1.4rem; border: 0; background: none; cursor: pointer; field-sizing: content; }
+.select select:focus-visible { outline-offset: 0; }
+.select::after { content: ''; position: absolute; inset-block-start: calc(50% - 0.35rem); inset-inline-end: 0.2rem; inline-size: 0.45rem; block-size: 0.45rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none; }
+@media (max-width: 1179.9px) {
+  .filters { padding-inline: 0; gap: 0; }
+  .filters-in { overflow-x: auto; scrollbar-width: none; padding-inline: var(--edge); scroll-padding-inline: var(--edge); }
+  .filters .select { padding-inline: 1rem var(--edge); background: var(--petal); box-shadow: -14px 0 12px -4px var(--petal); }
+  .filters .select::after { inset-inline-end: calc(var(--edge) + 0.2rem); }
+  .only { margin-inline-start: 0.25rem; }
+}
+.is-filtering .goods { visibility: hidden; }
+.empty { max-inline-size: 40rem; display: grid; gap: 1rem; padding-block: 1.5rem 4rem; }
+.empty h2 { font-size: 1.75rem; }

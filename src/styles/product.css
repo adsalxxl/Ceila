@@ -1,0 +1,74 @@
+/* A page that sells: the pictures at the left, everything needed to buy at the right, whole within the first window. */
+.prod { padding: 0 var(--edge); }
+.gallery { position: relative; margin-inline: calc(var(--edge) * -1); }
+.gallery-in { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.gallery .shot { inline-size: 100%; border-radius: 0; scroll-snap-align: start; cursor: zoom-in; }
+.gallery .shot:focus-visible { outline-offset: -6px; }
+.gallery-at { position: absolute; inset-block-end: 0.9rem; inset-inline: 0; display: flex; justify-content: center; gap: 0.5rem; pointer-events: none; }
+.gallery-at i { inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: var(--pearl); box-shadow: 0 0 0 1px rgb(122 18 56 / 0.45); transition: background-color 0.2s; }
+.gallery-at i.is-on { background: var(--berry); }
+.is-small .gallery .shot { max-block-size: 70svh; margin-inline: auto; }
+
+.buy { display: grid; gap: 1.1rem; align-content: start; padding-block: 1.5rem 0; }
+.buy > * { min-inline-size: 0; }
+.buy-price { display: flex; align-items: center; gap: 1.25rem; font-size: 1.375rem; line-height: 1.5rem; margin-block-start: -0.35rem; font-variant-numeric: tabular-nums; }
+.buy-price .made { margin: 0; }
+.buy-text { font-size: var(--t-lead); max-inline-size: 34rem; }
+.buy-yours { display: grid; gap: 0.65rem; justify-items: start; }
+.buy-strand { position: relative; inline-size: 100%; block-size: clamp(9.5rem, 21svh, 14rem); border-radius: var(--round); overflow: hidden; background: linear-gradient(115deg, #fdeeec, #f9dfdc 45%, #f2c9c8); }
+.buy-yours .hint { margin: -0.25rem 0 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; }
+.choice { display: flex; align-items: center; gap: 0.6rem; }
+.choice legend { float: left; margin-block-end: 0.15rem; }
+.choice-in { display: flex; gap: 0.35rem; }
+.opt { position: relative; }
+.opt input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.opt span { display: inline-flex; align-items: center; gap: 0.5rem; min-block-size: 2.75rem; padding-inline: 0.65rem 0.95rem; border-radius: 99px; }
+.opt input:checked + span { background: var(--pearl); }
+.opt:hover span { background: color-mix(in srgb, var(--pearl) 55%, transparent); }
+.opt input:focus-visible + span { outline: 2px solid var(--berry); outline-offset: 1px; }
+.dot { flex: none; inline-size: 1.15rem; block-size: 1.15rem; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(122 18 56 / 0.2); }
+.buy-go { display: flex; gap: 0.75rem; }
+.buy-go .btn { flex: 1; }
+.buy-go .qty button { block-size: 3.25rem; }
+.facts { display: grid; gap: 0.35rem; }
+.facts div { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; }
+.facts dt { color: var(--berry); font-weight: 500; }
+.facts dd { margin: 0; }
+
+.also { padding: var(--section) var(--edge) calc(var(--section) * 0.6); }
+.also h2 { margin-block-end: clamp(1.25rem, 2.4vw, 2.25rem); }
+@media (min-width: 700px) and (max-width: 1099.9px) { .also .item:nth-child(4) { display: none; } }
+
+/* Phones: the button is always in reach of the thumb. */
+@media (max-width: 799.9px) {
+  .buy-go { position: fixed; z-index: 6; inset-block-end: 0; inset-inline: 0; padding: 0.6rem var(--edge) max(0.6rem, env(safe-area-inset-bottom)); background: var(--petal); box-shadow: 0 -8px 24px rgb(168 60 78 / 0.1); }
+  .foot { padding-block-end: 6.5rem; }
+}
+@media (min-width: 800px) {
+  .prod { display: grid; column-gap: clamp(2rem, 5vw, 5.5rem); padding-block-start: 0.5rem;
+    /* The large picture is as tall as the window allows, never narrower than four tenths. */
+    --tall: calc(100svh - var(--head) - 2.25rem);
+    grid-template-columns: clamp(42%, var(--tall) * 0.8, 53%) minmax(0, 1fr); }
+  .gallery { margin: 0; }
+  .gallery-in { grid-auto-flow: row; grid-auto-columns: auto; gap: var(--gap); overflow: visible; }
+  .gallery .shot { border-radius: var(--round); max-block-size: none; }
+  .gallery-at { display: none; }
+  .buy { position: sticky; inset-block-start: var(--head); align-self: start; max-inline-size: 38rem; padding-block: 0.25rem 1.5rem; gap: clamp(0.8rem, 1.9svh, 1.25rem); }
+  .is-small { grid-template-columns: min(42%, 32rem) minmax(0, 1fr); }
+}
+/* Wide windows: both pictures side by side. */
+@media (min-width: 1700px) {
+  .prod { grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); }
+  .gallery-in { grid-template-columns: 1fr 1fr; }
+  .is-small { grid-template-columns: 38rem minmax(0, 1fr); }
+  .is-small .gallery-in { grid-template-columns: 1fr; }
+}
+
+/* A closer look */
+.closer { inline-size: 100vw; block-size: 100dvh; max-inline-size: none; max-block-size: none; background: var(--blush); }
+.closer-in { inline-size: 100%; block-size: 100%; overflow: auto; cursor: zoom-out; outline: none; }
+.closer-in img { inline-size: max(100vw, 1200px); max-inline-size: none; block-size: auto; }
+.is-small ~ .closer .closer-in { display: grid; place-items: center; }
+.is-small ~ .closer img { inline-size: 800px; }
+.closer .head-btn { position: fixed; z-index: 1; inset-block-start: 0.75rem; inset-inline-end: 0.75rem; background: var(--pearl); margin: 0; }

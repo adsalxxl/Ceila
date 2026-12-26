@@ -19,16 +19,16 @@ export const icon = {
   leaf: '<svg class="leaf" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.6 3.2C12 3.300 5.200 6.200 4.200 12.500c-.4 2.400.2 4.200 1.100 5.500l-2 2.700 1.500 1.100 2-2.700c1.600.7 3.700.9 5.900.1 6-2.100 8.300-8.500 7.900-16zM8 16.200l-.9-.6C9.600 12 12.500 9.300 16.200 7.300 13 10 10.300 12.800 8 16.200z"/></svg>',
 }
 
-export function layout({ path, title, description, body, page, theme = 'blush', footer = true, preload = '', styles = '' }) {
+export function layout({ path, title, description, body, page, footer = true, preload = '', styles = [] }) {
   return `<!doctype html>
-<html lang="${T.lang}" dir="${T.dir}" class="on-${theme}">
+<html lang="${T.lang}" dir="${T.dir}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 ${ROBOTS}
-<meta name="theme-color" content="${theme === 'wine' ? '#4a0a22' : '#f8dedb'}">
+<meta name="theme-color" content="#fcebe9">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${T.siteName}">
 <meta property="og:title" content="${esc(title)}">
@@ -44,7 +44,7 @@ ${ROBOTS}
 ${preload}
 <link rel="stylesheet" href="/src/styles/site.css">
 <link rel="stylesheet" href="/src/styles/header.css">
-${styles}
+${styles.map((f) => `<link rel="stylesheet" href="/src/styles/${f}.css">`).join('')}
 <script type="module" src="/src/pages/${page}.js"></script>
 </head>
 <body data-page="${page}">
@@ -83,18 +83,13 @@ ${footer ? foot() : ''}
 </html>`
 }
 
-const foot = () => `<footer class="foot">
-  <div class="foot-top">
-    <p>${T.footer.about}</p>
-    <ul>
-      <li><a href="/shop/">${T.footer.shop}</a></li>
-      ${['bag-charm', 'necklace', 'bracelet', 'earrings', 'phone-strap', 'home'].map((k) => `<li><a href="/shop/?kind=${k}">${T.shop.kinds[k]}</a></li>`).join('')}
-    </ul>
-    <ul>
-      <li><a href="/make/">${T.footer.make}</a></li>
-      <li><a href="/shop/?handmade=1">${T.shop.handmade}</a></li>
-      <li><a href="#content">${T.footer.top}</a></li>
-    </ul>
-  </div>
-  <a class="foot-logo" href="/" aria-label="${T.nav.home}">${logo('foot-mark')}</a>
+const foot = () => {
+  const link = (href, text) => `<li><a href="${href}">${text}</a></li>`
+  const kind = (k) => link(`/shop/?kind=${k}`, T.shop.kinds[k])
+  return `<footer class="foot">
+  <div class="foot-about"><a class="foot-logo" href="/" aria-label="${T.nav.home}">${logo('foot-mark')}</a><p>${T.footer.about}</p></div>
+  <ul>${['bag-charm', 'necklace', 'bracelet'].map(kind).join('')}</ul>
+  <ul>${['earrings', 'phone-strap', 'home'].map(kind).join('')}</ul>
+  <ul>${link('/shop/', T.footer.shop)}${link('/make/', T.footer.make)}${link('/shop/?handmade=1', T.shop.handmade)}</ul>
 </footer>`
+}

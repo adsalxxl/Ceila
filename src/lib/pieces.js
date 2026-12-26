@@ -1,4 +1,4 @@
-// Everything that can go on a strand. Plain data: safe to import without loading three.js.
+// Everything that can go on a strand. Plain data: safe to import.
 // Every price is a placeholder until the shop owner sends the real ones (see src/data/products.json).
 //
 // price     per piece, in the currency of products.json, on top of the price of the base
@@ -55,8 +55,8 @@ export const PIECES = [
 
 // min and max count all pieces in `design.pieces`, letters and charms included.
 export const BASES = [
-  { id: 'bag-charm', name: 'Bag charm', price: 12, min: 3, max: 18 },
-  { id: 'bracelet', name: 'Bracelet', price: 14, min: 12, max: 26 },
+  { id: 'bag-charm', name: 'Bag charm', price: 12, min: 5, max: 24 },
+  { id: 'bracelet', name: 'Bracelet', price: 14, min: 12, max: 28 },
   { id: 'necklace', name: 'Necklace', price: 22, min: 5, max: 44 },
   { id: 'phone-strap', name: 'Phone strap', price: 10, min: 8, max: 28 },
 ]

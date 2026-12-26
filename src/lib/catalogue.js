@@ -7,24 +7,10 @@ const whole = new Intl.NumberFormat('en-US', { style: 'currency', currency: data
 const cents = new Intl.NumberFormat('en-US', { style: 'currency', currency: data.currency })
 export const money = (n) => (Number.isInteger(n) ? whole : cents).format(n)
 
-// Real sizes of the photographs, so they are never shown wider than they are.
-export const PHOTOS = {
-  'cherry-bag-charm': [528, 888],
-  'lily-bag-charm': [460, 682],
-  'cherry-mug': [400, 491],
-  'jewellery-box': [514, 383],
-}
+// Which photographs exist: written by vite.config.js from public/studio/products.
+const stills = () => (typeof __STILLS__ === 'undefined' ? globalThis.__STILLS__ : __STILLS__) || []
 
-const stills = () => (typeof __STILLS__ === 'undefined' ? globalThis.__STILLS__ : __STILLS__) || { products: [], pieces: [] }
-export const hasStill = (file) => stills().products.includes(file)
-export const hasPiece = (file) => stills().pieces.includes(file)
-
-/** All pictures of a product, the main one first: { src, width, height, photo } */
-export function pictures(p) {
-  const out = []
-  if (p.image === 'render') {
-    for (const n of [1, 2]) if (hasStill(`${p.slug}-${n}.webp`)) out.push({ src: `/products/${p.slug}-${n}.webp`, width: 1200, height: 1500 })
-  }
-  if (PHOTOS[p.slug]) out.push({ src: `/photos/${p.slug}.webp`, width: PHOTOS[p.slug][0], height: PHOTOS[p.slug][1], photo: true })
-  return out
-}
+/** A photograph on the table, 4:5: { src, width, height }, or null while it is not taken yet. */
+export const shot = (name, small = false) => (stills().includes(`${name}.webp`) ? { src: `/studio/products/${name}.webp`, width: small ? 800 : 1200, height: small ? 1000 : 1500 } : null)
+/** All pictures of a product, the main one first. */
+export const pictures = (p) => [1, 2].map((n) => shot(`${p.slug}-${n}`, p.image === 'photo')).filter(Boolean)

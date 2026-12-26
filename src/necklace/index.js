@@ -49,7 +49,7 @@ function sized(p, scale) {
  * onFrame(dt) runs before each drawing and says whether it wants another one: what flies along stays in step.
  */
 export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFrame, reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches, paused = false }) {
-  const hero = shape === 'hero'
+  const hero = shape === 'hero', endless = hero || (shape === 'arc' && 'plain')
   const frame = hero ? el.closest('[data-hero]') : el
   const canvas = document.createElement('canvas')
   canvas.setAttribute('aria-hidden', 'true')
@@ -384,7 +384,7 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
   canvas.addEventListener('pointercancel', up)
   canvas.addEventListener('pointerleave', leave)
 
-  setRow(row(now, hero))
+  setRow(row(now, endless))
   const ready = load(need(list))
   ready.then(wake)
 
@@ -395,7 +395,7 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
     show() { if (paused) { paused = false; el.append(canvas) } if (!stage) resize(); if (stage) { place(0); draw() } wake() },
     setDesign(next, atOnce = false) {
       now = next
-      const rows = row(next, hero)
+      const rows = row(next, endless)
       load(need(rows)).then(wake)
       setRow(rows)
       if (!stage) return

@@ -1,22 +1,27 @@
 import { T } from '../src/texts.js'
 import { products, pictures, money, bySlug } from '../src/lib/catalogue.js'
-import { PIECES, BASES } from '../src/strand/pieces.js'
+import { PIECES, BASES } from '../src/lib/pieces.js'
+import { fromProduct } from '../src/lib/design.js'
 import { layout, esc, icon } from './layout.js'
 import { heroSection, heroPreload } from './hero.js'
 
-const mark = (p) => (p.handmade ? `<span class="made">${icon.leaf}${T.product.handmade}</span>` : '')
-const pic = (p, i, { lazy = true, cls = '', sizes = '' } = {}) => {
-  const im = pictures(p)[i]
-  if (!im) return `<span class="pic-none" aria-hidden="true"></span>`
-  return `<img class="${im.photo ? 'photo' : 'render'} ${cls}" src="${im.src}" width="${im.width}" height="${im.height}" alt="${esc(im.photo ? T.product.worn(p.name) : T.product.view(p.name, i))}"${lazy ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async"${im.photo ? ` style="--own:${im.width}px"` : ''}${sizes ? ` sizes="${sizes}"` : ''}>`
-}
+const LEAF = icon.leaf.replace('width="20" height="20"', 'width="17" height="17"')
+const mark = (p) => (p.handmade ? `<span class="made">${LEAF}${T.product.handmade}</span>` : '')
+const price = (p) => (p.customisable ? T.shop.from(money(p.price)) : money(p.price))
+const img = (im, alt = '', { eager = false, cls = '', sizes = '' } = {}) => (im ? `<img${cls ? ` class="${cls}"` : ''} src="${im.src}" width="${im.width}" height="${im.height}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${sizes ? ` sizes="${sizes}"` : ''}>` : '')
 
-const item = (p, cls = '', opts) => `<li class="item ${cls} ${pictures(p)[0]?.photo ? 'is-photo' : ''}" data-slug="${p.slug}" data-kind="${p.kind}" data-price="${p.price}"${p.handmade ? ' data-handmade' : ''}${p.customisable ? ' data-customisable' : ''}>
-  <a href="/product/${p.slug}/">
-    <span class="item-pic">${pic(p, 0, opts)}</span>
-    <span class="item-text"><span class="item-name">${esc(p.name)}</span><span class="item-price">${money(p.price)}</span>${mark(p)}</span>
-  </a>
+/** One piece in the grid: see .goods in site.css. */
+const item = (p, { eager = false } = {}) => {
+  const [a, b] = pictures(p)
+  return `<li class="item" data-slug="${p.slug}" data-kind="${p.kind}" data-price="${p.price}"${p.handmade ? ' data-handmade' : ''}${p.customisable ? ' data-customisable' : ''}>
+  <span class="shot">${img(a, T.product.view(p.name, 0), { eager })}${img(b, '', { cls: 'is-second' })}</span>
+  <span class="item-name"><a href="/product/${p.slug}/">${esc(p.name)}</a></span>
+  <span class="item-row"><span class="item-price">${price(p)}</span>${p.customisable
+    ? `<a class="item-add" href="/product/${p.slug}/#your-name" tabindex="-1" aria-hidden="true">${T.product.make}</a>`
+    : `<button class="item-add" type="button" data-add-slug="${p.slug}" aria-label="${esc(T.product.addThis(p.name))}">${T.product.add}</button>`}</span>
+  ${mark(p) || '<span class="made"></span>'}
 </li>`
+}
 
 export const nameField = (id, label, hint) => `<label class="field-label" for="${id}">${label}</label>
 <input class="field name-field" id="${id}" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-describedby="${id}-hint">
@@ -31,16 +36,16 @@ function home() {
     title: T.home.title,
     description: T.home.description,
     preload: heroPreload(),
-    styles: '<link rel="stylesheet" href="/src/styles/hero.css">',
+    styles: ['hero', 'home'],
     body: `${heroSection()}
 
 <section class="ready" aria-labelledby="ready-title">
   <div class="ready-head"><h2 id="ready-title">${T.home.ready.title}</h2><p>${T.home.ready.text}</p><a class="link" href="/shop/">${T.home.ready.link}</a></div>
-  <ul class="table">${ready.map((s, i) => item(bySlug[s], `t${i + 1}`)).join('')}</ul>
+  <ul class="goods">${ready.map((s) => item(bySlug[s])).join('')}</ul>
 </section>
 
 <section class="hand" aria-labelledby="hand-title">
-  <a class="hand-pic" href="/product/${lily.slug}/" tabindex="-1" aria-hidden="true">${pic(lily, 0)}</a>
+  <a class="hand-pic" href="/product/${lily.slug}/" tabindex="-1" aria-hidden="true">${img(pictures(lily)[0])}</a>
   <div class="hand-text">
     <h2 id="hand-title">${T.home.handmade.title}</h2>
     <p>${icon.leaf}${T.home.handmade.text}</p>
@@ -53,7 +58,7 @@ function home() {
   <div class="velvet-head"><h2 id="velvet-title">${T.home.bases.title}</h2><p>${T.home.bases.text}</p></div>
   <ul class="tray">${BASES.map((b) => {
     const p = products.find((x) => x.customisable && x.kind === b.id)
-    return `<li class="well well-${b.id}"><a href="/make/?base=${b.id}">${p ? pic(p, 0).replace(/alt="[^"]*"/, 'alt=""') : ''}<span class="well-text"><span class="well-name">${b.name}</span><span>${T.bases[b.id]}</span></span></a></li>`
+    return `<li class="well well-${b.id}"><a href="/make/?base=${b.id}">${p ? img(pictures(p)[0]) : ''}<span class="well-text"><span class="well-name">${b.name}</span><span>${T.bases[b.id]}</span></span></a></li>`
   }).join('')}</ul>
 </section>`,
   })
@@ -66,49 +71,72 @@ function shop() {
     page: 'shop',
     title: T.shop.metaTitle,
     description: T.shop.description,
+    styles: ['shop'],
     body: `<section class="shop">
+  <div class="shop-top"><h1>${T.shop.title}</h1><p class="count" role="status" data-count>${T.shop.count(products.length)}</p></div>
   <form class="filters" data-filters>
-    <h1>${T.shop.title}</h1>
-    <label class="sort"><span>${T.shop.sort}</span><span class="select"><select name="sort"><option value="">${T.shop.sorts.chosen}</option><option value="low">${T.shop.sorts.low}</option><option value="high">${T.shop.sorts.high}</option></select></span></label>
-    <fieldset class="kinds"><legend class="sr">${T.shop.kindLabel}</legend>${kinds.map(([k, n], i) => `<label class="chip"><input type="radio" name="kind" value="${k === 'all' ? '' : k}"${i ? '' : ' checked'}><span>${n}</span></label>`).join('')}</fieldset>
-    <fieldset class="only"><legend class="sr">${T.shop.onlyLabel}</legend>
-      <label class="check"><input type="checkbox" name="handmade" value="1"><span>${T.shop.handmade}</span></label>
-      <label class="check"><input type="checkbox" name="customisable" value="1"><span>${T.shop.customisable}</span></label>
-    </fieldset>
-    <p class="count" role="status" data-count>${T.shop.count(products.length)}</p>
+    <div class="filters-in">
+      <fieldset class="kinds"><legend class="sr">${T.shop.kindLabel}</legend>${kinds.map(([k, n], i) => `<label class="kind"><input type="radio" name="kind" value="${k === 'all' ? '' : k}"${i ? '' : ' checked'}><span>${n}</span></label>`).join('')}</fieldset>
+      <fieldset class="only"><legend class="sr">${T.shop.onlyLabel}</legend>
+        <label class="check"><input type="checkbox" name="handmade" value="1"><span>${T.shop.handmade}</span></label>
+        <label class="check"><input type="checkbox" name="customisable" value="1"><span>${T.shop.customisable}</span></label>
+      </fieldset>
+    </div>
+    <span class="select"><select name="sort" aria-label="${T.shop.sort}"><option value="">${T.shop.sorts.chosen}</option><option value="low">${T.shop.sorts.low}</option><option value="high">${T.shop.sorts.high}</option></select></span>
   </form>
   <script>if (location.search) document.documentElement.classList.add("is-filtering")</script>
-  <ul class="shelf" data-shelf>${products.map((p, i) => item(p, '', { lazy: i > 2 })).join('')}</ul>
+  <ul class="goods" data-shelf>${products.map((p, i) => item(p, { eager: i < 4 })).join('')}</ul>
   <div class="empty" data-empty hidden><h2>${T.shop.empty.title}</h2><p>${T.shop.empty.text}</p><p class="row"><button class="btn" type="button" data-reset>${T.shop.empty.reset}</button><a class="link" href="/make/">${T.shop.empty.make}</a></p></div>
 </section>`,
   })
 }
 
 function related(p) {
-  const score = (o) => (o.kind === p.kind ? 2 : 0) + (o.handmade === p.handmade ? 1 : 0) + (/cherry/.test(o.slug) && /cherry/.test(p.slug) ? 2 : 0) + (/pearl|bow/.test(o.slug) && /pearl|bow/.test(p.slug) ? 1 : 0)
-  return products.filter((o) => o !== p).sort((a, b) => score(b) - score(a)).slice(0, 3)
+  const about = (o) => ['cherry', 'pearl', 'bow', 'heart', 'glass'].filter((w) => (o.slug + o.text).includes(w))
+  const score = (o) => (o.kind !== p.kind ? 1 : 0) + (o.handmade === p.handmade ? 0.5 : 0) + about(o).filter((w) => about(p).includes(w)).length - (o.kind === 'home' ? 1 : 0)
+  // At most two of one kind: a set, not four of the same.
+  const out = []
+  for (const o of products.filter((o) => o !== p).sort((a, b) => score(b) - score(a))) if (out.length < 4 && out.filter((x) => x.kind === o.kind).length < 2) out.push(o)
+  return out
 }
+
+const choice = (name, legend, list, on) => `<fieldset class="choice"><legend>${legend}</legend><div class="choice-in">${list.map(([v, text, dot]) => `<label class="opt"><input type="radio" name="${name}" value="${v}"${v === on ? ' checked' : ''}><span>${dot ? `<i class="dot" style="background:${dot}"></i>` : ''}${text}</span></label>`).join('')}</div></fieldset>`
+const METALS = Object.entries(T.make.metals).map(([k, n]) => [k, n.replace('-tone', ''), k === 'gold' ? 'linear-gradient(135deg,#f3dfa4,#b98a36)' : 'linear-gradient(135deg,#f4f5f7,#a3a7ae)'])
+const LETTERS = PIECES.find((p) => p.id === 'letter').colours.map((c) => [c.id, c.name.replace('Pearl white', 'White'), c.hex])
 
 function product(p) {
   const pics = pictures(p)
+  const start = p.customisable && fromProduct(p.slug)
+  const facts = [[T.product.made, p.made], [T.product.fits, p.fits], ...(p.handmade ? [[T.product.how, T.product.byHand]] : [])]
   return layout({
     path: `product/${p.slug}`,
     page: 'product',
     title: `${p.name}, ${T.siteName}`,
     description: T.product.description(p),
-    body: `<article class="prod" data-product="${p.slug}">
-  <div class="prod-pics${pics[0]?.photo ? ' only-photo' : ''}" data-n="${pics.length}">${pics.map((_, i) => `<div class="prod-pic">${pic(p, i, { lazy: i > 0 })}</div>`).join('')}</div>
-  <div class="prod-buy">
-    <h1>${esc(p.name)}</h1>
-    <p class="prod-price">${money(p.price)}</p>
-    <p class="prod-text">${esc(p.text)}</p>
-    ${p.handmade ? `<p>${mark(p)}</p>` : ''}
-    ${p.customisable
-      ? `<p class="prod-go"><a class="btn" href="/make/?from=${p.slug}">${T.product.make}</a></p><p class="hint">${T.product.makeNote}</p>`
-      : `<form class="prod-go" data-buy><div class="qty" role="group" aria-label="${T.product.qty}"><button type="button" data-step="-1" aria-label="${T.product.less}">−</button><output data-qty>1</output><button type="button" data-step="1" aria-label="${T.product.more}">+</button></div><button class="btn" type="submit" data-add>${T.product.add}</button></form>`}
+    styles: ['product'],
+    body: `<article class="prod${p.image === 'photo' ? ' is-small' : ''}" data-product="${p.slug}">
+  <div class="gallery">
+    <div class="gallery-in" data-gallery${pics.length > 1 ? ` tabindex="0" role="group" aria-label="${T.product.pictures}"` : ''}>${(pics.length ? pics : [null]).map((im, i) => (im ? `<button class="shot" type="button" data-closer="${i}" aria-label="${esc(T.product.closer(T.product.view(p.name, i)))}">${img(im, '', { eager: !i })}</button>` : '<span class="shot"></span>')).join('')}</div>
+    ${pics.length > 1 ? `<p class="gallery-at" aria-hidden="true">${pics.map((_, i) => `<i${i ? '' : ' class="is-on"'}></i>`).join('')}</p>` : ''}
   </div>
+  <form class="buy" data-buy novalidate>
+    <h1>${esc(p.name)}</h1>
+    <p class="buy-price"><span data-price>${money(p.price)}</span>${mark(p)}</p>
+    <p class="buy-text">${esc(p.text)}</p>
+    ${p.customisable ? `<div class="buy-yours" id="your-name">
+      <div class="buy-strand" data-strand aria-hidden="true"></div>
+      <label class="sr" for="piece-name">${T.product.yourName}</label>
+      <input class="field name-field" id="piece-name" type="text" maxlength="40" placeholder="${T.product.namePlaceholder}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="piece-name-hint">
+      <p class="hint" id="piece-name-hint" role="status" data-hint="${esc(T.product.nameHint)}">${T.product.nameHint}</p>
+      <div class="choices">${choice('letters', T.product.letters, LETTERS, 'white')}${start.base === 'bag-charm' || start.pieces.some((x) => x.colour === 'gold') ? choice('metal', T.make.metal, METALS, 'gold') : ''}</div>
+      <a class="link" href="/make/?from=${p.slug}" data-more>${T.product.more_}</a>
+    </div>` : ''}
+    <div class="buy-go"><div class="qty" role="group" aria-label="${T.product.qty}"><button type="button" data-step="-1" aria-label="${T.product.less}" disabled>−</button><output data-qty>1</output><button type="button" data-step="1" aria-label="${T.product.more}">+</button></div><button class="btn" type="submit" data-add>${T.product.add}</button></div>
+    <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+  </form>
 </article>
-<section class="also" aria-labelledby="also-title"><h2 id="also-title">${T.product.related}</h2><ul class="also-list">${related(p).map((o) => item(o)).join('')}</ul></section>`,
+<section class="also" aria-labelledby="also-title"><h2 id="also-title">${T.product.related}</h2><ul class="goods">${related(p).map((o) => item(o)).join('')}</ul></section>
+${pics.length ? `<dialog class="closer" data-closer-view aria-label="${esc(p.name)}"><button class="head-btn" type="button" data-close aria-label="${T.nav.close}">${icon.close}</button><div class="closer-in" tabindex="0"></div></dialog>` : ''}`,
   })
 }
 
@@ -117,7 +145,7 @@ function make() {
   return layout({
     path: 'make',
     page: 'make',
-    theme: 'wine',
+    styles: ['make'],
     footer: false,
     title: T.make.metaTitle,
     description: T.make.description,

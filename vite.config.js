@@ -34,7 +34,7 @@ function pages() {
         const path = decodeURIComponent(req.url.split('?')[0]).slice(1)
         if (/\.\w+$/.test(path) && path !== '404.html') return next()
         try {
-          globalThis.__STILLS__ = { pieces: list('pieces'), products: list('products') }
+          globalThis.__STILLS__ = list('studio/products')
           const rendered = await load(server)
           const file = path === '404.html' ? path : (path && !path.endsWith('/') ? path + '/' : path) + 'index.html'
           const found = rendered[file]
@@ -50,7 +50,7 @@ function pages() {
   }
 }
 
-const stills = { pieces: list('pieces'), products: list('products') }
+const stills = list('studio/products')
 
 export default defineConfig({
   appType: 'mpa',
