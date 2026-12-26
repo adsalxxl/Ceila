@@ -62,6 +62,7 @@ const nameField = wireName(nameInput, () => design, (d) => set(d))
 
 function render() {
   const { base, metal, pieces } = design, b = D.baseOf(base)
+  root.dataset.base = base
   lay()
   neck.select(picked)
   root.dataset.metal = metal

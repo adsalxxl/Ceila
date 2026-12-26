@@ -9,9 +9,10 @@
 .bench { position: relative; flex: 1; min-block-size: 0; display: flex; flex-direction: column; }
 .bench h1 { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 .bench-row { display: flex; align-items: center; justify-content: space-between; padding-inline: calc(var(--edge) - 0.75rem); }
-.bench-piece { position: relative; flex: 1; min-block-size: 0; margin-block-start: calc(var(--head) * -0.6); }
-/* What goes on past the top fades out below the header. */
-.bench-piece canvas { mask-image: linear-gradient(transparent 1rem, #000 5rem calc(100% - 1.75rem), transparent); }
+.bench-piece { position: relative; flex: 1; min-block-size: 0; }
+/* The chain of a necklace goes on past the top and fades out below the header. */
+[data-base='necklace'] .bench-piece { margin-block-start: calc(var(--head) * -0.6); }
+[data-base='necklace'] .bench-piece canvas { mask-image: linear-gradient(transparent 1rem, #000 5rem calc(100% - 1.75rem), transparent); }
 .bench-list { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 .tool { min-block-size: 2.75rem; min-inline-size: 2.75rem; padding-inline: 0.75rem; white-space: nowrap; text-decoration: underline transparent; text-decoration-thickness: 1px; text-underline-offset: 0.35em; }
 .tool:hover:not(:disabled) { text-decoration-color: currentColor; }
