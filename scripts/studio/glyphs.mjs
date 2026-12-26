@@ -44,7 +44,7 @@ const S = 1.0 / (box(logo.l)[3] - box(logo.l)[1])        // the l is one pearl h
 const xh = (box(logo.e)[3] - box(logo.e)[1]) * S         // height of the e, overshoot included
 const place = (cs, s, src) => {
   const b = box(cs), mx = (b[0] + b[2]) / 2, my = (b[1] + b[3]) / 2, w = (b[2] - b[0]) * s, h = (b[3] - b[1]) * s
-  const f = Math.min(1, 0.90 / w, 1.10 / h, 1.30 / Math.hypot(w * .92, h * .80))      // must stand inside the oval
+  const f = src === 'logo' ? 1 : Math.min(1, Math.sqrt(.88 / ((w / 2 / .495) ** 2 + (h / 2 / .67) ** 2)))      // must stand clear of the rim
   return { src, w: w * f, h: h * f, scale: f, contours: cs.map((q) => q.map(([o, ...p]) => [o, ...p.map((v, i) => +((i % 2 ? my - v : v - mx) * s * f).toFixed(5))])) }
 }
 const out = {}

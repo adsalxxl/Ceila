@@ -146,6 +146,28 @@ def tube(pts, r, taper=None, res=6, cyclic=False):
     for i, q in enumerate(pts): s.points[i].co = (*q, 1); s.points[i].radius = taper(i / (len(pts) - 1)) if taper else 1
     return c
 def rod(x0, x1, r): return tube([(x0, 0, 0), (x0 * .66 + x1 * .34, 0, 0), (x0 * .34 + x1 * .66, 0, 0), (x1, 0, 0)], r)
+def glyph_flat(ch, z):
+    """for an outline that crosses itself (w): the area with a winding number other than nought"""
+    from mathutils.geometry import delaunay_2d_cdt
+    polys = []
+    for q in GLYPHS[ch]['contours']:
+        P = []
+        for o, *p in q:
+            if o == 'C': a = Vector(P[-1]); b, c, d = Vector(p[:2]), Vector(p[2:4]), Vector(p[4:]); P += [tuple(a * (1 - t) ** 3 + b * 3 * t * (1 - t) ** 2 + c * 3 * t * t * (1 - t) + d * t ** 3) for t in (k / 12 for k in range(1, 13))]
+            else: P.append(tuple(p))
+        if math.dist(P[0], P[-1]) < 1e-4: P.pop()
+        polys.append(P)
+    V = [Vector(p) for P in polys for p in P]; E = []; n = 0
+    for P in polys: E += [(n + i, n + (i + 1) % len(P)) for i in range(len(P))]; n += len(P)
+    v, _, f, *_ = delaunay_2d_cdt(V, E, [], 0, 1e-6)
+    def wind(x, y):
+        w = 0
+        for P in polys:
+            for (x0, y0), (x1, y1) in zip(P, P[1:] + P[:1]):
+                if (y0 > y) != (y1 > y) and x < (x1 - x0) * (y - y0) / (y1 - y0) + x0: w += 1 if y1 > y0 else -1
+        return w
+    keep = [t for t in f if wind(sum(v[i].x for i in t) / len(t), sum(v[i].y for i in t) / len(t))]
+    d = bpy.data.meshes.new('flat'); d.from_pydata([(p.x, p.y, z) for p in v], [], keep); return d
 def glyph(ch, depth):
     def make():
         c = bpy.data.curves.new('glyph', 'CURVE'); c.dimensions = '2D'; c.fill_mode = 'BOTH'; c.extrude = depth; c.bevel_depth = .006; c.bevel_resolution = 2; c.offset = -.004; c.resolution_u = 16
@@ -267,7 +289,7 @@ def piece(key, z=None):
         obj('face', cached('face', lambda: grid(24, 96, lambda u, v: (lambda x, y: (x, y, dome(x, y)))(*[u * q for q in el(-.105)(v)]), False, True)), 'enamel:blush' if id == 'letter-blush' else 'enamel:white', e)
         if tone in GLYPHS:
             def g():
-                q = bpy.data.objects.new('tmp', glyph(tone, .02)); S.collection.objects.link(q); bpy.context.view_layer.update(); d = bpy.data.meshes.new_from_object(q.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(q)
+                q = bpy.data.objects.new('tmp', glyph_flat(tone, .024) if tone == 'w' else glyph(tone, .02)); S.collection.objects.link(q); bpy.context.view_layer.update(); d = bpy.data.meshes.new_from_object(q.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(q)
                 bm = bmesh.new(); bm.from_mesh(d); bmesh.ops.triangulate(bm, faces=bm.faces)
                 for _ in range(3):
                     ed = [k for k in bm.edges if k.calc_length() > .07]

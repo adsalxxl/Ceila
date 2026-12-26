@@ -29,8 +29,8 @@ export async function unmix(file, w, h, blur = 1.6, floor = .03) {
   const al = new Float32Array(n), pre = new Float32Array(n * 4)
   for (let i = 0; i < n; i++) {
     const t = grade([0, 1, 2].map((c) => px[i * 3 + c] / g[c])).map((v, c) => v * GROUND[c]), x = i % W, y = (i / W) | 0
-    const lack = Math.max(...t.map((v, c) => 1 - v / GROUND[c])), glow = Math.max(...t.map((v, c) => (v - GROUND[c]) / (255 - GROUND[c])))
-    const a = Math.min(1, Math.max(lack * 1.7, glow * 1.3, 0)), edge = Math.min(1, x / 30, y / 30, (W - 1 - x) / 30, (H - 1 - y) / 30), k = a * a + 1e-6
+    const lack = Math.max(...t.map((v, c) => 1 - v / GROUND[c]))        // red light takes green and blue away, so this holds for the glow too
+    const a = Math.min(1, Math.max(lack * 1.7, 0)), edge = Math.min(1, x / 30, y / 30, (W - 1 - x) / 30, (H - 1 - y) / 30), k = a * a + 1e-6
     al[i] = Math.max(0, a - floor) / (1 - floor) * edge
     for (let c = 0; c < 3; c++) pre[i * 4 + c] = k * Math.max(0, Math.min(255, a < .01 ? [170, 84, 88][c] : (t[c] - GROUND[c] * (1 - a)) / a))
     pre[i * 4 + 3] = k
