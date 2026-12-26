@@ -19,9 +19,11 @@ export function mountStage(el, { design, view, onSelect, keepStill = false, eage
   let picked = -1
   let box = { top: 0, right: 0, bottom: 0, left: 0 }
   let touched = !keepStill
+  let patient = !!strand // the 3D strand is on its way: do not flash a drawing that is replaced at once
+  setTimeout(() => { patient = false; draw() }, 4000)
 
   const draw = () => {
-    if (state === 'live' || !touched) return
+    if (state === 'live' || !touched || (patient && state === 'waiting')) return
     const w = Math.max(120, el.clientWidth - box.left - box.right)
     const h = Math.max(120, el.clientHeight - box.top - box.bottom)
     flat.style.cssText = `inset-block-start:${box.top}px;left:${box.left}px`
