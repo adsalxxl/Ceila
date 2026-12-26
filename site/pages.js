@@ -31,6 +31,7 @@ function home() {
   const ready = ['heart-necklace', 'pearl-bow-earrings', 'glass-bead-bracelet', 'bow-bag-charm', 'cherry-earrings']
   const lily = bySlug['lily-bag-charm']
   const H = T.home
+  const close = ['name-bracelet-2', 'pearl-cherry-necklace-2', 'glass-bead-bracelet-1'].find((n) => shot(n)) || 'name-bracelet-2'
   return layout({
     path: '',
     page: 'home',
@@ -46,7 +47,7 @@ function home() {
 </section>
 
 <section class="part hand" aria-labelledby="hand-title">
-  <a class="shot hand-large" href="/product/glass-bead-bracelet/" tabindex="-1" aria-hidden="true">${img(shot('glass-bead-bracelet-2') || shot('glass-bead-bracelet-1'), '', { sizes: HALF })}</a>
+  <a class="shot hand-large" href="/product/${close.slice(0, -2)}/" tabindex="-1" aria-hidden="true">${img(shot(close), '', { sizes: HALF })}</a>
   <div class="hand-text">
     <h2 id="hand-title">${H.handmade.title}</h2>
     <p>${H.handmade.text}</p>

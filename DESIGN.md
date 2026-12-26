@@ -97,7 +97,18 @@ src/necklace/sprites.json
 public/studio/props/<name>.webp                    dish, spool, ribbon-1, ribbon-2, cherries-1, cherries-2, beads-1, beads-2 (own shadow inside)
 public/studio/light.webp                           soft window light and shade for the table, to multiply over the ground
 public/studio/products/<slug>-1.webp, -2.webp      1200x1500 full-frame photographs on the table
-src/necklace/index.js   mountNecklace(el, { design, shape: 'hero'|'necklace'|'bracelet'|'bag-charm'|'phone-strap', onPick, reducedMotion })
-                        -> { setDesign, letterBoxes(), release(i, amount), resize, still(), destroy }
+public/studio/sprites/{clip,cord,chain}-<metal>.webp   what holds a strand; sizes in src/necklace/fittings.json (scripts/studio/fittings.py, .mjs)
+/studio/small/<name>.webp                          every photograph 600 wide, for the grids; made by vite.config.js, not in the repo
+src/necklace/index.js   mountNecklace(el, { design, shape: 'hero'|'arc'|'necklace'|'bracelet'|'bag-charm'|'phone-strap', onPick, reducedMotion })
+                        -> { setDesign, select(i), letterBoxes(), release(i, amount), resize, still(), destroy }
 ```
-Pieces and colours as in src/strand/pieces.js; the `design` object is unchanged.
+Pieces and colours as in src/lib/pieces.js; the `design` object is unchanged.
+
+## The pages after the hero
+- One grid for everything that is sold (`.goods` in site.css): 2, 3 or 4 columns, picture 4:5, then name, price with button, and
+  handmade mark, each on a line the whole row shares (subgrid). Home, shop and "Goes well with" all use it. Nothing is offset.
+- Product: large picture as tall as the window, buy column complete beside it; from 1700 px both pictures side by side. Pieces that
+  can be changed have the name field and a close-up of the strand (shape 'arc') in the column, and the price follows.
+- Customiser: the table fills the window, the piece is always in view and the page never scrolls. Below 900 px one step at a time.
+  Closed strands lie lower and wider the longer the name, so its letters stay in a readable row; plain beads make room for it.
+- Checks: `node scripts/check-hero.mjs` and `node scripts/check-pages.mjs`.

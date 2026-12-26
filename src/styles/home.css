@@ -28,7 +28,7 @@
   .hand { grid-template: auto 1fr / 1fr 1fr; }
   .hand-large { grid-row: 1 / 3; }
   .hand-text { padding-inline-start: clamp(0rem, 2vw, 2rem); }
-  .hand-lily { align-self: end; padding-inline-start: clamp(0rem, 2vw, 2rem); }
+  .hand-lily { grid-template-columns: 3fr 2fr; align-self: end; padding-inline-start: clamp(0rem, 2vw, 2rem); }
 }
 
 /* Four kinds of strand */

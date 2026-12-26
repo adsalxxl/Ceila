@@ -4,8 +4,8 @@
 .gallery-in { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .gallery .shot { inline-size: 100%; border-radius: 0; scroll-snap-align: start; cursor: zoom-in; }
 .gallery .shot:focus-visible { outline-offset: -6px; }
-.gallery-at { position: absolute; inset-block-end: 0.9rem; inset-inline: 0; display: flex; justify-content: center; gap: 0.5rem; pointer-events: none; }
-.gallery-at i { inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: var(--pearl); box-shadow: 0 0 0 1px rgb(122 18 56 / 0.45); transition: background-color 0.2s; }
+.gallery-at { position: absolute; inset-block-end: 0.75rem; inset-inline: 0; inline-size: fit-content; margin-inline: auto; padding: 0.4rem 0.6rem; border-radius: 99px; background: var(--pearl); display: flex; gap: 0.45rem; pointer-events: none; }
+.gallery-at i { inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: var(--blush); transition: background-color 0.2s; }
 .gallery-at i.is-on { background: var(--berry); }
 .is-small .gallery .shot { max-block-size: 70svh; margin-inline: auto; }
 
