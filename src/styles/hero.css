@@ -16,11 +16,20 @@
 .is-live .still { display: none; }
 
 /* The table */
-.hero-table { position: absolute; inset: 0; z-index: 0; background: linear-gradient(115deg, #fdeeec 0%, #fbe5e2 32%, #f7d8d5 68%, #f2c9c8 100%); }
-/* The table ends softly in the ground of the page. */
-.hero-table::after { content: ''; position: absolute; inset: auto 0 0; block-size: 16%; background: linear-gradient(transparent, var(--ground, var(--blush))); }
-.hero-light { position: absolute; inset: 0; mix-blend-mode: multiply; }
-.prop { position: absolute; block-size: auto; max-inline-size: none; display: none; }
+/* It ends softly in the ground of the page. */
+.hero-table { mask-image: linear-gradient(#000 calc(100% - 5.5rem), transparent); position: absolute; inset: 0; z-index: 0; background: linear-gradient(115deg, #fdeeec 0%, #fbe5e2 32%, #f7d8d5 68%, #f2c9c8 100%); }
+.hero-light { position: absolute; inset: 0; background: url('/studio/light.webp') 40% 0 / cover; mix-blend-mode: multiply; }
+.prop { position: absolute; block-size: auto; max-inline-size: none; inline-size: calc(var(--s) * var(--w)); left: calc(var(--cx) + var(--x) * var(--w)); top: calc(var(--name) + var(--y) * var(--w));
+  /* A cut-out never shows where it ends. */
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(transparent, #000 4%, #000 96%, transparent); mask-composite: intersect; }
+/* --s size, --x from the middle of the loop, --y from the line of the name, all in widths of the loop */
+.prop-spool { --s: 0.36; --x: -0.87; top: calc(var(--head) + 0.02 * var(--w)); }
+.prop-dish { --s: 0.52; --x: -0.985; --y: -0.15; }
+.prop-ribbon-1 { --s: 0.5; --x: 0.47; top: calc(-0.05 * var(--w)); }
+.prop-cherries-1 { --s: 0.35; --x: 0.565; --y: -0.04; }
+.prop-beads-1 { --s: 0.19; --x: -0.61; top: calc(0.02 * var(--w)); }
+.prop-beads-2 { --s: 0.16; --x: -0.36; --y: 0.13; }
+@media (min-aspect-ratio: 5/4) and (max-aspect-ratio: 3/2) { .prop-ribbon-1 { top: var(--head); } .prop-cherries-1 { --x: 0.53; --y: 0.08; } .prop-beads-1 { display: none; } }
 
 /* The words, inside the loop */
 .hero-words { position: absolute; z-index: 2; pointer-events: none; left: calc(var(--cx) - var(--w) / 2); inline-size: var(--w); text-align: center; inset-block-start: calc(var(--name) - 0.515 * var(--w)); }
@@ -29,7 +38,7 @@
 .hero-form { position: absolute; z-index: 3; left: calc(var(--cx) - var(--form) / 2); inline-size: var(--form); --form: min(0.6 * var(--w), 30rem); inset-block-start: calc(var(--name) - 0.295 * var(--w)); }
 .name-bar { display: flex; align-items: center; gap: 0.25rem; padding: 0.3rem; border-radius: 99px; background: var(--pearl); box-shadow: 0 1px 1px rgb(168 60 78 / 0.1), 6px 10px 22px rgb(168 60 78 / 0.16); }
 .name-bar:focus-within { outline: 2px solid var(--berry); outline-offset: 2px; }
-.name-bar input { flex: 1; min-inline-size: 0; block-size: 3rem; padding: 0 0.5rem 0 1.25rem; border: 0; background: none; outline: none; font: 400 1.375rem / 1.2 var(--display); letter-spacing: 0.01em; text-transform: lowercase; color: var(--berry); }
+.name-bar input { flex: 1; min-inline-size: 0; block-size: 3rem; padding: 0 0.5rem 0 1.25rem; border: 0; background: none; outline: none; font: 400 1.375rem / 3rem var(--display); letter-spacing: 0.01em; text-transform: lowercase; color: var(--berry); }
 .name-bar input::placeholder { font: 400 1.0625rem / 1.2 var(--text); letter-spacing: 0; text-transform: none; color: color-mix(in srgb, var(--wine) 82%, var(--pearl)); opacity: 1; line-height: 3rem; }
 .name-bar .btn { flex: none; min-block-size: 3rem; padding: 0.5rem 1.35rem; font-weight: 500; white-space: nowrap; }
 .hero-form .hint { position: absolute; inset-inline: 0; text-align: center; margin-block-start: 0.5rem; }
@@ -59,6 +68,13 @@
   .hero-words { inset-block-start: calc(var(--name) - 0.68 * var(--w)); }
   .hero-form { --form: min(0.68 * var(--w), 30rem); inset-block-start: calc(var(--name) - 0.4 * var(--w)); }
 }
+@media (max-aspect-ratio: 5/4) {
+  .prop-spool { --s: 0.34; --x: -0.66; }
+  .prop-dish { --s: 0.5; --x: -0.83; --y: 0; }
+  .prop-ribbon-1 { --s: 0.42; --x: 0.34; top: calc(var(--head) + 0.02 * var(--w)); }
+  .prop-cherries-1, .prop-beads-1 { display: none; }
+  .prop-beads-2 { --s: 0.17; --x: 0.39; --y: 0.17; }
+}
 /* Phones upright: the field comes below, in reach of the thumb */
 @media (max-width: 599.9px) and (max-aspect-ratio: 5/4) {
   .hero { --h: max(100svh, 30rem); --shape: tall; --w: min(88vw, 0.66 * var(--h)); --name: min(1.5 * var(--w), var(--h) - 0.33 * var(--w) - 5.6rem); --size: calc(0.133 * var(--w)); }
@@ -70,12 +86,26 @@
   .hero-form { --form: min(100vw - 2rem, 26rem); inset-block-start: auto; inset-block-end: max(1.25rem, env(safe-area-inset-bottom), (var(--h) - var(--name) - 0.33 * var(--w) - 3.6rem) / 2); }
   .hero-form .hint { inset-block-end: 100%; margin-block: 0 0.4rem; }
 }
+@media (max-width: 599.9px) and (max-aspect-ratio: 5/4) {
+  .prop-spool { --s: 0.42; --x: -0.67; }
+  .prop-ribbon-1 { --s: 0.42; --x: 0.29; }
+  .prop-dish { --s: 0.5; --x: -0.86; --y: 0.03; }
+  .prop-cherries-1 { display: none; }
+  .prop-beads-2 { display: block; --s: 0.2; --x: 0.31; --y: 0.29; }
+}
+@media (max-width: 599.9px) and (max-aspect-ratio: 5/4) and (max-height: 639.9px) { .prop-dish, .prop-beads-2 { display: none; } .prop-spool { --s: 0.36; --x: -0.68; } }
 /* Low and wide: the loop at one side, the words beside it */
 @media (max-height: 559.9px) and (min-aspect-ratio: 5/4) {
-  .hero { --h: max(100svh, 21rem); --shape: wide; --w: min(0.92 * var(--h), 47vw); --cx: 69%; --size: min(0.13 * var(--h), var(--words) / 8.1); --words: calc(69vw - var(--w) / 2 - var(--edge) - 1.5rem); }
+  .hero { --h: max(100svh, 21rem); --shape: wide; --w: min(0.92 * var(--h), 47vw); --cx: 67.5%; --size: min(0.13 * var(--h), var(--words) / 8.1); --words: calc(67.5vw - var(--w) / 2 - var(--edge) - 1.5rem); }
   .hero-words { left: var(--edge); inline-size: var(--words); text-align: start; inset-block-start: calc(var(--h) / 2 + var(--head) / 2 - 2.2 * var(--size) - 1rem); }
   .hero h1 span { white-space: nowrap; }
   .hero-form { left: var(--edge); --form: min(var(--words), 27rem); inset-block-start: calc(var(--h) / 2 + var(--head) / 2 + 0.25rem); }
+}
+@media (max-height: 559.9px) and (min-aspect-ratio: 5/4) {
+  /* Nothing stands in the loop here: the dish does. */
+  .prop-dish { --s: 0.46; --x: -0.225; --y: -0.66; }
+  .prop-spool, .prop-ribbon-1, .prop-cherries-1, .prop-beads-1 { display: none; }
+  .prop-beads-2 { --s: 0.17; --x: -0.5; --y: 0.08; }
 }
 @media (max-width: 359.9px), (min-aspect-ratio: 5/4) and (max-width: 700px) {
   .name-bar .btn { padding-inline: 1rem; }

@@ -55,12 +55,13 @@ function still(shape, tallest) {
   return own(`<svg class="still still-${shape}" viewBox="${-W / 2} 0 ${W} ${W}" aria-hidden="true" focusable="false"><defs>${defs}</defs><g>${shadows.join('')}</g><path d="${line}" fill="none" stroke="#d8b98a" stroke-width="${f(u * 0.06)}"/><g>${under.join('')}</g><g class="beads">${beads.join('')}</g><g>${over.join('')}</g></svg>`)
 }
 
-const PROPS = ['spool', 'dish', 'ribbon-1', 'ribbon-2', 'cherries-1', 'cherries-2', 'beads-1', 'beads-2']
+// Pictures with their own size, so that nothing moves when they arrive. Where each one lies is in src/styles/hero.css.
+const PROPS = [['spool', 509, 714], ['dish', 586, 586], ['ribbon-1', 577, 648], ['cherries-1', 460, 507], ['beads-1', 312, 283], ['beads-2', 248, 267]]
 
 export const heroPreload = () => ['pearl-white', 'letter-c', 'letter-e', 'letter-i', 'letter-l', 'letter-a', 'cherry-cherry', 'bow-gold'].map((k) => `<link rel="preload" as="image" href="${srcOf(k)}" fetchpriority="high">`).join('')
 
 export const heroSection = () => `<section class="hero" data-hero>
-  <div class="hero-table" aria-hidden="true"><i class="hero-light"></i>${PROPS.map((n) => `<img class="prop prop-${n}" src="/studio/props/${n}.webp" alt="" decoding="async">`).join('')}</div>
+  <div class="hero-table" aria-hidden="true"><i class="hero-light"></i>${PROPS.map(([n, w, h]) => `<img class="prop prop-${n}" src="/studio/props/${n}.webp" width="${w}" height="${h}" alt="" decoding="async">`).join('')}</div>
   <div class="hero-loop" data-loop>${still('wide', 1.25)}${still('mid', 1.5)}${still('tall', 1.75)}</div>
   <div class="hero-words"><h1>${T.home.headline.map((l) => `<span>${l}</span>`).join(' ')}</h1></div>
   <form class="hero-form" data-hero-form>
