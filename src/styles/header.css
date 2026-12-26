@@ -9,6 +9,7 @@ html { --logo: clamp(4.5rem, 3.8rem + 2.4vw, 6.5rem); --logo-gap: clamp(0.75rem,
 .head-nav a { font-weight: 500; }
 .head-btn { color: var(--berry); }
 .on-wine .head-btn { color: inherit; }
+.on-wine .head-logo { color: var(--blush); }
 
 [data-page='home'] .head { margin-block-end: calc(var(--head) * -1); }
 [data-page='home'] .head::before { opacity: 0; transition: opacity 0.35s; }
