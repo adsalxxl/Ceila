@@ -551,7 +551,10 @@ export function mountStrand(el, options = {}) {
   /* ---------- the loop: only while something moves and somebody can see it ---------- */
 
   const still = () => calm.matches
-  function wake() { quiet = 0; if (!frame && alive && seen && !document.hidden && W) { last = 0; frame = requestAnimationFrame(run) } }
+  function wake() {
+    if (still()) { if (W && alive) { settle(); draw() } return }
+    quiet = 0; if (!frame && alive && seen && !document.hidden && W) { last = 0; frame = requestAnimationFrame(run) }
+  }
   function run(now) {
     frame = 0; if (!alive || !seen || document.hidden) return
     const real = last ? (now - last) / 1000 : 1 / 60; last = now
@@ -648,6 +651,14 @@ export function mountStrand(el, options = {}) {
   canvas.addEventListener('webglcontextlost', onLost)
   calm.addEventListener('change', onCalm)
 
+  /** How deep two neighbours are inside each other, in pearls; 0 is touching. */
+  let worst = 0
+  function cutting() {
+    let cut = 0
+    for (let i = 1; i < chain.length; i++) { const a = chain[i - 1], b = chain[i]; const d = hypot(b.x - a.x, b.y - a.y, b.z - a.z); cut = max(cut, (need(a, b, a.a, b.a, plan.upright ? PI / 2 : Math.atan2(b.y - a.y, b.x - a.x)) - d) / S) }
+    return cut
+  }
+
   const api = {
     setDesign(next) {
       const d = normalise(next); const rebase = d.base !== design.base
@@ -681,11 +692,16 @@ export function mountStrand(el, options = {}) {
       pools.clear(); quad.dispose(); threadGeometry.dispose(); shadowMaterial.dispose(); threadMaterial.dispose(); haloMaterial.dispose()
       materials.dispose(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove()
     },
+    /** For tests: runs the motion on by so many seconds without drawing in between; tells whether it still moves. */
+    advance(seconds) {
+      let moving = true; worst = 0
+      for (let t = 0; t < seconds; t += 1 / 60) { moving = tick(1 / 60); worst = max(worst, cutting()) }
+      draw(); return { moving, worst }
+    },
     /** For tests and the lab: sizes on screen, in css pixels from the top left. */
     probe() {
       const list = [...spot].map(([o, s]) => ({ id: o.id, letter: o.letter, index: o.index, boxes: s.map(([x, y, r]) => ({ x, y: -y, r })) }))
-      let cut = 0; for (let i = 1; i < chain.length; i++) { const a = chain[i - 1], b = chain[i]; const d = hypot(b.x - a.x, b.y - a.y, b.z - a.z); cut = max(cut, (need(a, b, a.a, b.a, plan.upright ? PI / 2 : Math.atan2(b.y - a.y, b.x - a.x)) - d) / S) }
-      return { unit: S, pieces: list, chain: chain.length, cut, running: !!frame, ratio, info: { ...renderer.info.memory, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles } }
+      return { unit: S, pieces: list, chain: chain.length, cut: cutting(), running: !!frame, ratio, info: { ...renderer.info.memory, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles } }
     },
   }
   watch.observe(el); sight.observe(el); measure()

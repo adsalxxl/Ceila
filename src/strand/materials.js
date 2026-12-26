@@ -120,14 +120,16 @@ const METAL = { gold: '#ecc987', silver: '#e6e6e8' }
 /** Nacre: light goes in and comes back, so the middle glows and the edge takes a deeper, slightly shifting tone. */
 function pearlMaterial(id) {
   const c = PEARL[id]; const face = id.startsWith('face')
-  const m = new MeshPhysicalMaterial({ color: c.base, vertexColors: true, roughness: face ? 0.34 : 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: face ? 0.1 : 0.13, ior: 1.8, envMapIntensity: 1.12 })
+  const m = new MeshPhysicalMaterial({ color: c.base, vertexColors: true, roughness: face ? 0.34 : 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: face ? 0.1 : 0.13, ior: 1.8, envMapIntensity: face ? 1.3 : 1.28 })
   const uniforms = { uEdge: { value: new Color(c.edge) }, uMid: { value: new Color(c.mid) } }
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms)
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform vec3 uEdge, uMid;')
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { float f = 1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.);
+      .replace('#include <clearcoat_normal_fragment_maps>', `#include <clearcoat_normal_fragment_maps>
+        { vec3 toEye = normalize(vViewPosition); float nv = dot(normal, toEye); // at the outline a normal may point away: turn it back
+          if (nv < .16) { normal = normalize(normal + toEye * (.16 - nv)); clearcoatNormal = normal; }
+          float f = 1. - clamp(nv, 0., 1.);
           vec3 tone = mix(uMid, diffuse, smoothstep(0., .45, f)); tone = mix(tone, uEdge, smoothstep(.42, 1., f) * .85);
           diffuseColor.rgb *= tone / max(diffuse, vec3(.02)); }`)
   }
