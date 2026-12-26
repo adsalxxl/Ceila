@@ -128,7 +128,7 @@ export const T = {
     count: (n) => (n === 1 ? '1 piece' : `${n} pieces`),
   },
 
-  footer: { shop: 'Shop', make: 'Make yours', about: 'Accessories for women: ready-made, handmade, and strung to your own design.', top: 'Back to top' },
+  footer: { shop: 'Shop', make: 'Make yours', about: 'Accessories for women, ready to wear, made by hand or strung to your own design.', top: 'Back to top' },
 
   notFound: { title: 'This one slipped off the strand', text: 'The page you were looking for is not here. These are.', shop: 'Go to the shop', make: 'Make yours', meta: 'Page not found, Ceila' },
 
