@@ -52,8 +52,9 @@ export function withName(d, name) {
   if (keep) spot = at[keep - 1] + 1
   else if (at.length) spot = at[0]
   else {
-    // A charm in the middle stays in the middle of the name's far side: the name goes right before it.
-    spot = Math.floor(out.pieces.length / 2)
+    // The name goes into the middle, right before a charm that hangs there: that one then hangs under the name.
+    const half = out.pieces.length / 2, near = out.pieces.flatMap((p, i) => (isCharm(p) && Math.abs(i + 0.5 - half) <= 2.5 ? [i] : [])).sort((x, y) => Math.abs(x + 0.5 - half) - Math.abs(y + 0.5 - half))[0]
+    spot = near ?? Math.floor(half)
   }
   out.pieces = out.pieces.filter((p, i) => !isLetter(p) || at.indexOf(i) < keep)
   out.pieces.splice(spot, 0, ...[...fits.slice(keep)].map((l) => letter(l, colour)))

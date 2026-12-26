@@ -2,7 +2,7 @@
 // Every place on the thread follows from the lengths of the pieces before it, so there is never a gap or an overlap;
 // only the curve itself moves (a new shape, a pull of the finger), and the pieces are laid along it again.
 import { loop, fitted, reader, N, MID, STEP } from './shapes.js'
-import { row, string, hangs, lengthOf, nameLength, metaOf, srcOf, shadowOf, turnOf, UNIT } from './strand.js'
+import { row, string, hangs, lengthOf, nameLength, metaOf, srcOf, shadowOf, turnOf, heldBy, CHAIN, UNIT } from './strand.js'
 
 const TICK = 1 / 240 // one step of the motion, whatever the screen's rate
 const GLIDE = 0.075 // seconds: how a curve and the room of a piece follow their goal (two passes, so they start softly too)
@@ -124,7 +124,7 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
   }
 
   const load = (keys) => Promise.all(keys.flatMap((k) => [picture(srcOf(k)).ready, picture(shadowOf(k)).ready]))
-  const need = (rows) => [...new Set(rows.map((p) => p.pic))]
+  const need = (rows) => [...new Set([...rows.map((p) => p.pic), ...Object.values(held())])]
 
   // The place: read only when its size changes.
   function measure() {
@@ -142,6 +142,8 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
     if (first || !cur) { mid = copy(goal); cur = copy(goal) }
   }
   const copy = (c) => ({ x: c.x.slice(), y: c.y.slice(), unit: c.unit })
+  let picked = -1
+  const held = () => (hero || endless ? {} : heldBy(shape, now.metal))
   function fit() {
     // The canvas covers the strand and what hangs from it, not the whole window.
     const u = goal.unit, pad = u * MARGIN
@@ -252,14 +254,35 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
       ctx.drawImage(img, -m.cx, -m.cy, m.w, m.h)
     }
   }
+  /** Clip, cord or chain: one picture at (x, y), turned by `r`. */
+  function fitting(key, shadow, x, y, r, u, d) {
+    const m = metaOf(key), pic = picture(shadow ? shadowOf(key) : srcOf(key))
+    if (!pic.ok) return
+    const k = (u / UNIT) * d, c = Math.cos(r) * k, s = Math.sin(r) * k, X = (x - stage.x) * d, Y = (y - stage.y) * d
+    if (shadow) { const b = m.shadow; ctx.setTransform(c, s, -s, c, X + (b.dx + b.w / 2) * k, Y + (b.dy + b.h / 2) * k); ctx.drawImage(sized(pic, k), -b.w / 2, -b.h / 2, b.w, b.h) } else { ctx.setTransform(c, s, -s, c, X, Y); ctx.drawImage(sized(pic, k), -m.cx, -m.cy, m.w, m.h) }
+  }
+  function fittings(shadow, u, d, beads) {
+    const { top, chain } = held()
+    if (top && goal.half) { const a = read.point(goal.half), b = read.point(-goal.half); fitting(top, shadow, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0, u, d) }
+    if (chain && beads.length) {
+      for (const [p, dir] of [[beads[0], -1], [beads[beads.length - 1], 1]]) {
+        for (let n = 0, s = p.s + dir * ((lengthOf(p) * p.g) / 2 + CHAIN / 2); n < 90; n++, s += dir * CHAIN) {
+          const [x, y] = read.point(s)
+          if (y < stage.y - u) break
+          fitting(chain, shadow, x, y, read.angle(s, CHAIN / 2), u, d)
+        }
+      }
+    }
+  }
   function draw(moving = false) {
     const d = stage.dpr, u = cur.unit
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, canvas.width, canvas.height)
     ctx.imageSmoothingEnabled = true
     ctx.imageSmoothingQuality = moving ? 'low' : 'high'
-    for (const p of list) put(p, true, u, d)
     const beads = list.filter((p) => !p.charm)
+    fittings(true, u, d, beads)
+    for (const p of list) put(p, true, u, d)
     if (beads.length) {
       ctx.setTransform(d, 0, 0, d, -stage.x * d, -stage.y * d)
       ctx.beginPath()
@@ -267,9 +290,17 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
       for (let s = a; s <= b; s += 0.5) { const [x, y] = read.point(s); if (s === a) ctx.moveTo(x, y); else ctx.lineTo(x, y) }
       ctx.lineWidth = u * 0.06; ctx.strokeStyle = '#d8b98a'; ctx.stroke()
     }
+    fittings(false, u, d, beads)
     for (const p of list) if (p.charm && p.under) put(p, false, u, d)
     for (const p of beads) put(p, false, u, d)
     for (const p of list) if (p.charm && !p.under) put(p, false, u, d)
+    const p = picked >= 0 && list.find((q) => q.i === picked && !q.gone)
+    if (p) {
+      const m = metaOf(p.pic), k = u / UNIT, x = p.px + (p.charm ? m.w / 2 - m.cx : 0) * k, y = p.py + (p.charm ? m.h / 2 - m.cy : 0) * k
+      ctx.setTransform(d, 0, 0, d, -stage.x * d, -stage.y * d)
+      ctx.beginPath(); ctx.ellipse(x, y, Math.max(9, (m.w / 2) * k + 4), Math.max(9, (m.h / 2) * k + 4), p.r, 0, 7)
+      ctx.lineWidth = 5; ctx.strokeStyle = 'rgb(255 249 246 / 0.9)'; ctx.stroke(); ctx.lineWidth = 2.25; ctx.strokeStyle = '#c81d5c'; ctx.stroke()
+    }
   }
 
   function tick(t) {
@@ -343,7 +374,7 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
     if (!hold) {
       if (e.pointerType !== 'mouse' || reducedMotion) return
       const [x, y] = spot(e), n = nearest(x, y)
-      canvas.style.cursor = n && n.d < 4 ? (n.p.charm && onPick ? 'pointer' : 'grab') : ''
+      canvas.style.cursor = n && n.d < 4 ? (onPick && (n.p.charm || !hero) ? 'pointer' : 'grab') : ''
       if (n && !n.p.charm && n.d < cur.unit) {
         const dx = n.p.px - x, dy = n.p.py - y, l = Math.hypot(dx, dy) || 1, f = cur.unit * 0.22
         pull = { s: n.p.s, x: (dx / l) * f, y: (dy / l) * f, w: 2.4 }
@@ -403,6 +434,8 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
       if (atOnce || reducedMotion) { jump(); list = list.filter((p) => !p.gone); string(list); place(0) }
       wake()
     },
+    /** Puts a ring round piece i of the design; -1 takes it off. */
+    select(i) { if (picked !== i) { picked = i; wake() } },
     /** Letters as they lie now, in px from the corner of `el`: middle, turn, size of a unit. */
     letterBoxes: () => list.filter((p) => p.letter && !p.gone).map((p) => ({ i: p.i, letter: p.letter, logo: p.logo, x: p.px, y: p.py, angle: p.r, unit: cur?.unit || 0, there: p.g })),
     /** Charms as they will hang when all is still. */

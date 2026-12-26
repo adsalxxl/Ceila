@@ -1,7 +1,9 @@
 import { T } from '../src/texts.js'
 import { products, pictures, shot, money, bySlug } from '../src/lib/catalogue.js'
 import { PIECES, BASES } from '../src/lib/pieces.js'
-import { fromProduct } from '../src/lib/design.js'
+import { fromProduct, starter } from '../src/lib/design.js'
+import { flatStrand } from '../src/lib/flat.js'
+import { pieceFigure } from '../src/lib/figure.js'
 import { layout, esc, icon } from './layout.js'
 import { heroSection, heroPreload } from './hero.js'
 
@@ -22,10 +24,6 @@ const item = (p, { eager = false } = {}) => {
   ${mark(p) || '<span class="made"></span>'}
 </li>`
 }
-
-export const nameField = (id, label, hint) => `<label class="field-label" for="${id}">${label}</label>
-<input class="field name-field" id="${id}" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-describedby="${id}-hint">
-<p class="hint" id="${id}-hint" role="status" data-hint="${esc(hint)}">${hint}</p>`
 
 function home() {
   const lead = bySlug['cherry-bag-charm']
@@ -144,38 +142,54 @@ ${pics.length ? `<dialog class="closer" data-closer-view aria-label="${esc(p.nam
 }
 
 function make() {
-  const radio = (name, id, label, extra = '') => `<label class="pick"><input type="radio" name="${name}" value="${id}"><span>${label}${extra}</span></label>`
+  const M = T.make
+  const step = (k, body, tag = 'fieldset') => `<${tag} class="step step-${k}" id="step-${k}" data-step="${k}"${tag === 'fieldset' ? '' : ` role="group" aria-label="${M.asks[k]}"`}>${tag === 'fieldset' ? `<legend>${M.asks[k]}</legend>` : ''}${body}</${tag}>`
+  const tiles = (kind) => `<div class="tiles">${PIECES.filter((p) => p.kind === kind).flatMap((p) => {
+    const metal = p.colours[0].id === 'gold'
+    return (metal ? [p.colours[0]] : p.colours).map((c) => `<button type="button" class="tile" data-piece="${p.id}" data-colour="${metal ? '' : c.id}" aria-label="${esc(M.addPiece(p.name, metal ? '' : c.name, money(p.price)))}" title="${esc(metal ? p.name : `${p.name}, ${c.name.toLowerCase()}`)}">${pieceFigure(p.id, c.id)}<span>${money(p.price)}</span></button>`)
+  }).join('')}</div>`
   return layout({
     path: 'make',
     page: 'make',
     styles: ['make'],
     footer: false,
-    title: T.make.metaTitle,
-    description: T.make.description,
-    body: `<div class="maker" data-maker>
-  <div class="maker-view">
-    <div class="maker-stage" data-stage></div>
-    <p class="maker-note" data-note></p>
-    <div class="maker-tools"><button type="button" class="tool" data-undo disabled>${T.make.undo}</button><button type="button" class="tool" data-over>${T.make.over}</button><button type="button" class="tool" data-share>${T.make.share}</button></div>
-    <div class="maker-strip"><ol class="strip" data-strip aria-label="${T.make.strand}"></ol><div class="edit" data-edit hidden></div></div>
+    title: M.metaTitle,
+    description: M.description,
+    body: `<div class="maker" data-maker data-at="base">
+  <div class="table" aria-hidden="true"><img class="table-dish" src="/studio/props/dish.webp" width="586" height="586" alt="" decoding="async"><img class="table-beads" src="/studio/props/beads-1.webp" width="312" height="283" alt="" decoding="async"></div>
+  <div class="bench">
+    <h1>${M.title}</h1>
+    <div class="bench-piece" data-stage></div>
+    <ol class="bench-list" data-strip aria-label="${M.strand}"></ol>
+    <div class="bench-row"><button type="button" class="tool" data-undo disabled>${M.undo}</button><p class="note" data-note>${M.tapHint}</p><button type="button" class="tool" data-over>${M.over}</button></div>
+    <div class="edit" data-edit hidden></div>
   </div>
-  <form class="maker-panel" data-panel>
-    <h1>${T.make.title}</h1>
-    <nav class="jump" data-jump aria-label="${T.make.jump}">${Object.entries(T.make.steps).map(([k, n]) => `<a href="#step-${k}">${n}</a>`).join('')}</nav>
-    <fieldset id="step-base"><legend>${T.make.base}</legend><div class="picks">${BASES.map((b) => radio('base', b.id, b.name, ` <small>${money(b.price)}</small>`)).join('')}</div></fieldset>
-    <fieldset id="step-metal"><legend>${T.make.metal}</legend><div class="picks">${Object.entries(T.make.metals).map(([k, n]) => radio('metal', k, `<i class="dot dot-${k}"></i>${n}`)).join('')}</div></fieldset>
-    <div class="maker-name" id="step-name">${nameField('make-name', T.make.name, T.make.nameHint)}</div>
-    ${['bead', 'charm'].map((kind) => `<fieldset id="step-${kind}"><legend>${T.make[kind + 's']}</legend><div class="wells" data-wells="${kind}">${PIECES.filter((p) => p.kind === kind).map((p) => `<div class="piece" data-piece="${p.id}"></div>`).join('')}</div></fieldset>`).join('')}
+  <form class="steps" data-panel>
+    <div class="tabs" data-tabs>${Object.entries(M.steps).map(([k, n], i) => `<button type="button" data-tab="${k}" aria-pressed="${!i}">${n}</button>`).join('')}</div>
+    <div class="steps-in">
+    ${step('base', `<div class="kinds4">${['necklace', 'bracelet', 'bag-charm', 'phone-strap'].map((id) => { const b = BASES.find((x) => x.id === id); return `<label class="kind4"><input type="radio" name="base" value="${id}"><span>${flatStrand(starter(id), 120, 132)}<b>${b.name}</b></span></label>` }).join('')}</div>`)}
+    ${step('metal', `<div class="opts">${METALS.map(([v, n, dot]) => `<label class="opt"><input type="radio" name="metal" value="${v}"><span><i class="dot" style="background:${dot}"></i>${T.make.metals[v]}</span></label>`).join('')}</div>`)}
+    ${step('name', `<label class="ask" for="make-name">${M.asks.name}</label><input class="field name-field" id="make-name" type="text" maxlength="40" placeholder="${T.home.namePlaceholder}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="make-name-hint">
+      <p class="hint" id="make-name-hint" role="status" data-hint="${esc(M.nameHint)}">${M.nameHint}</p>
+      <div class="opts" role="group" aria-label="${T.product.letters}">${LETTERS.map(([v, n, dot]) => `<label class="opt"><input type="radio" name="letters" value="${v}"${v === 'white' ? ' checked' : ''}><span><i class="dot" style="background:${dot}"></i>${M.lettersIn(n)}</span></label>`).join('')}</div>`, 'div')}
+    ${step('bead', tiles('bead'))}
+    ${step('charm', tiles('charm'))}
+    </div>
+    <div class="pay"><p class="pay-price"><span class="sr">${M.total}</span><span data-total></span></p><p class="pay-count" data-count></p><button type="button" class="btn" data-add>${T.product.add}</button></div>
   </form>
-  <div class="maker-bar"><p class="maker-count" data-count></p><p class="maker-total"><span class="sr">${T.make.total}</span><span data-total></span></p><button type="button" class="btn" data-add>${T.product.add}</button></div>
 </div>`,
   })
 }
 
-const notFound = () => layout({
-  path: '404', page: 'lost', title: T.notFound.meta, description: T.notFound.text,
-  body: `<section class="lost"><div class="lost-strand" data-lost aria-hidden="true"></div><h1>${T.notFound.title}</h1><p>${T.notFound.text}</p><p class="row"><a class="btn" href="/shop/">${T.notFound.shop}</a><a class="link" href="/make/">${T.notFound.make}</a></p></section>`,
-})
+function notFound() {
+  // Four letters on a strand, and the last one came off.
+  const word = { base: 'necklace', metal: 'gold', pieces: [...'OOPS'].map((letter) => ({ id: 'letter', letter, colour: 'white' })) }
+  const strand = flatStrand(word, 1200, 400, { shape: 'arc', endless: 'plain' }).replace(/data-i="3"/g, 'class="is-off"').replace(/ width="1200" height="400"/, '')
+  return layout({
+    path: '404', page: 'lost', title: T.notFound.meta, description: T.notFound.text, styles: ['lost'],
+    body: `<section class="lost"><div class="lost-strand" aria-hidden="true">${strand}</div><h1>${T.notFound.title}</h1><p>${T.notFound.text}</p><p class="row"><a class="btn" href="/shop/">${T.notFound.shop}</a><a class="link" href="/make/">${T.notFound.make}</a></p></section>`,
+  })
+}
 
 export function pages() {
   return {

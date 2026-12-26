@@ -73,36 +73,45 @@ export function loop(shape, width, name) {
 export function fitted(shape, w, h, len, name, low = 0) {
   const pts = [[], []]
   const arm = (fn, n = 90) => { for (let i = 0; i <= n; i++) { const t = i / n; for (const s of [0, 1]) pts[s].push(...fn(t, s ? -1 : 1)) } }
-  let unit
+  let unit, half = 0
   if (shape === 'arc') {
     // A piece of the strand, close up: it comes in at one side and leaves at the other, the name in the middle.
     unit = Math.min(h / (low ? 4.6 + low * 0.62 : 5), (w * 0.86) / Math.max(9, name + 1.6))
     const W = w * 0.62, deep = Math.min(h * 0.34, w * 0.2)
     arm((t, s) => [w / 2 + s * W * t * 1.4, (low ? Math.max(1.9 * unit, h / 2 - (low / 2) * unit) : h * 0.5) - deep * (low ? 0.6 : 0.9) * (t * 1.4) ** 2])
-  } else if (shape === 'bag-charm') {
-    // Hangs straight down from its clip; the middle of the strand is the middle of the box.
-    unit = Math.min((h * 0.8) / (len + 5), w / 6)
-    const top = -(len / 2) * unit
-    arm((t, s) => [w / 2 + s * 0, h * 0.42 + s * t * (h + Math.abs(top))])
   } else if (shape === 'necklace') {
-    const W = Math.min(w * 0.84, h * 0.86)
-    const c = loop('wide', W, name)
-    unit = Math.min(c.unit, (W * 2.35) / (len + 2))
-    const seg = LOOPS.wide.half(Math.min(1, Math.max(0, (name - 6) / 8.5)))
-    for (let k = 0; k + 3 < seg.length; k += 3) arm((t, s) => [w / 2 + s * bez(seg[k][0], seg[k + 1][0], seg[k + 2][0], seg[k + 3][0], t) * W, h * 0.76 + bez(seg[k][1], seg[k + 1][1], seg[k + 2][1], seg[k + 3][1], t) * W], 60)
+    const f = Math.min(1, Math.max(0, (name - 6) / 8.5)), seg = LOOPS.wide.half(f)
+    let W = Math.min(w * 0.86, h * 0.8)
+    unit = Math.min(W / 15.2, (HOLD * W) / Math.max(1, name))
+    const y0 = h * 0.97 - Math.max(1.1, low + 0.35) * unit
+    W = Math.min(W, y0 / 0.8)
+    // Every piece stays in the picture, also of a long strand; above it the chain goes on.
+    unit = Math.min(unit, W / 15.2, (2 * (Math.min(y0, W * 1.4) * 1.15 + 0.2 * W)) / (len + 0.5))
+    for (let k = 0; k + 3 < seg.length; k += 3) arm((t, s) => [w / 2 + s * bez(seg[k][0], seg[k + 1][0], seg[k + 2][0], seg[k + 3][0], t) * W, y0 + bez(seg[k][1], seg[k + 1][1], seg[k + 2][1], seg[k + 3][1], t) * W], 60)
   } else {
-    // A closed ring, wider than high; the phone strap is the same, slimmer.
-    const slim = shape === 'phone-strap' ? 0.62 : 1
-    const ratio = shape === 'phone-strap' ? 1.5 : 0.8 // height by width
-    let W = Math.min(w * 0.8 * slim, (h * 0.66) / ratio)
-    const round = Math.PI * (3 * (1 + ratio) - Math.sqrt((3 + ratio) * (1 + 3 * ratio))) / 2 // circumference by width
-    unit = Math.min((W * round) / Math.max(12, len + 0.6), w / 9)
-    W = (unit * Math.max(12, len + 0.6)) / round
-    arm((t, s) => [w / 2 + (s * W * Math.sin(Math.PI * t)) / 2, h * 0.44 + ((W * ratio) / 2) * Math.cos(Math.PI * t)])
+    // A closed strand: a ring for the wrist, a drop below a clip or a cord. The longer the name, the lower and wider it lies,
+    // so that the letters stay in a row that can be read.
+    const drop = shape !== 'bracelet', held = { 'bag-charm': 3.2, 'phone-strap': 4.1 }[shape] || 0.55
+    const round = Math.max(9, len + 0.06) // units of thread
+    const f = Math.min(1, Math.max(0, (name / round - 0.24) / 0.34)), flat = f * f * (3 - 2 * f)
+    const tall = drop ? mix(1.12, 0.66, flat) : mix(0.92, 0.62, flat), q = mix(1, drop ? 1.12 : 1.18, flat), neck = mix(1.15, 0.42, flat)
+    // One lap from the middle of the name, in widths of the loop; both arms go all the way round.
+    const side = (a) => Math.sin(a) * (drop ? Math.abs(Math.cos(a / 2)) ** neck : 1)
+    let widest = 0
+    for (let i = 0; i <= 90; i++) widest = Math.max(widest, side((Math.PI * i) / 90))
+    const lap = (t) => { const a = 2 * Math.PI * t; return [side(a) / widest / 2, tall * ((1 - Math.cos(a)) / 2) ** q] }
+    let c = 0
+    for (let i = 1, p = lap(0); i <= 360; i++) { const n = lap(i / 360); c += Math.hypot(n[0] - p[0], n[1] - p[1]); p = n }
+    const W = round / c, below = Math.max(0.95, low + 0.25), H = held + W * tall + below // in units
+    unit = Math.min((w * 0.92) / (W + 1.3), (h * 0.95) / H, w / 7)
+    const y0 = (h + H * unit) / 2 - below * unit
+    arm((t, s) => { const [x, y] = lap(t); return [w / 2 + s * x * W * unit, y0 - y * W * unit] }, 360)
+    half = round / 2
   }
   const out = blank(unit)
   out.x[MID] = pts[0][0]; out.y[MID] = pts[0][1]
   walk(pts[0], unit, out, 1); walk(pts[1], unit, out, -1)
+  out.half = half // of a closed strand: units from the middle of the name to where it is held
   return out
 }
 

@@ -1,14 +1,19 @@
 // From a design to pieces in a row, and from a row to places on a curve. Pure, shared by the server's picture and the canvas.
 import META from './sprites.json' with { type: 'json' }
+import FITTINGS from './fittings.json' with { type: 'json' }
 
 export const UNIT = META.unit
 // Beads of one kind are not all alike: some have more than one picture.
 const LOOKS = META.variants || {}
 export const lookOf = (key, n) => { const all = LOOKS[key]; return all ? all[(n * 7 + (n >> 2)) % all.length] : key }
 export const keyOf = (p) => (p.id === 'letter' ? `letter-${p.colour === 'blush' ? 'blush-' : ''}${p.letter.toLowerCase()}` : `${p.id}-${p.colour}`)
-export const metaOf = (key) => META.pieces[key] || META.pieces['pearl-white']
+export const metaOf = (key) => META.pieces[key] || FITTINGS[key] || META.pieces['pearl-white']
 export const srcOf = (key) => `/studio/sprites/${key}.webp`
 export const shadowOf = (key) => `/studio/sprites/${metaOf(key).shadowFile || key}.shadow.webp`
+
+/** What holds a strand of this shape: the picture at the top of a loop, or the chain a necklace goes on with. */
+export const heldBy = (shape, metal = 'gold') => ({ 'bag-charm': { top: `clip-${metal}` }, 'phone-strap': { top: `cord-${metal}` }, necklace: { chain: `chain-${metal}` } })[shape] || {}
+export const CHAIN = 0.42 // units one picture of the chain covers
 
 const CHARMS = new Set(['cherry', 'bow', 'heart', 'flower', 'star'])
 export const isCharm = (id) => CHARMS.has(id)

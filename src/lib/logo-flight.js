@@ -98,7 +98,8 @@ export function mountFlight({ svg, link, head, hero, loop, neck, first, calm, in
   }
 
   // The header gets a ground of its own as soon as something passes below it. At the top it lies on the table.
-  const ground = () => head.classList.toggle('has-ground', scrollY > 6)
+  // There the necklace comes in where the wordmark moves the links to: small windows do without them until she scrolls.
+  const ground = () => { head.classList.toggle('has-ground', scrollY > 6); hero.classList.toggle('is-hers', name); head.classList.toggle('is-hers', name && scrollY <= 6) }
   let shown = -1, last = -1
   function step(dt) {
     if (!at) return false

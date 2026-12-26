@@ -32,6 +32,8 @@
 .prop-ribbon-1 { --s: 0.5; --x: 0.47; top: calc(-0.05 * var(--w)); }
 .prop-cherries-1 { --s: 0.35; --x: 0.565; --y: -0.04; }
 .prop-beads-1, .prop-beads-2 { mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent); }
+.prop-beads-1 { transition: opacity 0.35s, visibility 0.35s; }
+.is-hers .prop-beads-1 { opacity: 0; visibility: hidden; } /* the links move there */
 .prop-beads-1 { --s: 0.19; --x: -0.61; top: calc(0.02 * var(--w)); }
 .prop-beads-2 { --s: 0.16; --x: -0.36; --y: 0.13; }
 @media (min-aspect-ratio: 5/4) and (max-aspect-ratio: 3/2) { .prop-ribbon-1 { top: var(--head); } .prop-cherries-1 { --x: 0.53; --y: 0.08; } .prop-beads-1 { display: none; } }

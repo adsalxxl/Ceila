@@ -157,7 +157,3 @@ dialog .qty { background: var(--petal); }
   .drawer, .search { transition: translate 0.35s var(--ease); }
   @starting-style { .drawer[open] { translate: 100% 0; } [dir='rtl'] .drawer[open] { translate: -100% 0; } .search[open] { translate: 0 -100%; } }
 }
-
-/* Not found: the last letter came off */
-.lost { position: relative; padding: 0 var(--edge) var(--section); display: grid; gap: 1rem; justify-items: start; }
-.lost p { font-size: var(--t-lead); }

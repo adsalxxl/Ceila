@@ -72,7 +72,7 @@ const look = (name) => {
   const tag = document.querySelector('.swap-tag:not(.is-done)')
   if (tag) { const b = tag.getBoundingClientRect(); lines.push(['swap tag', b, 0.6, 0]); if (b.right > W || b.bottom > end.bottom) wrong.push('swap tag is cut off') }
   const test = document.createElement('canvas'), g = test.getContext('2d', { willReadFrequently: true })
-  const things = [neck.canvas, ...document.querySelectorAll('.prop')].filter((e) => e.checkVisibility() && (e.width || e.naturalWidth))
+  const things = [neck.canvas, ...document.querySelectorAll('.prop')].filter((e) => e.checkVisibility({ visibilityProperty: true }) && (e.width || e.naturalWidth))
   for (const [what, b, limit, pad] of lines) for (const t of things) {
     const r = t.getBoundingClientRect(), x = b.left - pad, y = b.top + (what === 'headline' ? b.height * 0.16 : 0), w = b.width + 2 * pad, h = what === 'headline' ? b.height * 0.72 : b.height
     if (r.right < x || r.left > x + w || r.bottom < y || r.top > y + h || !r.width) continue
