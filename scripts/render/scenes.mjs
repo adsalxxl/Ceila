@@ -65,7 +65,7 @@ const path = (f, n = 240) => new Curve(Array.from({ length: n + 1 }, (_, i) => f
 
 const scenes = {}
 /** view: tilt = camera lifted from straight above/in front (degrees), turn = around, spin = rolled in the picture, wall = distance of the paper behind */
-const save = (name, s, view) => { scenes[name] = { items: s.items, threads: s.threads, view: { w: 1200, h: 1500, fill: 0.93, tilt: 0, turn: 0, spin: 0, wall: 0.9, lens: 85, ...view } } }
+const save = (name, s, view) => { scenes[name] = { items: s.items, threads: s.threads, view: { w: 1200, h: 1500, fill: 0.9, tilt: 0, turn: 0, spin: 0, wall: 0.9, lens: 85, ...view } } }
 
 /* clasp ring, closing a loop between two ends of a chain */
 function close(s, at, { k = 0.62, z = 0 } = {}) {
@@ -139,9 +139,9 @@ function claspChain(s, n = 1, x = 0, y = 0, a = 0) { // clasp above, its rings, 
 { // 8 and 9: pairs of earrings
   const pair = (put, view, d, name, turn = 0) => { const s = scene(); put(s, -d, turn, -1); put(s, d, -turn, 1); save(name, s, view) }
   const ch = (s, x, yaw, side) => { s.add('hook', { x, y: 0, yaw: 0.75 * side + yaw }); s.add('cherry', { colour: 'cherry', x, y: 0.04, yaw: (side < 0 ? 0.1 : PI - 0.1) + yaw }) }
-  pair(ch, { wall: 1.3 }, 1.55, 'cherry-earrings-1'); pair(ch, { wall: 1.3, turn: 34, tilt: 10, spin: 8 }, 1.45, 'cherry-earrings-2', 0.25)
+  pair(ch, { wall: 0.98 }, 1.55, 'cherry-earrings-1'); pair(ch, { wall: 0.98, turn: 34, tilt: 10, spin: 8 }, 1.45, 'cherry-earrings-2', 0.25)
   const bo = (s, x, yaw, side) => { s.add('hook', { x, y: 0, yaw: 0.75 * side + yaw }); s.add('bow', { colour: 'gold', x, y: 0.04, yaw: yaw }); const y0 = -0.98; s.thread(path((t) => [x, y0 - t * 6]), [...links(4), SP, W], { start: 0, z: 0.36 * cos(yaw), cord: false }) }
-  pair(bo, { wall: 1.1 }, 1.4, 'pearl-bow-earrings-1'); pair(bo, { wall: 1.1, turn: -32, tilt: 10, spin: -8 }, 1.45, 'pearl-bow-earrings-2', -0.2)
+  pair(bo, { wall: 0.72, fill: 0.87 }, 1.4, 'pearl-bow-earrings-1'); pair(bo, { wall: 0.72, fill: 0.87, turn: -32, tilt: 10, spin: -8 }, 1.45, 'pearl-bow-earrings-2', -0.2)
 }
 { // 10: wrist loop with a cord end
   const strap = (aspect, narrow, turn) => {
@@ -158,7 +158,7 @@ function claspChain(s, n = 1, x = 0, y = 0, a = 0) { // clasp above, its rings, 
 /* ---------- loose pieces ---------- */
 for (const p of PIECES) for (const c of p.colours) {
   const s = scene(); const v = { w: 320, h: 320, fill: 0.86, wall: 0.6, kind: 'piece' }
-  if (p.kind === 'charm') { s.add(p.id, { colour: c.id, yaw: 0.12 }); v.wall = 0.95 } else if (p.kind === 'letter') s.add('letter', { colour: c.id, letter: 'C', yaw: -0.22 })
+  if (p.kind === 'charm') { s.add(p.id, { colour: c.id, yaw: 0.12 }); v.wall = 0.95 } else if (p.kind === 'letter') { s.add('letter', { colour: c.id, letter: 'C' }); s.items.pop() } // blank: the page writes the letter
   else s.add(p.id, { colour: c.id, yaw: p.id === 'spacer' ? 0.75 : 0.5, a: 0.15 })
   if (p.id === 'small-pearl') v.fill = 0.56; if (p.id === 'spacer') v.fill = 0.6
   scenes[`piece/${p.id}-${c.id}`] = { items: s.items, threads: [], view: { tilt: 8, turn: 0, spin: 0, lens: 85, ...v } }

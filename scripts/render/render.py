@@ -40,8 +40,8 @@ def edge_ramp(t, stops):
     for p, c in stops[1:-1]: k = e.new(p); k.color = lin(c)
     t.links.new(w.outputs['Facing'], r.inputs[0]); return r
 
-PEARL = { 'white': ('#fffaf4', '#f7e9df', '#e6c3bd'), 'blush': ('#ffdcd8', '#eeb0b4', '#c67286'), 'wine': ('#7d1c3a', '#560d26', '#2a0316'),
-          'face': ('#fffaf3', '#f8eee4', '#ecd2c8'), 'faceblush': ('#ffe2de', '#f3c2c4', '#dd949e') }
+PEARL = { 'white': ('#f3e8e0', '#e6d2c8', '#b98784'), 'blush': ('#f7cac8', '#e29aa2', '#a9546b'), 'wine': ('#7d1c3a', '#560d26', '#2a0316'),
+          'face': ('#f9efe6', '#f3e5da', '#e3c4ba'), 'faceblush': ('#ffe2de', '#f3c2c4', '#dd949e') }
 
 def material(key):
     if key in bpy.data.materials: return bpy.data.materials[key]
@@ -50,12 +50,12 @@ def material(key):
     if kind == 'pearl':
         a, c, e = PEARL[tone]; r = edge_ramp(t, [(0.0, a), (0.45, c), (0.95, e)]); t.links.new(r.outputs[0], I['Base Color'])
         flat = tone.startswith('face')
-        I['Roughness'].default_value = 0.36 if flat else 0.3; I['IOR'].default_value = 1.75
-        I['Coat Weight'].default_value = 1; I['Coat Roughness'].default_value = 0.08 if flat else 0.1; I['Coat IOR'].default_value = 1.6
-        if tone != 'wine': I['Subsurface Weight'].default_value = 0.25; I['Subsurface Radius'].default_value = (0.2, 0.12, 0.1); I['Subsurface Scale'].default_value = 0.35
+        I['Roughness'].default_value = 0.36 if flat else 0.24; I['IOR'].default_value = 1.75 if flat else 2.1
+        I['Coat Weight'].default_value = 1; I['Coat Roughness'].default_value = 0.08 if flat else 0.045; I['Coat IOR'].default_value = 1.6 if flat else 1.75
+        if tone != 'wine': I['Subsurface Weight'].default_value = 0.12; I['Subsurface Radius'].default_value = (0.2, 0.12, 0.1); I['Subsurface Scale'].default_value = 0.35
         I['Thin Film Thickness'].default_value = 320 if not flat else 0; I['Thin Film IOR'].default_value = 1.33
     elif kind == 'metal':
-        I['Base Color'].default_value = lin('#e9bd72' if tone == 'gold' else '#e9e9ec'); I['Metallic'].default_value = 1
+        I['Base Color'].default_value = lin('#e3c083' if tone == 'gold' else '#e9e9ec'); I['Metallic'].default_value = 1
         n = t.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 9; n.inputs['Detail'].default_value = 3
         q = t.nodes.new('ShaderNodeMapRange'); q.inputs['To Min'].default_value = 0.1; q.inputs['To Max'].default_value = 0.24
         g = t.nodes.new('ShaderNodeTexCoord'); t.links.new(g.outputs['Object'], n.inputs['Vector']); t.links.new(n.outputs[0], q.inputs[0]); t.links.new(q.outputs[0], I['Roughness'])
@@ -66,7 +66,7 @@ def material(key):
     elif kind == 'glass':
         I['Transmission Weight'].default_value = 1; I['Roughness'].default_value = 0.0; I['IOR'].default_value = 1.5; I['Base Color'].default_value = (1, 1, 1, 1)
         v = t.nodes.new('ShaderNodeVolumeAbsorption'); t.links.new(v.outputs[0], o.inputs['Volume'])
-        v.inputs['Color'].default_value, v.inputs['Density'].default_value = { 'cherry': ((0.80, 0.012, 0.075, 1), 2.1), 'blush': ((1, 0.5, 0.56, 1), 0.95), 'clear': ((0.97, 0.95, 0.95, 1), 0.3) }[tone]
+        v.inputs['Color'].default_value, v.inputs['Density'].default_value = { 'cherry': ((0.88, 0.006, 0.12, 1), 2.1), 'blush': ((1, 0.5, 0.56, 1), 0.95), 'clear': ((0.97, 0.95, 0.95, 1), 0.3) }[tone]
         if tone != 'cherry':  # let the page show through the middle of pale glass
             x = t.nodes.new('ShaderNodeMixShader'); tr = t.nodes.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value = (1, .86, .87, 1) if tone == 'blush' else (1, 1, 1, 1)
             w = t.nodes.new('ShaderNodeLayerWeight'); w.inputs['Blend'].default_value = 0.42; r = t.nodes.new('ShaderNodeMapRange')
@@ -98,21 +98,22 @@ def light(name, loc, w, h, power, color=(1, .985, .96)):
     l = bpy.data.lights.new(name, 'AREA'); l.shape = 'RECTANGLE'; l.size = w; l.size_y = h; l.energy = power; l.color = color
     o = bpy.data.objects.new(name, l); return o
 
-def rig(coll, R, cam_rot):
+def rig(coll, R, cam_rot, things):
     k = R * R
     for n, d, w, h, p, c in [
-        ('key', (-1.5, 1.7, 1.7), 1.9, 1.7, 145, (1, .985, .96)), ('strip', (2.1, .25, .8), .3, 2.6, 52, (1, .97, .95)),
-        ('top', (.2, 2.4, -.2), 2.4, 1.0, 62, (1, .99, .98)), ('low', (.3, -1.9, 1.3), 1.5, .6, 14, (1, .86, .84)), ('back', (-1.9, -.2, -.35), .5, 1.6, 10, (1, .88, .86))]:
+        ('key', (-1.25, 1.5, 2.1), 1.9, 1.6, 92, (1, .985, .96)), ('strip', (2.1, .25, .8), .3, 2.6, 34, (1, .97, .95)),
+        ('top', (.2, 2.4, -.2), 2.4, 1.0, 44, (1, .99, .98)), ('low', (.3, -1.9, 1.3), 1.5, .6, 9, (1, .86, .84)), ('back', (-1.9, -.2, -.35), .5, 1.6, 8, (1, .88, .86))]:
         o = light(n, d, w * R, h * R, p * k, c); v = Vector(d) * R; o.location = cam_rot @ v; o.rotation_euler = (cam_rot @ v).to_track_quat('Z', 'Y').to_euler(); coll.objects.link(o)
+        if n != 'key': o.light_linking.receiver_collection = things  # one shadow on the paper, not five
 
 world = bpy.data.worlds.new('tent'); S.world = world; world.use_nodes = True; wt = world.node_tree
 bg = wt.nodes['Background']; geo = wt.nodes.new('ShaderNodeTexCoord'); sep = wt.nodes.new('ShaderNodeSeparateXYZ'); ramp = wt.nodes.new('ShaderNodeValToRGB'); rng = wt.nodes.new('ShaderNodeMapRange')
 rng.inputs['From Min'].default_value = -1; wt.links.new(geo.outputs['Generated'], sep.inputs[0]); wt.links.new(sep.outputs['Y'], rng.inputs[0]); wt.links.new(rng.outputs[0], ramp.inputs[0]); wt.links.new(ramp.outputs[0], bg.inputs[0])
-e = ramp.color_ramp.elements; e[0].position, e[0].color = 0.12, (.34, .13, .14, 1); e[1].position, e[1].color = 0.9, (1, .87, .86, 1); k = e.new(0.46); k.color = (.62, .38, .39, 1)
-bg.inputs[1].default_value = 0.62
+e = ramp.color_ramp.elements; e[0].position, e[0].color = 0.1, (.20, .10, .09, 1); e[1].position, e[1].color = 0.9, (1, .93, .9, 1); k = e.new(0.46); k.color = (.42, .30, .28, 1)
+bg.inputs[1].default_value = 0.5
 
 def shoot(name, sc):
-    v = sc['view']; coll = bpy.data.collections.new(name); S.collection.children.link(coll); obs = []
+    v = sc['view']; coll = bpy.data.collections.new(name); S.collection.children.link(coll); obs = []; things = bpy.data.collections.new(name + ' things')
     for it in sc['items']:
         d = mesh(it['geo']); mt = material(it['mat']); o = bpy.data.objects.new(it['geo'], d)
         if not d.materials: d.materials.append(None)
@@ -120,6 +121,7 @@ def shoot(name, sc):
         m = it['m']; o.matrix_world = Matrix([[m[c * 4 + r] for c in range(4)] for r in range(4)]); coll.objects.link(o); obs.append(o)
     for pts in sc['threads']:
         c = tube(pts); c.materials.append(material('thread')); o = bpy.data.objects.new('thread', c); coll.objects.link(o)
+    for o in coll.objects: things.objects.link(o)
     bpy.context.view_layer.update()
     # every tenth vertex is enough to frame the picture
     pts = []
@@ -138,18 +140,18 @@ def shoot(name, sc):
         sx += (x.max() + x.min()) / 2 * dist * half; sy += (y.max() + y.min()) / 2 * dist * half
         need = max((x.max() - x.min()) / 2 / asp, (y.max() - y.min()) / 2); dist *= 1 + (need / v['fill'] - 1) * 0.8
     # a little room below and to the right for the shadow
-    pad = 0.012 * dist * half * 2
+    pad = (0.024 if v['wall'] >= 0.8 else 0.012) * dist * half * 2
     loc = Vector(mid) + rot @ Vector((sx + pad, sy - pad, dist)); co.location = loc; co.rotation_euler = rot.to_euler(); cam.clip_end = 1000; cam.clip_start = 0.1
     if v.get('dof'): cam.dof.use_dof = True; cam.dof.focus_distance = dist - float(np.percentile(q[:, 2], 72)); cam.dof.aperture_fstop = 2.8 * 24 / 1000 * 0 + dist / 260
     S.camera = co
-    R = float(np.abs(pts - mid).max()); rig(coll, max(R, 0.6) * 1.35, rot); 
+    R = float(np.abs(pts - mid).max()); rig(coll, max(R, 0.6) * 1.35, rot, things) 
     for o in coll.objects:
         if o.type == 'LIGHT': o.location += Vector(mid)
     S.render.resolution_x = int(W * scale); S.render.resolution_y = int(H * scale); S.render.resolution_percentage = 100
     S.render.filepath = f'{tmp}/out/{name}.png'; os.makedirs(os.path.dirname(S.render.filepath), exist_ok=True)
     bpy.ops.render.render(write_still=True)
     for o in list(coll.objects): bpy.data.objects.remove(o, do_unlink=True)
-    bpy.data.collections.remove(coll)
+    bpy.data.collections.remove(coll); bpy.data.collections.remove(things)
 
 _plane = None
 def mesh_plane():

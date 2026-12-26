@@ -667,10 +667,10 @@ export function mountStrand(el, options = {}) {
     /** Marks a piece from outside, for the keyboard; -1 clears. */
     select(i) { selected = i ?? -1; if (still()) { lift = selected >= 0 ? 1 : 0; if (W && alive) draw() } else { if (selected >= 0) lift = 0; wake() } },
     /** The settled strand as a transparent webp. */
-    still() {
+    still(quality = 0.88) {
       if (!alive || !W) return Promise.reject(new Error('Nothing to draw'))
       settle(); draw()
-      return new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error('No picture'))), 'image/webp', 0.9))
+      return new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error('No picture'))), 'image/webp', quality))
     },
     destroy() {
       alive = false; cancelAnimationFrame(frame); watch.disconnect(); sight.disconnect()
