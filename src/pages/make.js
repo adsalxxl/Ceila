@@ -187,15 +187,30 @@ function note(text) {
   say(text)
 }
 
+// The part of a picture that is not empty, with a little air
+function edges(im) {
+  const k = 200 / Math.max(im.width, im.height)
+  const w = Math.round(im.width * k), h = Math.round(im.height * k)
+  const x = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d')
+  x.drawImage(im, 0, 0, w, h)
+  const a = x.getImageData(0, 0, w, h).data
+  let l = w, t = h, r = 0, b = 0
+  for (let i = 3, n = 0; i < a.length; i += 4, n++) if (a[i] > 60) { const px = n % w, py = (n / w) | 0; l = Math.min(l, px); r = Math.max(r, px); t = Math.min(t, py); b = Math.max(b, py) }
+  if (r <= l || b <= t) return { x: 0, y: 0, w: im.width, h: im.height }
+  l = Math.max(0, l - 5); t = Math.max(0, t - 5); r = Math.min(w, r + 6); b = Math.min(h, b + 6)
+  return { x: l / k, y: t / k, w: (r - l) / k, h: (b - t) / k }
+}
+
 // A small picture for the bag, so that it fits into localStorage
 async function picture() {
   try {
     const blob = await stage.still()
     if (!blob) return null
     const im = await createImageBitmap(blob)
-    const k = Math.min(1, 280 / Math.max(im.width, im.height))
-    const c = Object.assign(document.createElement('canvas'), { width: Math.round(im.width * k), height: Math.round(im.height * k) })
-    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height)
+    const cut = edges(im)
+    const k = Math.min(1, 280 / Math.max(cut.w, cut.h))
+    const c = Object.assign(document.createElement('canvas'), { width: Math.round(cut.w * k), height: Math.round(cut.h * k) })
+    c.getContext('2d').drawImage(im, cut.x, cut.y, cut.w, cut.h, 0, 0, c.width, c.height)
     return c.toDataURL('image/webp', 0.82)
   } catch { return null }
 }

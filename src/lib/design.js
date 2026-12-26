@@ -123,7 +123,7 @@ const read = (s) => s.split(/\s+/).flatMap((part) => {
 })
 const STARTS = {
   'bag-charm': 'pearl glass:blush spacer pearl spacer glass:cherry pearl cherry',
-  bracelet: 'pearl*4 spacer glass:blush spacer glass:cherry spacer glass:blush spacer pearl*4',
+  bracelet: 'pearl*4 spacer glass:blush spacer glass:cherry*2 spacer glass:blush spacer pearl*4',
   'phone-strap': 'pearl*3 glass:cherry pearl*3 glass:blush spacer heart spacer glass:blush pearl*3 glass:cherry pearl*3',
 }
 // The necklace starts as the strand of the home page, which hero-still.webp shows too.
