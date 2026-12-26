@@ -18,7 +18,7 @@ C.max_bounces = 12; C.transmission_bounces = 10; C.glossy_bounces = 5; C.diffuse
 C.caustics_refractive = True; C.caustics_reflective = False; C.blur_glossy = 0.3; C.sample_clamp_indirect = 12
 S.render.film_transparent = True; C.film_transparent_glass = False
 S.render.image_settings.file_format = 'PNG'; S.render.image_settings.color_mode = 'RGBA'; S.render.image_settings.color_depth = '16'; S.render.image_settings.compression = 5
-S.view_settings.view_transform = 'Khronos PBR Neutral'; S.view_settings.exposure = float(opt('--ev', -.42))
+S.view_settings.view_transform = 'Standard'; S.view_settings.exposure = float(opt('--ev', -1.09))
 S.render.threads_mode = 'FIXED'; S.render.threads = int(opt('--threads', 4)); S.render.use_persistent_data = True
 
 def lin(h, a=1): return tuple(((v / 12.92) if v <= .04045 else ((v + .055) / 1.055) ** 2.4) for v in (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))) + (a,)
@@ -26,7 +26,7 @@ def lin(h, a=1): return tuple(((v / 12.92) if v <= .04045 else ((v + .055) / 1.0
 # ---------- light ----------
 SUN = Vector((-.80, .74, .92)).normalized()
 def lights():
-    l = bpy.data.lights.new('sun', 'SUN'); l.energy = 3.5; l.angle = math.radians(7); l.color = (1, .93, .85)
+    l = bpy.data.lights.new('sun', 'SUN'); l.energy = 3.5; l.angle = math.radians(7); l.color = (.96, 1, .925)
     o = bpy.data.objects.new('sun', l); o.rotation_euler = SUN.to_track_quat('Z', 'Y').to_euler(); S.collection.objects.link(o)
     w = bpy.data.worlds.new('room'); S.world = w; w.use_nodes = True; t = w.node_tree; N, L = t.nodes.new, t.links.new; bg = t.nodes['Background']
     tc = N('ShaderNodeTexCoord')
@@ -52,11 +52,11 @@ def lights():
         q = N('ShaderNodeVectorMath'); L(a, q.inputs[0]); L(b, q.inputs[1]); return q.outputs[0]
     side = dot(Vector((-.62, .58, .53)).normalized())                       # 1 towards the window, -1 to the dark end of the room
     room = N('ShaderNodeValToRGB'); L(m('MULTIPLY_ADD', side, .5, .5), room.inputs[0]); e = room.color_ramp.elements
-    e[0].position, e[0].color = .12, (.16, .075, .065, 1); e[1].position, e[1].color = .95, (1.0, .90, .84, 1); q = e.new(.5); q.color = (.52, .40, .37, 1)
-    sm = N('ShaderNodeVectorMath'); sm.operation = 'SCALE'; L(room.outputs[0], sm.inputs[0]); sm.inputs['Scale'].default_value = .60
-    s = add(sm.outputs[0], tint(panel((-.60, .62, .92), (.1, .2, 1), .50, .62, .10, True), (1, .965, .91), 6.0))
-    s = add(s, tint(panel((.85, -.55, .62), (0, 0, 1), .30, .50, .16), (1, .80, .76), .9))       # a pale wall opposite: soft rim in the shade
-    L(s, bg.inputs[0]); bg.inputs[1].default_value = float(opt('--sky', 1)); w.cycles.sampling_method = 'MANUAL'; w.cycles.sample_map_resolution = 1024
+    e[0].position, e[0].color = .12, (.20, .062, .058, 1); e[1].position, e[1].color = .95, (1.0, .87, .83, 1); q = e.new(.5); q.color = (.60, .42, .39, 1)
+    sm = N('ShaderNodeVectorMath'); sm.operation = 'SCALE'; L(room.outputs[0], sm.inputs[0]); sm.inputs['Scale'].default_value = .50
+    s = add(sm.outputs[0], tint(panel((-.60, .62, .92), (.1, .2, 1), .50, .62, .10, True), (1, .985, .95), 6.5))
+    s = add(s, tint(panel((.85, -.55, .62), (0, 0, 1), .30, .50, .16), (1, .86, .83), 1.7))       # a pale wall opposite: soft rim in the shade
+    wb = N('ShaderNodeVectorMath'); wb.operation = 'MULTIPLY'; L(s, wb.inputs[0]); wb.inputs[1].default_value = (.97, 1.03, 1.025); L(wb.outputs[0], bg.inputs[0])       # white balance: ivory stays ivory on a pink table; bg.inputs[1].default_value = float(opt('--sky', 1)); w.cycles.sampling_method = 'MANUAL'; w.cycles.sample_map_resolution = 1024
 lights()
 
 # ---------- materials ----------
@@ -73,32 +73,40 @@ def tex(t, scale, detail=3, coord='Object', stretch=None):
     c = t.nodes.new('ShaderNodeTexCoord'); n = t.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = detail; src = c.outputs[coord]
     if stretch: g = t.nodes.new('ShaderNodeMapping'); g.inputs['Scale'].default_value = stretch; t.links.new(src, g.inputs[0]); src = g.outputs[0]
     t.links.new(src, n.inputs['Vector']); return n.outputs[0]
-PEARL = {'white': ('#f3e4d4', '#ecd6c6', '#c99a90'), 'blush': ('#efb6b3', '#e39a9d', '#b3566a'), 'wine': ('#7a1836', '#5a0d28', '#33041a')}
+PEARL = {'white': ('#ebdccf', '#e0c6ba', '#b87d74', '#f2cdc2'), 'blush': ('#e4a5a6', '#d78c93', '#a04a5f', '#eaa6a8'), 'wine': ('#a83a5c', '#7a1a3c', '#4a0a24', '#8a2a4c')}
 def mat(key):
     if key in bpy.data.materials: return bpy.data.materials[key]
     kind, _, tone = key.partition(':'); m, t, b, o = new(key); I = b.inputs; N, L = t.nodes.new, t.links.new
     if kind == 'pearl':
-        w = N('ShaderNodeLayerWeight'); w.inputs['Blend'].default_value = .42; a, c, d = PEARL[tone]
-        L(ramp(t, w.outputs['Facing'], [(0, a), (.5, c), (1, d)]), I['Base Color'])
-        I['Roughness'].default_value = .30; I['IOR'].default_value = 1.9; I['Coat Weight'].default_value = .8; I['Coat Roughness'].default_value = .10; I['Coat IOR'].default_value = 1.7
-        I['Subsurface Weight'].default_value = .0 if tone == 'wine' else .25; I['Subsurface Radius'].default_value = (.3, .16, .12); I['Subsurface Scale'].default_value = .35
-        I['Thin Film Thickness'].default_value = 0 if tone == 'wine' else 380; I['Thin Film IOR'].default_value = 1.38
-        bump(t, b, tex(t, 5, 2), .10, .03)
+        w = N('ShaderNodeLayerWeight'); w.inputs['Blend'].default_value = .42; a, c, d, f = PEARL[tone]
+        # nacre is lit from within: ivory towards the window, rose where it turns away
+        g = N('ShaderNodeNewGeometry'); q = N('ShaderNodeVectorMath'); q.operation = 'DOT_PRODUCT'; L(g.outputs['Normal'], q.inputs[0]); q.inputs[1].default_value = Vector((-.50, .50, .70)).normalized()
+        k = N('ShaderNodeMapRange'); k.inputs[1].default_value = .98; k.inputs[2].default_value = -.72; L(q.outputs['Value'], k.inputs[0])
+        L(ramp(t, k.outputs[0], [(0, a), (.36, c), (.74, d), (1, f)]), I['Base Color'])
+        wine = tone == 'wine'
+        I['Roughness'].default_value = .30 if wine else .44; I['IOR'].default_value = 1.4 if wine else 2.0; I['Metallic'].default_value = .82 if wine else 0
+        I['Coat Weight'].default_value = .2 if wine else 1; I['Coat Roughness'].default_value = .10 if wine else .19; I['Coat IOR'].default_value = 1.4 if wine else 1.7
+        I['Subsurface Weight'].default_value = 0 if wine else .10; I['Subsurface Radius'].default_value = (.3, .16, .12); I['Subsurface Scale'].default_value = .3
+        # no two pearls of a strand are quite the same tone
+        oi = N('ShaderNodeObjectInfo'); hsv = N('ShaderNodeHueSaturation'); base = I['Base Color'].links[0].from_socket
+        a1 = N('ShaderNodeMapRange'); a1.inputs[3].default_value, a1.inputs[4].default_value = .8, 1.18; L(oi.outputs['Color'], a1.inputs[0]); L(a1.outputs[0], hsv.inputs['Saturation'])
+        a2 = N('ShaderNodeMapRange'); a2.inputs[3].default_value, a2.inputs[4].default_value = 1.02, .965; L(oi.outputs['Color'], a2.inputs[0]); L(a2.outputs[0], hsv.inputs['Value']); L(base, hsv.inputs['Color']); L(hsv.outputs[0], I['Base Color'])
+        bump(t, b, tex(t, 4, 2), .06, .03)
     elif kind in ('gold', 'silver'):
-        I['Base Color'].default_value = lin('#e2b569' if kind == 'gold' else '#e4e2e2'); I['Metallic'].default_value = 1; I['Specular Tint'].default_value = lin('#fff0cf' if kind == 'gold' else '#ffffff')
+        I['Base Color'].default_value = lin('#e6c288' if kind == 'gold' else '#e4e2e2'); I['Metallic'].default_value = 1; I['Specular Tint'].default_value = lin('#fff0cf' if kind == 'gold' else '#ffffff')
         q = N('ShaderNodeMapRange'); q.inputs[3].default_value, q.inputs[4].default_value = (.14, .30) if tone != 'polish' else (.08, .16); L(tex(t, 6), q.inputs[0]); L(q.outputs[0], I['Roughness'])
         if tone == 'satin': bump(t, b, tex(t, 14, 4), .12, .02)
     elif kind == 'glass':
-        I['Transmission Weight'].default_value = 1; I['Roughness'].default_value = 0; I['IOR'].default_value = 1.47; I['Base Color'].default_value = (1, 1, 1, 1)
+        I['Transmission Weight'].default_value = 1; I['Roughness'].default_value = 0; I['IOR'].default_value = 1.43; I['Base Color'].default_value = (1, 1, 1, 1)
         v = N('ShaderNodeVolumeAbsorption'); L(v.outputs[0], o.inputs['Volume'])
-        v.inputs['Color'].default_value, v.inputs['Density'].default_value = {'cherry': ((.80, .010, .075, 1), 2.5), 'cherry2': ((.80, .010, .075, 1), 1.75), 'blush': ((.985, .52, .60, 1), .95), 'blush2': ((.985, .52, .60, 1), .62), 'clear': ((.99, .93, .93, 1), .25)}[tone]
+        v.inputs['Color'].default_value, v.inputs['Density'].default_value = {'cherry': ((.90, .010, .065, 1), 2.3), 'cherry2': ((.90, .010, .065, 1), 1.55), 'blush': ((.985, .52, .60, 1), .95), 'blush2': ((.985, .52, .60, 1), .62), 'clear': ((.99, .93, .93, 1), .25)}[tone]
     elif kind == 'enamel':
-        I['Base Color'].default_value = lin({'white': '#fbf3e6', 'blush': '#f5c5c6', 'letter': '#8c0c3c'}[tone]); I['Roughness'].default_value = .32; I['Coat Weight'].default_value = .8; I['Coat Roughness'].default_value = .06; I['Coat IOR'].default_value = 1.45
+        I['Base Color'].default_value = lin({'white': '#fbf3e6', 'blush': '#f5c5c6', 'letter': '#74092f'}[tone]); I['Roughness'].default_value = .32; I['Coat Weight'].default_value = .8; I['Coat Roughness'].default_value = .06; I['Coat IOR'].default_value = 1.45
         if tone != 'letter': I['Subsurface Weight'].default_value = .1; I['Subsurface Radius'].default_value = (.2, .12, .09); I['Subsurface Scale'].default_value = .2
     elif kind == 'thread':
         I['Base Color'].default_value = lin(tone or '#e9cdb8'); I['Roughness'].default_value = .5; I['Sheen Weight'].default_value = .4
     elif kind == 'table':
-        I['Base Color'].default_value = lin(opt('--table', '#eec3c0')); I['Roughness'].default_value = .62; I['Specular IOR Level'].default_value = .0
+        I['Base Color'].default_value = (0.86, 0.7322, 0.7658, 1); I['Roughness'].default_value = .62; I['Specular IOR Level'].default_value = .0
     return m
 
 # ---------- geometry ----------
@@ -238,7 +246,7 @@ def piece(key, z=None):
     id, _, tone = key.rpartition('-'); var = 0
     if tone in 'bcd' and id.startswith('pearl-'): var = 'abcd'.index(tone); id, _, tone = id.rpartition('-')
     e = empty(key); rest = .5; dark = {'white': '#ead2bd', 'blush': '#ead2bd'}
-    if id == 'pearl': o = obj('pearl', bead(.5, .05, wob=.022 if tone != 'wine' else .012, seed=var + 1), f'pearl:{tone}', e); o.rotation_euler = (var * 1.7 + .3, 0, 0); o.rotation_euler.z = pi * (var % 2)
+    if id == 'pearl': o = obj('pearl', bead(.5, .05, wob=.022 if tone != 'wine' else .012, seed=var + 1), f'pearl:{tone}', e); o.color = ((.35, .95, .0, .65)[var],) * 3 + (1,); o.rotation_euler = (var * 1.7 + .3, 0, 0); o.rotation_euler.z = pi * (var % 2)
     elif id == 'small-pearl': obj('pearl', bead(.33, .045, wob=.02, seed=9), f'pearl:{tone}', e); rest = .36
     elif id == 'glass': obj('glass', bead(.5, .055), f'glass:{tone}', e); obj('thread', rod(-.5, .5, .017), 'thread', e)
     elif id == 'spacer':

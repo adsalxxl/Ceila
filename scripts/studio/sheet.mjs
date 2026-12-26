@@ -2,7 +2,7 @@
 import fs from 'node:fs'
 import sharp from 'sharp'
 const root = new URL('../../', import.meta.url).pathname, d = root + 'public/studio/sprites/', { pieces } = JSON.parse(fs.readFileSync(root + 'src/necklace/sprites.json'))
-const [, , file, ...rows] = process.argv; const U = 160, W = 2000; let y = 20; const under = [], over = []
+const [, , file, ...rows] = process.argv; const U = 160, W = 2000; let y = 120; const under = [], over = []
 for (const r of rows) {
   let x = 100, tall = 0; const charm = !pieces[r.split(' ')[0]].len; y += charm ? 60 : 150
   for (const k of r.split(' ')) { const p = pieces[k]; if (!p) { console.log('no', k); continue }
