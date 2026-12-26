@@ -17,6 +17,7 @@ else if (q.has('bare')) {
   const letters = [...(q.get('name') || '')].map((l) => ({ id: 'letter', letter: l, colour: q.get('letters') || 'white' }))
   const parse = (s) => (s || '').split(',').filter(Boolean).map((t) => { const [id, colour] = t.split(':'); return { id, colour } })
   window.design = { base: q.get('base') || 'necklace', metal: q.get('metal') || 'gold', pieces: [...parse(q.get('before')), ...letters, ...parse(q.get('after') ?? 'cherry')] }
+  if (q.has('home')) { window.design = structuredClone((await import('../data/hero-design.json')).default); const at = window.design.pieces.findIndex((p) => p.id === 'cherry'); window.design.pieces.splice(at, 0, ...letters) }
   window.selected = []
   window.strand = mountStrand(el, { design: window.design, view, ground, insets: { top, right, bottom, left }, intro: !q.has('still'), pixelRatio: +q.get('ratio') || undefined, onReady: () => { window.__ready = true }, onFail: (e) => { window.__failed = String(e); window.__ready = true }, onSelect: (i) => window.selected.push(i) })
 }

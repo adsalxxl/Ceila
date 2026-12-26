@@ -227,7 +227,7 @@ function letterGeo(ch) {
     if (c === 'Q') path.quadraticCurveTo(...n); if (c === 'C') path.bezierCurveTo(...n)
   }
   const size = min(0.66, 0.68 / w)
-  let g = new ExtrudeGeometry(path.toShapes(false), { depth: 0.05, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.012, bevelOffset: 0.004, bevelSegments: 2, curveSegments: 6 })
+  let g = new ExtrudeGeometry(path.toShapes(false), { depth: 0.05, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.012, bevelOffset: 0.012, bevelSegments: 2, curveSegments: 6 })
   g.scale(size, size, 0.62)
   const p = g.attributes.position
   for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + faceZ(p.getX(i), p.getY(i)) - 0.012)

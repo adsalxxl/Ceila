@@ -173,20 +173,23 @@ export function mountStrand(el, options = {}) {
     const row = core
     const n = hung.length
     const room = max(120, bottom - top), wide = max(160, R - L)
-    const goalCore = row.filter((o) => !o.gone).reduce((k, o) => k + o.hw * 2, 0) + (n ? 0.1 : 0)
+    // The name decides size and centre; other pieces run on up the sides like the dressing does.
+    let one = row.findIndex((o) => o.letter), end = row.findLastIndex((o) => o.letter)
+    if (one < 0) { one = 0; end = row.length - 1 }
+    const name = row.slice(one, end + 1), steady = name.filter((o) => !o.gone)
+    const goalCore = steady.some((o) => o.letter) ? steady.reduce((k, o) => k + o.hw * 2, 0) + (n ? 0.1 : 0) : 1
     const drop = n ? 0.5 + max(...hung.map((o) => o.m.height)) : 0.75
     // Size of a pearl: as large as height and width allow, and the whole name on the readable part of the curve.
-    const deep = smooth(0.95, 0.6, wide / (bottom || 1))
-    let s = lerp(min(wide * 0.043, room * 0.125), min(wide * 0.125, room * 0.105), deep)
-    s = min(s, 74, lerp(0.66, 1.0, deep) * wide / max(1, goalCore), room / (drop + 1.9))
+        const small = smooth(1100, 390, wide) // 1 on a phone: fewer and larger pieces
+    let s = min(wide * lerp(0.043, 0.098, small), room * lerp(0.125, 0.14, small))
+    s = min(s, 74, lerp(0.66, 1.0, small) * wide / max(1, goalCore), room / (drop + 1.7))
     goalS = s; if (!S) S = s
-    const cx = (L + R) / 2, a = wide / 2 - S * lerp(0.3, 0.72, smooth(0, 0.35, deep)), low = bottom - (drop + 0.08) * s
+    const cx = (L + R) / 2, a = wide / 2 - S * lerp(0.3, 0.68, small), low = bottom - (drop + 0.08) * s
     const cover = goalCore * s / wide
     const curve = hanging(cx, a, max(low, 60), lerp(2.35, 3.3, smooth(0.45, 0.95, cover)))
     // The middle of the row, with room for the ring of the charm.
     const line = [...row]
     let bails = []
-    const steady = line.filter((o) => !o.gone)
     if (n === 1 && steady.length % 2) hang(hung[0], steady[(steady.length - 1) / 2], true)
     else bails = hung.map((o, i) => [trim(`bail${i}`, 'bail'), o])
     // Dressing up to beyond the top edge on both sides.
@@ -197,19 +200,19 @@ export function mountStrand(el, options = {}) {
       return out
     }
     const left = side('l').reverse(), right = side('r')
-    if (!line.length) line.push(trim('mid', 'pearl', 'white'))
+    if (!line.length) { line.push(trim('mid', 'pearl', 'white')); name.push(line[0]) }
     chain = [...left, ...line, ...right]
     // Several charms: spread evenly around the middle, each on the nearest gap.
     if (bails.length) {
       const gap = n > 1 ? max(...hung.map((o) => o.hw)) * 2 + 0.25 : 0
-      const mid = across(line) / 2; const base = left.length
+      const mid = across(line.slice(0, one)) + across(name) / 2; const base = left.length + one
       let marks = bails.map(([b, o], i) => ({ b, o, s: mid + (i - (n - 1) / 2) * gap }))
       const edges = []; let s0 = -across(left); chain.forEach((o, i) => { edges.push([i, s0]); s0 += o.hw * 2 * o.grow })
       marks = marks.map((m) => ({ ...m, i: edges.reduce((best, e) => (abs(e[1] - m.s) < abs(best[1] - m.s) - 1e-6 ? e : best), edges[base])[0] }))
       for (const m of marks.reverse()) { chain.splice(m.i, 0, m.b); hang(m.o, m.b, false) }
     }
     charms = hung
-    const from = chain.indexOf(line[0]), to = chain.indexOf(line[line.length - 1])
+    const from = chain.indexOf(name[0]), to = chain.indexOf(name[name.length - 1])
     plan = { curve, from, to, stiff: 26, loose: 2.1, tilt: 0.72, limit: 0.75, gravity: true, cx, cy: 0, mode: 'hero' }
   }
 
