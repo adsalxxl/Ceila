@@ -134,6 +134,7 @@ function make() {
     body: `<div class="maker" data-maker>
   <div class="maker-view">
     <div class="maker-stage" data-stage></div>
+    <p class="maker-note" data-note></p>
     <div class="maker-tools"><button type="button" class="tool" data-undo disabled>${T.make.undo}</button><button type="button" class="tool" data-over>${T.make.over}</button><button type="button" class="tool" data-share>${T.make.share}</button></div>
     <div class="maker-strip"><ol class="strip" data-strip aria-label="${T.make.strand}"></ol><div class="edit" data-edit hidden></div></div>
   </div>

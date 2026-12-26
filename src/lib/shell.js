@@ -1,1 +1,78 @@
-export {}
+// What every page shares: bag, search, dialogs.
+import { T } from '../texts.js'
+import { products, bySlug, pictures, money } from './catalogue.js'
+import { baseOf, decode, nameOf } from './design.js'
+import { onBag, keyOf, priceOfLine, bagCount, bagTotal, setQty, MAX_QTY } from './store.js'
+import { flatStrand } from './flat.js'
+
+export const $ = (s, el = document) => el.querySelector(s)
+export const $$ = (s, el = document) => [...el.querySelectorAll(s)]
+export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+const live = $('[data-live]')
+export const say = (text) => { live.textContent = ''; requestAnimationFrame(() => { live.textContent = text }) }
+
+export function openDialog(id) {
+  const d = document.getElementById(id)
+  if (!d.open) d.showModal()
+}
+document.addEventListener('click', (e) => {
+  const open = e.target.closest('[data-open]')
+  if (open) openDialog(open.dataset.open)
+  if (e.target.closest('[data-close]')) e.target.closest('dialog').close()
+  if (e.target instanceof HTMLDialogElement) e.target.close() // the area beside the panel
+})
+
+const thumb = (p) => { const im = pictures(p)[0]; return im ? `<img src="${im.src}" alt="" width="${im.width}" height="${im.height}" class="${im.photo ? 'photo' : 'render'}" loading="lazy">` : '<span class="pic-none"></span>' }
+
+// Bag
+const bag = $('[data-bag]')
+onBag((lines, ok = true) => {
+  const n = bagCount()
+  const count = $('[data-bag-count]')
+  count.hidden = !n
+  count.textContent = n
+  $('[data-open="bag"]').setAttribute('aria-label', T.bag.open(n))
+  const focus = bag.contains(document.activeElement) ? [document.activeElement.closest('[data-key]')?.dataset.key, document.activeElement.dataset.do] : null
+  bag.innerHTML = lines.length
+    ? `<ul class="bag-lines">${lines.map((l) => {
+        const p = bySlug[l.slug]
+        const d = p ? null : decode(l.design)
+        const name = p ? p.name : T.make.yours(baseOf(d.base).name, nameOf(d))
+        const href = p ? `/product/${p.slug}/` : `/make/?d=${l.design}`
+        return `<li class="bag-line" data-key="${esc(keyOf(l))}">
+          <a class="bag-pic${d ? ' bag-made' : ''}" href="${href}" tabindex="-1" aria-hidden="true">${p ? thumb(p) : l.pic ? `<img src="${esc(l.pic)}" alt="">` : flatStrand(d, 200, 200)}</a>
+          <div class="bag-text"><a href="${href}">${esc(name)}</a><span>${money(priceOfLine(l) * l.qty)}</span></div>
+          <div class="bag-do"><div class="qty" role="group" aria-label="${T.product.qty}"><button type="button" data-do="less" aria-label="${T.product.less}"${l.qty < 2 ? ' disabled' : ''}>−</button><output>${l.qty}</output><button type="button" data-do="more" aria-label="${T.product.more}"${l.qty >= MAX_QTY ? ' disabled' : ''}>+</button></div>
+          <button type="button" class="link" data-do="remove" aria-label="${T.bag.remove} ${esc(name)}">${T.bag.remove}</button></div></li>`
+      }).join('')}</ul>
+      <div class="bag-end"><p class="bag-total"><span>${T.bag.total}</span><span>${money(bagTotal())}</span></p>
+      <button class="btn" type="button" disabled>${T.bag.checkout}</button><p class="hint">${ok ? T.bag.note : T.bag.full}</p></div>`
+    : `<div class="bag-empty"><p class="bag-none">${T.bag.empty}</p><p>${T.bag.emptyText}</p><p class="row"><a class="btn" href="/shop/">${T.bag.shop}</a><a class="link" href="/make/">${T.bag.make}</a></p></div>`
+  if (focus) {
+    const row = $$('[data-key]', bag).find((r) => r.dataset.key === focus[0])
+    const same = row && $(`[data-do="${focus[1]}"]:not(:disabled)`, row)
+    ;(same || (row && $('[data-do="more"]', row)) || $('a.btn, [data-do]', bag))?.focus()
+  }
+})
+bag.addEventListener('click', (e) => {
+  const what = e.target.closest('[data-do]')?.dataset.do
+  if (!what) return
+  const row = e.target.closest('[data-key]')
+  const qty = +$('output', row).textContent
+  setQty(row.dataset.key, what === 'remove' ? 0 : qty + (what === 'more' ? 1 : -1))
+})
+
+// Search
+const q = $('#q')
+const list = $('[data-search-list]')
+const words = (p) => `${p.name} ${p.text} ${T.shop.kinds[p.kind]} ${p.handmade ? T.shop.handmade : ''} ${p.customisable ? T.shop.customisable : ''}`.toLowerCase()
+const search = () => {
+  const terms = q.value.toLowerCase().split(/\s+/).filter(Boolean)
+  const score = (p) => terms.filter((t) => p.name.toLowerCase().includes(t)).length
+  const found = products.filter((p) => terms.every((t) => words(p).includes(t.length > 4 ? t.replace(/s$/, '') : t))).sort((a, b) => score(b) - score(a))
+  $('[data-search-count]').textContent = !terms.length ? '' : found.length ? T.search.count(found.length) : T.search.none(q.value.trim())
+  list.innerHTML = (terms.length ? found : products.slice(0, 4)).map((p) => `<li><a href="/product/${p.slug}/"><span class="search-pic">${thumb(p)}</span><span>${esc(p.name)}</span><span>${money(p.price)}</span></a></li>`).join('')
+}
+q.addEventListener('input', search)
+q.addEventListener('keydown', (e) => { if (e.key === 'Enter') $('a', list)?.click() })
+$('[data-open="search"]').addEventListener('click', () => { search(); q.focus() })

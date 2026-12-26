@@ -1,1 +1,37 @@
-export {}
+import { T } from '../texts.js'
+import { $, $$ } from '../lib/shell.js'
+
+const form = $('[data-filters]')
+const shelf = $('[data-shelf]')
+const empty = $('[data-empty]')
+const items = $$('.item', shelf)
+
+const fromUrl = () => {
+  const q = new URLSearchParams(location.search)
+  const kind = $(`[name="kind"][value="${CSS.escape(q.get('kind') || '')}"]`, form) || $('[name="kind"]', form)
+  kind.checked = true
+  form.handmade.checked = q.has('handmade')
+  form.customisable.checked = q.has('customisable')
+  form.sort.value = ['low', 'high'].includes(q.get('sort')) ? q.get('sort') : ''
+}
+const show = () => {
+  const kind = form.kind.value
+  const list = items.filter((i) => (!kind || i.dataset.kind === kind) && (!form.handmade.checked || 'handmade' in i.dataset) && (!form.customisable.checked || 'customisable' in i.dataset))
+  const by = form.sort.value
+  if (by) list.sort((a, b) => (by === 'low' ? 1 : -1) * (a.dataset.price - b.dataset.price))
+  shelf.replaceChildren(...list)
+  shelf.dataset.n = list.length
+  shelf.hidden = !list.length
+  empty.hidden = !!list.length
+  $('[data-count]').textContent = T.shop.count(list.length)
+}
+const toUrl = () => {
+  const q = new URLSearchParams([...new FormData(form)].filter(([, v]) => v))
+  history.replaceState(null, '', q.size ? `?${q}` : location.pathname)
+}
+form.addEventListener('change', () => { toUrl(); show() })
+form.addEventListener('submit', (e) => e.preventDefault())
+$('[data-reset]').addEventListener('click', () => { form.reset(); toUrl(); show(); $('[name="kind"]', form).focus() })
+addEventListener('popstate', () => { fromUrl(); show() })
+fromUrl()
+show()
