@@ -261,7 +261,7 @@ dialog :focus-visible { outline-color: var(--wine); }
 .select::after { content: ''; position: absolute; inset-block-start: calc(50% - 0.4rem); inset-inline-end: 1.25rem; inline-size: 0.5rem; block-size: 0.5rem; border: solid var(--wine); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
 .count { justify-self: end; white-space: nowrap; }
 @media (max-width: 599.9px) { .only { column-gap: 1rem; } .count { font-size: var(--t-small); } .sort > span:first-child { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); } .select select { max-inline-size: 11rem; } }
-@media (max-width: 359.9px) { .filters h1 { font-size: 1.9rem; white-space: nowrap; } .select select { max-inline-size: 9.5rem; } .only { grid-column: 1 / 3; } .count { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 359.9px) { .filters h1 { font-size: 1.9rem; white-space: nowrap; } .select select { max-inline-size: 8.75rem; } .only { grid-column: 1 / 3; } .count { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (min-width: 1180px) {
   .filters { grid-template-columns: 1fr auto auto; column-gap: 1.75rem; }
   .filters .sort { grid-column: 2 / 4; justify-self: end; }
@@ -374,10 +374,10 @@ dialog h2 { font-size: 2rem; }
 /* Not found: the last letter came off */
 .lost { position: relative; padding: 0 var(--edge) var(--section); display: grid; gap: 1.25rem; justify-items: start; overflow: clip; }
 .lost-strand { inline-size: calc(100% + 24vw + 2 * var(--edge)); margin-inline-start: calc(-12vw - var(--edge)); block-size: clamp(16rem, 46vh, 30rem); margin-block-start: -4.75rem; pointer-events: none; }
-.lost-strand .is-off { transform-box: fill-box; transform-origin: center; transform: translate(70%, 210%) rotate(38deg); }
+.lost-strand .is-off { transform-box: fill-box; transform-origin: center; transform: translate(60%, 135%) rotate(38deg); }
 @media (prefers-reduced-motion: no-preference) {
   .lost-strand .is-off { animation: slip 0.9s 0.7s cubic-bezier(0.5, 0, 0.8, 0.5) backwards; }
-  @keyframes slip { 0% { transform: none; } 25% { transform: translate(30%, 8%) rotate(14deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); } 100% { transform: translate(70%, 210%) rotate(38deg); } }
+  @keyframes slip { 0% { transform: none; } 25% { transform: translate(30%, 8%) rotate(14deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); } 100% { transform: translate(60%, 135%) rotate(38deg); } }
 }
 .lost p { font-size: var(--t-lead); }
 
