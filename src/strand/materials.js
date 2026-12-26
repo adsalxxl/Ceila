@@ -161,7 +161,7 @@ export function createMaterials(renderer, ground = 'blush') {
     const g = GLASS[tone]
     const m = new ShaderMaterial({
       vertexShader: glassVertex, fragmentShader: glassFragment,
-      uniforms: { tent: { value: cube.texture }, sigma: { value: new Vector3(...g.sigma) }, clearness: { value: g.clearness }, glow: { value: g.glow }, body: { value: new Vector3(...g.body) } },
+      uniforms: { tent: { value: cube.texture }, sigma: { value: new Vector3(...g.sigma) }, clearness: { value: g.clearness }, glow: { value: g.glow }, body: { value: new Vector3(...g.body).multiplyScalar(ground === 'wine' && tone === 'blush' ? 1.8 : 1) } },
       transparent: g.clearness > 0, depthWrite: true,
     })
     if (g.clearness) Object.assign(m, { blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor })

@@ -164,7 +164,8 @@ export function mountStrand(el, options = {}) {
 
   /* ---------- the plan: which line, how large, what goes on it ---------- */
 
-  const width = (o) => (plan?.upright ? o.hh : o.hw) * 2 * o.grow
+  const standing = (o) => o.id === 'letter' || o.id === 'jump' // on a hanging strand these stay upright, all others turn with the thread
+  const width = (o) => (plan?.upright && standing(o) ? o.hh : o.hw) * 2 * o.grow
   const across = (list) => list.reduce((n, o) => n + o.hw * 2 * o.grow, 0)
 
   function arrange() {
@@ -190,10 +191,19 @@ export function mountStrand(el, options = {}) {
         const small = smooth(1100, 390, wide) // 1 on a phone: fewer and larger pieces
     let s = min(wide * lerp(0.043, 0.098, small), room * lerp(0.125, 0.14, small))
     s = min(s, 74, lerp(0.66, 1.0, small) * wide / max(1, goalCore), room / (drop + 1.7))
+    const cx = (L + R) / 2
+    const lineFor = (k) => {
+      const cover = goalCore * k / min(wide, W)
+      return hanging(cx, wide / 2 - k * lerp(0.3, 0.68, small), max(bottom - (drop + 0.08) * k, 60), lerp(2.35, 3.3, smooth(0.45, 0.95, cover)))
+    }
+    // Measured, not assumed: both ends of the name stay on the screen and below the header, whatever the insets are.
+    for (let i = 0; i < 24; i++) {
+      const q = lineFor(s).at(goalCore * s / 2)
+      if (q.x + 0.42 * s < min(W, max(R, W * 0.5)) - 6 && -q.y - 0.62 * s > top) break
+      s *= 0.965
+    }
     goalS = s; if (!S) S = s
-    const cx = (L + R) / 2, a = wide / 2 - S * lerp(0.3, 0.68, small), low = bottom - (drop + 0.08) * s
-    const cover = goalCore * s / wide
-    const curve = hanging(cx, a, max(low, 60), lerp(2.35, 3.3, smooth(0.45, 0.95, cover)))
+    const curve = lineFor(S)
     // The middle of the row, with room for the ring of the charm.
     const line = [...row]
     let bails = []
@@ -220,7 +230,7 @@ export function mountStrand(el, options = {}) {
     }
     charms = hung
     const from = chain.indexOf(name[0]), to = chain.indexOf(name[name.length - 1])
-    plan = { curve, from, to, stiff: 26, loose: 2.1, tilt: 0.72, limit: 0.75, gravity: true, cx, cy: 0, mode: 'hero' }
+    plan = { curve, from, to, stiff: 26, loose: 3.1, tilt: 0.72, limit: 0.75, gravity: true, cx, cy: 0, mode: 'hero' }
   }
 
   const off = { x: 0, y: 0, cx: 0, cy: 0, how: 1 }, goalOff = { x: 0, y: 0 } // where the middle of the drawing lies, in pearls
@@ -239,10 +249,10 @@ export function mountStrand(el, options = {}) {
     const all = [...core, ...hung]; const kept = all.map((o) => o.grow); for (const o of all) o.grow = o.gone ? 0 : 1
     const was = S; const keep = [off.x, off.y]; S = 1; off.x = off.y = off.cx = off.cy = 0
     let best = null
-    const tries = design.base === 'bag-charm' ? ['drop', 'laid'] : [clamp(w / h, shape.lo, shape.hi), clamp(w / h * 0.8, shape.lo, shape.hi), clamp(w / h * 1.25, shape.lo, shape.hi)]
+    const tries = design.base === 'bag-charm' ? ['drop', 0, 0.35, 0.6, 0.85] : [clamp(w / h, shape.lo, shape.hi), clamp(w / h * 0.8, shape.lo, shape.hi), clamp(w / h * 1.25, shape.lo, shape.hi)]
     for (const how of tries) {
       tray(how); rest(); const b = bounds(); const s = min(w / (b[2] - b[0]), h / (b[3] - b[1]), shape.max)
-      if (!best || s > best.s * (how === 'laid' ? 1.3 : 1.02)) best = { s, how, x: -(b[0] + b[2]) / 2, y: -(b[1] + b[3]) / 2 }
+      if (!best || s > best.s * (best.how === 'drop' ? 1.2 : 1.02)) best = { s, how, x: -(b[0] + b[2]) / 2, y: -(b[1] + b[3]) / 2 }
     }
     all.forEach((o, i) => { o.grow = kept[i] }); S = was;[off.x, off.y] = keep
     goalS = best.s; off.how = best.how; goalOff.x = best.x; goalOff.y = best.y
@@ -287,12 +297,12 @@ export function mountStrand(el, options = {}) {
       if (tail) hang(tail, end, false)
       chain = tail ? [jump, ...row, end] : [jump, ...row]
       const drop = how === 'drop'
-      const len = chain.reduce((n, o) => n + (drop ? o.hh : o.hw) * 2 * o.grow, 0) * S
+      const len = chain.reduce((n, o) => n + (drop && standing(o) ? o.hh : o.hw) * 2 * o.grow, 0) * S
       const pts = []; let px = X, py = Y; const n = 160
-      // hanging straight, or laid in a lazy wave that ends by turning down, so that the charm lies straight
-      for (let i = 0; i <= n; i++) { const t = i / n; pts.push([px, py]); const a = drop ? -PI / 2 : 0.34 * cos(t * PI * 1.35) - 1.15 * smooth(0.86, 1, t); px += cos(a) * len / n; py += sin(a) * len / n }
-      plan = { curve: new Curve(pts, { zero: 0 }), from: 0, to: chain.length - 1, start: 0.1, clasp: { o: clasp, on: jump, a: drop ? 0 : null }, mode: how,
-        ...(drop ? { upright: true, stiff: 30, loose: 2.4, tilt: 0, limit: 0, gravity: true } : { stiff: 60, loose: 7, tilt: 0.8, limit: 0.6 }) }
+      // hanging straight, or laid in a lazy wave (sloping by `how`) that ends by turning down, so that the charm lies straight
+      for (let i = 0; i <= n; i++) { const t = i / n; pts.push([px, py]); const a = drop ? -PI / 2 : max(-PI / 2, 0.34 * cos(t * PI * 1.35) * (1 - how * 0.4) - how - 1.15 * smooth(0.86, 1, t)); px += cos(a) * len / n; py += sin(a) * len / n }
+      plan = { curve: new Curve(pts, { zero: 0 }), from: 0, to: chain.length - 1, start: 0.1, clasp: { o: clasp, on: jump, a: drop ? 0 : null }, mode: drop ? 'drop' : 'laid',
+        ...(drop ? { upright: true, stiff: 30, loose: 2.4, tilt: 0, limit: 0, gravity: true } : { stiff: 60, loose: 7, tilt: 0.8, limit: 0.62 }) }
       return
     }
 
@@ -316,7 +326,8 @@ export function mountStrand(el, options = {}) {
     if (plan.upright) return 0
     return clamp(a * plan.tilt, -plan.limit, plan.limit)
   }
-  const need = (a, b, ax, bx, dir) => (reach(a.hw, a.hh, a.p, ax, dir) * a.grow + reach(b.hw, b.hh, b.p, bx, dir) * b.grow) * S * (a.id === 'letter' && b.id === 'letter' ? 1.012 : 1.0)
+  const turned = (o, a) => (plan.upright && !standing(o) ? a + PI / 2 : a)
+  const need = (a, b, ax, bx, dir) => (reach(a.hw, a.hh, a.p, turned(a, ax), dir) * a.grow + reach(b.hw, b.hh, b.p, turned(b, bx), dir) * b.grow) * S * (a.id === 'letter' && b.id === 'letter' ? 1.012 : 1.0)
 
   function rest() {
     const { curve, from, to } = plan
@@ -369,7 +380,6 @@ export function mountStrand(el, options = {}) {
 
   const pointer = { x: -1e4, y: 0, vx: 0, vy: 0, in: false, grab: null, moved: 0 }
   const STEP = 1 / 120
-  let drift = 0
 
   function tick(dt) {
     let busy = 0
@@ -386,11 +396,13 @@ export function mountStrand(el, options = {}) {
     if (view === 'tray') for (const k of ['x', 'y']) if (abs(goalOff[k] - off[k]) > 0.002) { off[k] += (goalOff[k] - off[k]) * (1 - exp(-dt * 7)); busy = 1 }
     if (busy || dirty) { arrange(); rest(); dirty = false }
 
+    // while pieces thread on or slip off, a steadying hand holds the line; then it swings free again
+    steady += ((busy && core.some((o) => o.gone || o.grow < 1) ? 1 : 0) - steady) * (1 - exp(-dt * (steady > 0.5 ? 5 : 30)))
     const steps = max(1, round(dt / STEP)); const h = dt / steps
     let energy = 0
     const n = chain.length
     for (let k = 0; k < steps; k++) {
-      const damp = exp(-plan.loose * h)
+      const damp = exp(-(plan.loose + 16 * steady + landing) * h)
       for (let i = 0; i < n; i++) {
         const o = chain[i]
         if (!o.placed) { // new on the thread: start where its neighbours are
@@ -401,13 +413,20 @@ export function mountStrand(el, options = {}) {
         o.px = o.x; o.py = o.y; o.pz = o.z
         // held by the thread, light near the middle and firm near the ends
         const edge = plan.mode === 'hero' ? 1 + 2.2 * smooth(0.6, 1, abs(o.rx - plan.cx) / (W / 2)) : 1
-        const s = plan.stiff * edge
+        const s = plan.stiff * edge * (1 + 9 * steady)
         o.vx += (o.rx - o.x) * s * h; o.vy += (o.ry - o.y) * s * h; o.vz += -o.z * s * 1.4 * h
         o.vx *= damp; o.vy *= damp; o.vz *= damp
         if (pointer.grab?.o === o) { o.vx += (pointer.gx - o.x) * 420 * h; o.vy += (pointer.gy - o.y) * 420 * h; o.vx *= 0.93; o.vy *= 0.93 }
         o.x += o.vx * h; o.y += o.vy * h; o.z += o.vz * h
       }
-      // the thread does not stretch and beads do not enter each other
+      // a full thread is stiff: a bead cannot jump out of the line of its neighbours
+      for (let i = 1; i < n - 1; i++) {
+        const a = chain[i - 1], o = chain[i], b = chain[i + 1]; if (pointer.grab?.o === o) continue
+        o.x += ((a.x + b.x) / 2 + o.rx - (a.rx + b.rx) / 2 - o.x) * 0.3
+        o.y += ((a.y + b.y) / 2 + o.ry - (a.ry + b.ry) / 2 - o.y) * 0.3
+        o.z += ((a.z + b.z) / 2 - o.z) * 0.3
+      }
+      // it does not stretch and beads do not enter each other
       for (let it = 0; it < 5; it++) for (let j = 1; j < n; j++) {
         const i = it & 1 ? n - j : j
         const a = chain[i - 1], b = chain[i]
@@ -444,10 +463,10 @@ export function mountStrand(el, options = {}) {
     if (falling.length || pointer.grab) busy = 1
     pointer.vx *= exp(-dt * 12); pointer.vy *= exp(-dt * 12)
     lift += ((selected >= 0 ? 1 : 0) - lift) * (1 - exp(-dt * 12)); if (abs((selected >= 0 ? 1 : 0) - lift) > 0.01) busy = 1
-    drift += dt
+    landing *= exp(-dt * 0.7)
     return busy || energy > 1.2
   }
-  let lift = 0, dirty = true
+  let lift = 0, dirty = true, steady = 0, landing = 0
 
   /* ---------- drawing ---------- */
 
@@ -481,7 +500,7 @@ export function mountStrand(el, options = {}) {
       const on = o.index >= 0 && o.index === selected
       if (on) { z += lift * S * 0.9; sc *= 1 + 0.1 * lift; ringAt(x, y, S * 0.92) }
       const roll = o.id === 'link' ? (i % 2 ? PI / 2 + 0.25 : 0.25) : o.id === 'letter' ? 0 : o.roll
-      const a = plan.upright && o.id !== 'letter' && o.id !== 'jump' ? o.a + PI / 2 : o.a
+      const a = turned(o, o.a)
       drawModel(o.m, o.sig, x, y, z, a, sc, { seed: o.seed, roll: o.id === 'bail' ? 0 : roll, yaw: o.id === 'letter' ? clamp(o.z / S * 0.05, -0.3, 0.3) : 0 })
       if (o.index >= 0) spot.set(o, [[x, y, max(o.hw, o.hh) * S]])
     })
@@ -593,6 +612,7 @@ export function mountStrand(el, options = {}) {
       // The one orchestrated moment: the strand drops in from above and settles.
       for (const o of chain) { o.y += H * 0.62 + abs(o.rx - W / 2) * 0.25; o.x += (o.rx - W / 2) * 0.03 }
       for (const c of charms) c.w = 1.6
+      landing = 3.4 // extra damping that fades: one rebound, not three
     } else for (const c of charms) c.w = 0.8
     wake()
   }
