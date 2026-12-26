@@ -24,6 +24,9 @@ document.addEventListener('click', (e) => {
 
 const thumb = (p) => { const im = pictures(p)[0]; return im ? `<img src="${im.small}" alt="" width="${im.width}" height="${im.height}" loading="lazy">` : '' }
 
+// The second pictures of a grid are fetched when a pointer or the keyboard first gets there.
+for (const e of ['pointerover', 'focusin']) document.addEventListener(e, (x) => { if (x.target.closest?.('.goods')) document.documentElement.classList.add('is-pointing') }, { passive: true })
+
 // Straight from a grid into the bag, without leaving the grid
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-add-slug]')

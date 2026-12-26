@@ -105,6 +105,7 @@ a.item-add { display: inline-flex; align-items: center; }
 .made { display: inline-flex; align-items: center; gap: 0.35em; min-block-size: 1.5rem; margin-block-start: -0.35rem; color: var(--leaf); font-size: var(--t-small); line-height: 1.5rem; }
 .leaf { flex: none; color: var(--leaf); }
 .shot .is-second { opacity: 0; transition: opacity 0.35s; }
+html:not(.is-pointing) .shot .is-second { display: none; } /* not loaded before a pointer or the keyboard comes near */
 @media (hover: hover) { .item:hover .is-second { opacity: 1; } }
 .item:focus-within .is-second { opacity: 1; }
 @media (hover: none) { .shot .is-second { display: none; } }
