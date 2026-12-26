@@ -29,7 +29,7 @@ const measure = () => {
   // The ends leave the window at its sides, below the logo and the bag. On a phone a long name needs that room itself.
   const letters = nameOf(design).length
   const out = -Math.round(box.width >= 900 ? box.width * 0.1 : box.width * 0.13 * Math.min(1, Math.max(0, (10 - letters) / 4)))
-  stage.insets({ top: 0, right: beside ? Math.round(box.right - form.left) : out, bottom: Math.max(0, Math.round(box.bottom - top)), left: beside ? 0 : out })
+  stage.insets({ top: 0, right: beside ? Math.round(box.right - form.left) : out, bottom: Math.max(0, Math.round(box.bottom - top) + (box.width < 900 ? 10 : 0)), left: beside ? 0 : out })
 }
 new ResizeObserver(measure).observe(hero)
 document.fonts?.ready.then(measure)
