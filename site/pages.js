@@ -10,13 +10,14 @@ import { heroSection, heroPreload } from './hero.js'
 const LEAF = icon.leaf.replace('width="20" height="20"', 'width="17" height="17"')
 const mark = (p) => (p.handmade ? `<span class="made">${LEAF}${T.product.handmade}</span>` : '')
 const price = (p) => (p.customisable ? T.shop.from(money(p.price)) : money(p.price))
-const img = (im, alt = '', { eager = false, cls = '', sizes = '' } = {}) => (im ? `<img${cls ? ` class="${cls}"` : ''} src="${im.src}" width="${im.width}" height="${im.height}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${sizes ? ` sizes="${sizes}"` : ''}>` : '')
+const img = (im, alt = '', { eager = false, cls = '', sizes = '' } = {}) => (im ? `<img${cls ? ` class="${cls}"` : ''} src="${im.src}" width="${im.width}" height="${im.height}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${sizes ? ` srcset="${im.small} 600w, ${im.src} ${im.width}w" sizes="${sizes}"` : ''}>` : '')
+const COLUMN = '(min-width: 1100px) 23vw, (min-width: 700px) 31vw, 47vw', HALF = '(min-width: 700px) 46vw, 94vw'
 
 /** One piece in the grid: see .goods in site.css. */
-const item = (p, { eager = false } = {}) => {
+const item = (p, { eager = false, sizes = COLUMN } = {}) => {
   const [a, b] = pictures(p)
   return `<li class="item" data-slug="${p.slug}" data-kind="${p.kind}" data-price="${p.price}"${p.handmade ? ' data-handmade' : ''}${p.customisable ? ' data-customisable' : ''}>
-  <span class="shot">${img(a, T.product.view(p.name, 0), { eager })}${img(b, '', { cls: 'is-second' })}</span>
+  <span class="shot">${img(a, T.product.view(p.name, 0), { eager, sizes })}${img(b, '', { cls: 'is-second', sizes })}</span>
   <span class="item-name"><a href="/product/${p.slug}/">${esc(p.name)}</a></span>
   <span class="item-row"><span class="item-price">${price(p)}</span>${p.customisable
     ? `<a class="item-add" href="/product/${p.slug}/#your-name" tabindex="-1" aria-hidden="true">${T.product.make}</a>`
@@ -41,25 +42,25 @@ function home() {
 
 <section class="part" aria-labelledby="ready-title">
   <div class="part-top"><h2 id="ready-title">${H.ready.title}</h2><p>${H.ready.text}</p><a class="link" href="/shop/">${H.ready.link}</a></div>
-  <ul class="goods has-lead">${item(lead)}${ready.map((s) => item(bySlug[s])).join('')}</ul>
+  <ul class="goods has-lead">${item(lead, { sizes: HALF })}${ready.map((s) => item(bySlug[s])).join('')}</ul>
 </section>
 
 <section class="part hand" aria-labelledby="hand-title">
-  <a class="shot hand-large" href="/product/glass-bead-bracelet/" tabindex="-1" aria-hidden="true">${img(shot('glass-bead-bracelet-2') || shot('glass-bead-bracelet-1'))}</a>
+  <a class="shot hand-large" href="/product/glass-bead-bracelet/" tabindex="-1" aria-hidden="true">${img(shot('glass-bead-bracelet-2') || shot('glass-bead-bracelet-1'), '', { sizes: HALF })}</a>
   <div class="hand-text">
     <h2 id="hand-title">${H.handmade.title}</h2>
     <p>${H.handmade.text}</p>
     <a class="link" href="/shop/?handmade=1">${H.handmade.link}</a>
   </div>
   <div class="hand-lily">
-    <a class="shot" href="/product/${lily.slug}/" tabindex="-1" aria-hidden="true">${img(pictures(lily)[0])}</a>
+    <a class="shot" href="/product/${lily.slug}/" tabindex="-1" aria-hidden="true">${img(pictures(lily)[0], '', { sizes: COLUMN })}</a>
     <p><a class="hand-name" href="/product/${lily.slug}/">${lily.name}</a><span>${money(lily.price)}</span><span>${H.handmade.lily}</span></p>
   </div>
 </section>
 
 <section class="part" aria-labelledby="make-title">
   <div class="part-top"><h2 id="make-title">${H.bases.title}</h2><p>${H.bases.text}</p></div>
-  <ul class="kinds-of">${['necklace', 'bracelet', 'bag-charm', 'phone-strap'].map((id) => `<li><a href="/make/?base=${id}"><span class="shot">${img(shot(`kind-${id}`))}</span><b>${BASES.find((b) => b.id === id).name}</b><span>${T.bases[id]}</span></a></li>`).join('')}</ul>
+  <ul class="kinds-of">${['necklace', 'bracelet', 'bag-charm', 'phone-strap'].map((id) => `<li><a href="/make/?base=${id}"><span class="shot">${img(shot(`kind-${id}`), '', { sizes: COLUMN })}</span><b>${BASES.find((b) => b.id === id).name}</b><span>${T.bases[id]}</span></a></li>`).join('')}</ul>
 </section>`,
   })
 }
@@ -114,9 +115,9 @@ function product(p) {
     title: `${p.name}, ${T.siteName}`,
     description: T.product.description(p),
     styles: ['product'],
-    body: `<article class="prod${p.image === 'photo' ? ' is-small' : ''}${p.customisable ? '' : ' is-plain'}" data-product="${p.slug}">
+    body: `<article class="prod${p.image === 'photo' ? ' is-small' : ''}${p.customisable ? '' : ' is-plain'}${pics.length < 2 ? ' is-single' : ''}" data-product="${p.slug}">
   <div class="gallery">
-    <div class="gallery-in" data-gallery${pics.length > 1 ? ` tabindex="0" role="group" aria-label="${T.product.pictures}"` : ''}>${(pics.length ? pics : [null]).map((im, i) => (im ? `<button class="shot" type="button" data-closer="${i}" aria-label="${esc(T.product.closer(T.product.view(p.name, i)))}">${img(im, '', { eager: !i })}</button>` : '<span class="shot"></span>')).join('')}</div>
+    <div class="gallery-in" data-gallery${pics.length > 1 ? ` tabindex="0" role="group" aria-label="${T.product.pictures}"` : ''}>${(pics.length ? pics : [null]).map((im, i) => (im ? `<button class="shot" type="button" data-closer="${i}" aria-label="${esc(T.product.closer(T.product.view(p.name, i)))}">${img(im, '', { eager: !i, sizes: '(min-width: 800px) 45vw, 100vw' })}</button>` : '<span class="shot"></span>')).join('')}</div>
     ${pics.length > 1 ? `<p class="gallery-at" aria-hidden="true">${pics.map((_, i) => `<i${i ? '' : ' class="is-on"'}></i>`).join('')}</p>` : ''}
   </div>
   <form class="buy" data-buy novalidate>

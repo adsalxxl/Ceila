@@ -88,7 +88,7 @@ export const T = {
     addPiece: (n, c, p) => `${n}${c ? `, ${c.toLowerCase()}` : ''}, ${p}`,
     strand: 'Pieces on your strand, in order',
     tapHint: 'Tap a piece to change it',
-    swapHint: 'Pick another one to swap it.',
+    swaps: { bead: 'Tap a bead to swap it', charm: 'Tap a charm to swap it' },
     selected: (n, i, total) => `${n}, ${i} of ${total}`,
     earlier: 'Move left',
     later: 'Move right',
@@ -107,7 +107,7 @@ export const T = {
     movedPiece: (n, i) => `${n} moved to place ${i}`,
     undone: 'Undone',
     restarted: 'Started over. Undo brings your pieces back.',
-    yours: (base, name) => (name ? `${base} for ${name}` : `Your ${base.toLowerCase()}`),
+    yours: (base, name) => (name ? `${base} for ${name[0]}${name.slice(1).toLowerCase()}` : `Your ${base.toLowerCase()}`),
   },
 
   name: {

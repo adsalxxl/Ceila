@@ -21,7 +21,6 @@
 .edit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; margin-inline: auto; padding: 0.15rem 0.5rem 0.15rem 1.35rem; border-radius: 1.75rem; background: var(--pearl); box-shadow: 6px 10px 22px rgb(168 60 78 / 0.16); }
 .edit p { display: grid; line-height: 1.3; }
 .edit b { font-weight: 500; }
-.edit p span { font-size: 0.875rem; }
 .edit-do { display: flex; }
 
 .steps { display: flex; flex-direction: column; min-block-size: 0; background: var(--pearl); }
@@ -72,7 +71,7 @@
 
 @media (max-width: 599.9px) {
   .edit { border-radius: 0; inline-size: 100%; box-shadow: none; margin: 0; padding: 0.35rem calc(var(--edge) - 0.75rem) 0 var(--edge); }
-  .edit p { inline-size: 100%; display: flex; gap: 0.75rem; align-items: baseline; }
+  .edit p { inline-size: 100%; }
   .edit-do { inline-size: calc(100% + 0.75rem); margin-inline-start: -0.75rem; justify-content: space-between; }
   .is-editing .tabs { display: none; }
 }
@@ -111,7 +110,7 @@
   .tile { min-block-size: 0; gap: 0.1rem; padding-block: 0.3rem 0.25rem; }
   .fig { block-size: 2.6rem; }
   .step legend, .ask { margin-block-end: 0.35rem; }
-  .fig img { block-size: 2.3rem; } .step-charm .fig img { block-size: 2.75rem; } .fig-small-pearl img { block-size: 1.5rem; } .fig-spacer img { block-size: 1.9rem; }
+  .fig img { block-size: 2.3rem; } .step-charm .fig img { block-size: 2.5rem; } .fig-small-pearl img { block-size: 1.5rem; } .fig-spacer img { block-size: 1.9rem; }
   .pay { padding-inline: 1.75rem; }
   .table .table-dish { inline-size: 21rem; left: -9rem; bottom: -8.5rem; }
   .table .table-beads { display: block; inline-size: 8rem; right: calc(clamp(25rem, 33vw, 31rem) + 1.5rem); bottom: 3rem; }

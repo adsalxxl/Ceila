@@ -1,7 +1,7 @@
 # Ceila
 
-Storefront for ready-made, handmade and made-to-order accessories. Static pages built with Vite, plain JavaScript,
-and a 3D strand in three.js. The design direction is in `DESIGN.md`.
+Storefront for ready-made, handmade and made-to-order accessories. Static pages built with Vite and plain JavaScript;
+the strands are path-traced pictures of beads drawn on a 2D canvas. The design direction is in `DESIGN.md`.
 
 ## Run it
 
@@ -19,21 +19,23 @@ npm run preview   # serves dist/
 | What | Where |
 |---|---|
 | Products, their texts and prices | `src/data/products.json` |
-| Pieces, bases and their prices in the customiser | `src/strand/pieces.js` |
+| Pieces, bases and their prices in the customiser | `src/lib/pieces.js` |
 | Every other word on the site | `src/texts.js` |
 | Pages (HTML) and the frame around them | `site/pages.js`, `site/layout.js` |
 | Colours, type sizes, spacing | `src/styles/tokens.css` |
 | Rules of the customiser (limits, order, links) | `src/lib/design.js` |
 | Bag and saved design (localStorage) | `src/lib/store.js` |
-| 3D strand | `src/strand/` |
-| Pictures | `public/photos` (photographs), `public/products` and `public/pieces` (rendered from the 3D models), originals in `images/` |
+| The strand: curves, order, canvas | `src/necklace/` |
+| Pictures | `public/studio`: `sprites` (beads, letters, charms, clip, cord, chain), `props`, `products` (photographs, 4:5); made by `scripts/studio/` (Blender) |
+| Checks | `node scripts/check-hero.mjs`, `node scripts/check-pages.mjs` |
 
-A new product is one entry in `products.json`; its page is built from it. A photograph also needs its real size in
-`PHOTOS` in `src/lib/catalogue.js`, so that it is never shown larger than it is.
+A new product is one entry in `products.json`; its page is built from it. Its photographs are `public/studio/products/<slug>-1.webp`
+and `-2.webp`, 1200x1500; until they are there a plain piece of the table stands in. `"image": "photo"` marks a small photograph
+(800x1000), which is never shown as large as the others.
 
 ## Placeholder until the shop owner decides
 
 - All products, texts and prices, and the currency (USD).
-- The rendered product pictures. They show the 3D models, not photographs of real pieces.
+- The product pictures are rendered from models, except the lily, the mug and the jewellery box.
 - Checkout: there is none. The button in the bag is disabled and says so.
 - `noindex` is on every page. To open the shop to search engines, empty `ROBOTS` at the top of `site/layout.js`.

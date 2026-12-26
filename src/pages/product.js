@@ -45,7 +45,7 @@ strip.addEventListener('click', (e) => {
   if (!b) return
   const im = $('img', b), box = b.getBoundingClientRect(), view = $('.closer-in', closer)
   const big = im.cloneNode()
-  big.removeAttribute('loading')
+  for (const a of ['loading', 'srcset', 'sizes']) big.removeAttribute(a) // the full picture
   view.replaceChildren(big)
   closer.showModal()
   // Open at the spot she pointed at.

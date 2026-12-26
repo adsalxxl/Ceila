@@ -1,5 +1,6 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
+import sharp from 'sharp'
 import { defineConfig } from 'vite'
 
 const root = import.meta.dirname
@@ -50,11 +51,30 @@ function pages() {
   }
 }
 
+/** Every photograph also in half its width, for the grids: /studio/small/<name>.webp. Made on request here, all at once in a build. */
+function small() {
+  const made = new Map()
+  const make = (f) => { if (!made.has(f)) made.set(f, sharp(resolve(root, 'public/studio/products', f)).resize(600).webp({ quality: 80, smartSubsample: true }).toBuffer()); return made.get(f) }
+  return {
+    name: 'ceila-small',
+    configureServer(server) {
+      server.middlewares.use('/studio/small', async (req, res, next) => {
+        const f = req.url.split('?')[0].slice(1)
+        if (!list('studio/products').includes(f)) return next()
+        try { const b = await make(f); res.setHeader('content-type', 'image/webp'); res.end(b) } catch (e) { next(e) }
+      })
+    },
+    async generateBundle() {
+      for (const f of list('studio/products')) this.emitFile({ type: 'asset', fileName: `studio/small/${f}`, source: await make(f) })
+    },
+  }
+}
+
 const stills = list('studio/products')
 
 export default defineConfig({
   appType: 'mpa',
   define: { __STILLS__: JSON.stringify(stills) },
-  plugins: [pages()],
+  plugins: [pages(), small()],
   build: { target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 900 },
 })

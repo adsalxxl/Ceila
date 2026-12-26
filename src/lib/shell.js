@@ -22,7 +22,7 @@ document.addEventListener('click', (e) => {
   if (e.target instanceof HTMLDialogElement) e.target.close() // the area beside the panel
 })
 
-const thumb = (p) => { const im = pictures(p)[0]; return im ? `<img src="${im.src}" alt="" width="${im.width}" height="${im.height}" loading="lazy">` : '' }
+const thumb = (p) => { const im = pictures(p)[0]; return im ? `<img src="${im.small}" alt="" width="${im.width}" height="${im.height}" loading="lazy">` : '' }
 
 // Straight from a grid into the bag, without leaving the grid
 document.addEventListener('click', (e) => {

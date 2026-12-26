@@ -82,9 +82,11 @@ function render() {
   edit.hidden = picked < 0
   $('.bench-row', root).hidden = picked >= 0
   root.classList.toggle('is-editing', picked >= 0)
+  const swap = picked >= 0 && !D.isLetter(pieces[picked])
+  for (const k of ['bead', 'charm']) $(`.step-${k} legend`, panel).textContent = (swap ? T.make.swaps : T.make.asks)[k]
   if (picked >= 0) {
     const p = pieces[picked], c = D.colourOf(p)
-    edit.innerHTML = `<p><b>${esc(D.labelOf(p))}</b>${D.isLetter(p) ? '' : `<span>${T.make.swapHint}</span>`}</p><div class="edit-do">
+    edit.innerHTML = `<p><b>${esc(D.labelOf(p))}</b></p><div class="edit-do">
       <button type="button" class="tool" data-do="earlier"${picked ? '' : ' disabled'}>${T.make.earlier}</button><button type="button" class="tool" data-do="later"${picked < pieces.length - 1 ? '' : ' disabled'}>${T.make.later}</button><button type="button" class="tool" data-do="remove">${T.make.remove}</button><button type="button" class="tool" data-do="done">${T.make.done}</button></div>`
     if (kept) ($(`[data-do="${kept}"]:not(:disabled)`, edit) || $('[data-do="done"]', edit)).focus({ preventScroll: true })
     $$('.tile', panel).forEach((t) => t.setAttribute('aria-pressed', t.dataset.piece === p.id && (t.dataset.colour || metal) === c.id))
