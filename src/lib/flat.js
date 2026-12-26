@@ -1,12 +1,12 @@
 // A strand as plain SVG, by the same curves and pictures as the canvas: for bag lines without a picture and for the lost page.
 import { fitted, reader } from '../necklace/shapes.js'
-import { row, string, nameLength, lengthOf, metaOf, srcOf, shadowOf, turnOf, UNIT } from '../necklace/strand.js'
+import { row, string, hangs, nameLength, lengthOf, metaOf, srcOf, shadowOf, turnOf, UNIT } from '../necklace/strand.js'
 
 const f = (n) => +n.toFixed(1)
 
 export function flatStrand(design, w, h, { shape = design.base, endless = false } = {}) {
   const list = row(design, endless)
-  const len = string(list), curve = fitted(shape, w, h, len, nameLength(list)), at = reader(curve), u = curve.unit, k = u / UNIT
+  const len = string(list), curve = fitted(shape, w, h, len, nameLength(list), hangs(list)), at = reader(curve), u = curve.unit, k = u / UNIT
   const shadows = [], under = [], beads = [], over = []
   for (const p of list) {
     let [x, y] = at.point(p.s)

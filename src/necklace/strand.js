@@ -44,6 +44,9 @@ export function nameLength(list) {
   return list.reduce((n, p) => n + (p.letter && !p.gone ? metaOf(p.key).len : 0), 0)
 }
 
+/** How far the lowest charm hangs below the middle of the name, in units. */
+export const hangs = (list) => list.reduce((n, p) => (p.charm && !p.gone ? Math.max(n, (p.under ? 0.6 : 0.06) + (metaOf(p.next || p.key).h - metaOf(p.next || p.key).cy) / UNIT) : n), 0)
+
 /**
  * Where each piece sits, touching its neighbours, counted from the middle of the name.
  * `grow(p)` is how much of a piece is there (0..1). Writes p.s.

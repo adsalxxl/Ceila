@@ -2,7 +2,7 @@
 // Every place on the thread follows from the lengths of the pieces before it, so there is never a gap or an overlap;
 // only the curve itself moves (a new shape, a pull of the finger), and the pieces are laid along it again.
 import { loop, fitted, reader, N, MID, STEP } from './shapes.js'
-import { row, string, lengthOf, nameLength, metaOf, srcOf, shadowOf, turnOf, UNIT } from './strand.js'
+import { row, string, hangs, lengthOf, nameLength, metaOf, srcOf, shadowOf, turnOf, UNIT } from './strand.js'
 
 const TICK = 1 / 240 // one step of the motion, whatever the screen's rate
 const GLIDE = 0.075 // seconds: how a curve and the room of a piece follow their goal (two passes, so they start softly too)
@@ -137,7 +137,7 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
   function shapeNow(first) {
     const name = nameLength(list.filter((p) => !p.gone && !p.out))
     const len = list.reduce((n, p, i) => n + (p.gone || p.fill ? 0 : lengthOf(p, list[i - 1])), 0)
-    goal = hero ? loop(stage.kind, stage.w, name) : fitted(shape, stage.w, stage.h, len, name)
+    goal = hero ? loop(stage.kind, stage.w, name) : fitted(shape, stage.w, stage.h, len, name, hangs(list))
     if (hero) for (let i = 0; i < N; i++) goal.x[i] += stage.w / 2
     if (first || !cur) { mid = copy(goal); cur = copy(goal) }
   }

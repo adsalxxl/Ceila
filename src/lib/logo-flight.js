@@ -97,8 +97,8 @@ export function mountFlight({ svg, link, head, hero, loop, neck, first, calm, in
     root.style.setProperty('--make-is', P > 0.55 ? 'visible' : 'hidden')
   }
 
-  // The header gets a ground of its own as soon as something passes below it, or the wordmark is on its way in.
-  const ground = () => head.classList.toggle('has-ground', scrollY > 6 || p > 0.08)
+  // The header gets a ground of its own as soon as something passes below it. At the top it lies on the table.
+  const ground = () => head.classList.toggle('has-ground', scrollY > 6)
   let shown = -1, last = -1
   function step(dt) {
     if (!at) return false

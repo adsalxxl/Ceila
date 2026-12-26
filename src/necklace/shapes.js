@@ -69,16 +69,16 @@ export function loop(shape, width, name) {
   return out
 }
 
-/** Curves for the customiser: the strand fits the box `w` x `h`; `len` is its whole length in units, `name` that of the name. */
-export function fitted(shape, w, h, len, name) {
+/** Curves for the customiser: the strand fits the box `w` x `h`; `len` is its whole length in units, `name` that of the name, `low` what hangs below it. */
+export function fitted(shape, w, h, len, name, low = 0) {
   const pts = [[], []]
   const arm = (fn, n = 90) => { for (let i = 0; i <= n; i++) { const t = i / n; for (const s of [0, 1]) pts[s].push(...fn(t, s ? -1 : 1)) } }
   let unit
   if (shape === 'arc') {
     // A piece of the strand, close up: it comes in at one side and leaves at the other, the name in the middle.
-    unit = Math.min(h * 0.2, (w * 0.86) / Math.max(9, name + 1.6))
+    unit = Math.min(h / (low ? 4.6 + low * 0.62 : 5), (w * 0.86) / Math.max(9, name + 1.6))
     const W = w * 0.62, deep = Math.min(h * 0.34, w * 0.2)
-    arm((t, s) => [w / 2 + s * W * t * 1.4, h * 0.5 - deep * (t * 1.4) ** 2 * 0.9])
+    arm((t, s) => [w / 2 + s * W * t * 1.4, (low ? Math.max(1.9 * unit, h / 2 - (low / 2) * unit) : h * 0.5) - deep * (low ? 0.6 : 0.9) * (t * 1.4) ** 2])
   } else if (shape === 'bag-charm') {
     // Hangs straight down from its clip; the middle of the strand is the middle of the box.
     unit = Math.min((h * 0.8) / (len + 5), w / 6)

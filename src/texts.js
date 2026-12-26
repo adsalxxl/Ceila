@@ -20,7 +20,7 @@ export const T = {
     swapped: (name) => `${name} is on the necklace`,
     shop: 'Shop ready-made',
     ready: { title: 'Ready to go as they are', text: 'Finished pieces. Clip one on, fasten one, or wrap it for a friend.', link: 'See everything in the shop' },
-    handmade: { title: 'Made by hand, loop by loop', text: 'Two lily of the valley bells, crocheted in white yarn, with a loop of pearl beads. Wherever you see the leaf, the piece was made by hand.', link: 'See all handmade pieces' },
+    handmade: { title: 'Made by hand, loop by loop', text: 'Beads threaded one at a time, bells crocheted stitch by stitch. Wherever you see the leaf, the piece was made by hand.', link: 'See all handmade pieces', lily: 'Two lily of the valley bells in white yarn, with a loop of pearl beads.' },
     bases: { title: 'What shall we string for you?', text: 'Choose where it will hang. You can change your mind later and keep your pieces.' },
   },
 
@@ -67,6 +67,7 @@ export const T = {
     nameHint: 'Up to 12 letters, A to Z. Each letter bead is added to the price.',
     nameFirst: 'Type a name first, then it goes into your bag.',
     letters: 'Letters',
+    own: 'Rather string your own?',
     more_: 'Change the beads and charms too',
     handmade: 'Handmade',
     customisable: 'Yours to change',

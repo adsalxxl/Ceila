@@ -1,5 +1,5 @@
 import { T } from '../src/texts.js'
-import { products, pictures, money, bySlug } from '../src/lib/catalogue.js'
+import { products, pictures, shot, money, bySlug } from '../src/lib/catalogue.js'
 import { PIECES, BASES } from '../src/lib/pieces.js'
 import { fromProduct } from '../src/lib/design.js'
 import { layout, esc, icon } from './layout.js'
@@ -28,38 +28,40 @@ export const nameField = (id, label, hint) => `<label class="field-label" for="$
 <p class="hint" id="${id}-hint" role="status" data-hint="${esc(hint)}">${hint}</p>`
 
 function home() {
-  const ready = ['heart-necklace', 'cherry-bag-charm', 'pearl-bow-earrings', 'glass-bead-bracelet', 'bow-bag-charm']
+  const lead = bySlug['cherry-bag-charm']
+  const ready = ['heart-necklace', 'pearl-bow-earrings', 'glass-bead-bracelet', 'bow-bag-charm', 'cherry-earrings']
   const lily = bySlug['lily-bag-charm']
+  const H = T.home
   return layout({
     path: '',
     page: 'home',
-    title: T.home.title,
-    description: T.home.description,
+    title: H.title,
+    description: H.description,
     preload: heroPreload(),
     styles: ['hero', 'home'],
     body: `${heroSection()}
 
-<section class="ready" aria-labelledby="ready-title">
-  <div class="ready-head"><h2 id="ready-title">${T.home.ready.title}</h2><p>${T.home.ready.text}</p><a class="link" href="/shop/">${T.home.ready.link}</a></div>
-  <ul class="goods">${ready.map((s) => item(bySlug[s])).join('')}</ul>
+<section class="part" aria-labelledby="ready-title">
+  <div class="part-top"><h2 id="ready-title">${H.ready.title}</h2><p>${H.ready.text}</p><a class="link" href="/shop/">${H.ready.link}</a></div>
+  <ul class="goods has-lead">${item(lead)}${ready.map((s) => item(bySlug[s])).join('')}</ul>
 </section>
 
-<section class="hand" aria-labelledby="hand-title">
-  <a class="hand-pic" href="/product/${lily.slug}/" tabindex="-1" aria-hidden="true">${img(pictures(lily)[0])}</a>
+<section class="part hand" aria-labelledby="hand-title">
+  <a class="shot hand-large" href="/product/glass-bead-bracelet/" tabindex="-1" aria-hidden="true">${img(shot('glass-bead-bracelet-2') || shot('glass-bead-bracelet-1'))}</a>
   <div class="hand-text">
-    <h2 id="hand-title">${T.home.handmade.title}</h2>
-    <p>${icon.leaf}${T.home.handmade.text}</p>
-    <p class="hand-item"><a class="link" href="/product/${lily.slug}/">${lily.name}</a> ${money(lily.price)}</p>
-    <a class="link" href="/shop/?handmade=1">${T.home.handmade.link}</a>
+    <h2 id="hand-title">${H.handmade.title}</h2>
+    <p>${H.handmade.text}</p>
+    <a class="link" href="/shop/?handmade=1">${H.handmade.link}</a>
+  </div>
+  <div class="hand-lily">
+    <a class="shot" href="/product/${lily.slug}/" tabindex="-1" aria-hidden="true">${img(pictures(lily)[0])}</a>
+    <p><a class="hand-name" href="/product/${lily.slug}/">${lily.name}</a><span>${money(lily.price)}</span><span>${H.handmade.lily}</span></p>
   </div>
 </section>
 
-<section class="velvet" aria-labelledby="velvet-title">
-  <div class="velvet-head"><h2 id="velvet-title">${T.home.bases.title}</h2><p>${T.home.bases.text}</p></div>
-  <ul class="tray">${BASES.map((b) => {
-    const p = products.find((x) => x.customisable && x.kind === b.id)
-    return `<li class="well well-${b.id}"><a href="/make/?base=${b.id}">${p ? img(pictures(p)[0]) : ''}<span class="well-text"><span class="well-name">${b.name}</span><span>${T.bases[b.id]}</span></span></a></li>`
-  }).join('')}</ul>
+<section class="part" aria-labelledby="make-title">
+  <div class="part-top"><h2 id="make-title">${H.bases.title}</h2><p>${H.bases.text}</p></div>
+  <ul class="kinds-of">${['necklace', 'bracelet', 'bag-charm', 'phone-strap'].map((id) => `<li><a href="/make/?base=${id}"><span class="shot">${img(shot(`kind-${id}`))}</span><b>${BASES.find((b) => b.id === id).name}</b><span>${T.bases[id]}</span></a></li>`).join('')}</ul>
 </section>`,
   })
 }
@@ -107,14 +109,14 @@ const LETTERS = PIECES.find((p) => p.id === 'letter').colours.map((c) => [c.id, 
 function product(p) {
   const pics = pictures(p)
   const start = p.customisable && fromProduct(p.slug)
-  const facts = [[T.product.made, p.made], [T.product.fits, p.fits], ...(p.handmade ? [[T.product.how, T.product.byHand]] : [])]
+  const facts = [...(p.made ? [[T.product.made, p.made]] : []), [T.product.fits, p.fits], ...(p.handmade ? [[T.product.how, T.product.byHand]] : [])]
   return layout({
     path: `product/${p.slug}`,
     page: 'product',
     title: `${p.name}, ${T.siteName}`,
     description: T.product.description(p),
     styles: ['product'],
-    body: `<article class="prod${p.image === 'photo' ? ' is-small' : ''}" data-product="${p.slug}">
+    body: `<article class="prod${p.image === 'photo' ? ' is-small' : ''}${p.customisable ? '' : ' is-plain'}" data-product="${p.slug}">
   <div class="gallery">
     <div class="gallery-in" data-gallery${pics.length > 1 ? ` tabindex="0" role="group" aria-label="${T.product.pictures}"` : ''}>${(pics.length ? pics : [null]).map((im, i) => (im ? `<button class="shot" type="button" data-closer="${i}" aria-label="${esc(T.product.closer(T.product.view(p.name, i)))}">${img(im, '', { eager: !i })}</button>` : '<span class="shot"></span>')).join('')}</div>
     ${pics.length > 1 ? `<p class="gallery-at" aria-hidden="true">${pics.map((_, i) => `<i${i ? '' : ' class="is-on"'}></i>`).join('')}</p>` : ''}
@@ -133,6 +135,7 @@ function product(p) {
     </div>` : ''}
     <div class="buy-go"><div class="qty" role="group" aria-label="${T.product.qty}"><button type="button" data-step="-1" aria-label="${T.product.less}" disabled>−</button><output data-qty>1</output><button type="button" data-step="1" aria-label="${T.product.more}">+</button></div><button class="btn" type="submit" data-add>${T.product.add}</button></div>
     <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    ${!p.customisable && BASES.some((b) => b.id === p.kind) ? `<p>${T.product.own} <a class="link" href="/make/?base=${p.kind}">${T.nav.make}</a></p>` : ''}
   </form>
 </article>
 <section class="also" aria-labelledby="also-title"><h2 id="also-title">${T.product.related}</h2><ul class="goods">${related(p).map((o) => item(o)).join('')}</ul></section>

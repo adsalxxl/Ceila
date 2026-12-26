@@ -5,7 +5,7 @@
 
 /* One line: what kind, only which, in what order. It stays while she looks. */
 .filters { position: sticky; inset-block-start: var(--head); z-index: 5; display: flex; align-items: center; gap: 0 1.5rem; margin-inline: calc(var(--edge) * -1); padding: 0.25rem var(--edge); margin-block-end: clamp(0.75rem, 1.4vw, 1.25rem); background: var(--petal); }
-.filters-in { display: flex; align-items: center; gap: 0 clamp(1rem, 2vw, 1.75rem); flex: 1; min-inline-size: 0; }
+.filters-in { position: relative; display: flex; align-items: center; gap: 0 clamp(1rem, 2vw, 1.75rem); flex: 1; min-inline-size: 0; }
 .kinds, .only { flex: none; }
 .kinds { display: flex; gap: 0 clamp(1rem, 1.7vw, 1.6rem); }
 .kind { position: relative; flex: none; }

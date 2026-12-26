@@ -11,6 +11,7 @@
 
 .buy { display: grid; gap: 1.1rem; align-content: start; padding-block: 1.5rem 0; }
 .buy > * { min-inline-size: 0; }
+.buy h1 { font-size: clamp(2rem, 1.5rem + 1.45vw, 2.75rem); }
 .buy-price { display: flex; align-items: center; gap: 1.25rem; font-size: 1.375rem; line-height: 1.5rem; margin-block-start: -0.35rem; font-variant-numeric: tabular-nums; }
 .buy-price .made { margin: 0; }
 .buy-text { font-size: var(--t-lead); max-inline-size: 34rem; }
@@ -36,7 +37,7 @@
 .facts dt { color: var(--berry); font-weight: 500; }
 .facts dd { margin: 0; }
 
-.also { padding: var(--section) var(--edge) calc(var(--section) * 0.6); }
+.also { padding: var(--section) var(--edge) calc(var(--section) * 0.35); }
 .also h2 { margin-block-end: clamp(1.25rem, 2.4vw, 2.25rem); }
 @media (min-width: 700px) and (max-width: 1099.9px) { .also .item:nth-child(4) { display: none; } }
 
@@ -55,12 +56,17 @@
   .gallery .shot { border-radius: var(--round); max-block-size: none; }
   .gallery-at { display: none; }
   .buy { position: sticky; inset-block-start: var(--head); align-self: start; max-inline-size: 38rem; padding-block: 0.25rem 1.5rem; gap: clamp(0.8rem, 1.9svh, 1.25rem); }
+  /* Little to choose: the few lines stand beside the middle of the picture. */
+  .is-plain .buy { min-block-size: min(var(--tall), 53vw); align-content: center; gap: 1.35rem; }
+  .is-plain .facts { gap: 0.6rem; }
   .is-small { grid-template-columns: min(42%, 32rem) minmax(0, 1fr); }
+  .is-small .buy { min-block-size: min(52vw, 40rem); }
 }
 /* Wide windows: both pictures side by side. */
 @media (min-width: 1700px) {
   .prod { grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); }
   .gallery-in { grid-template-columns: 1fr 1fr; }
+  .is-plain .buy { min-block-size: 0; align-self: center; }
   .is-small { grid-template-columns: 38rem minmax(0, 1fr); }
   .is-small .gallery-in { grid-template-columns: 1fr; }
 }
