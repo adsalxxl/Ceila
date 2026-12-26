@@ -252,7 +252,9 @@ jump.addEventListener('click', (e) => {
   if (!a) return
   e.preventDefault()
   const step = $(a.hash)
-  const top = jump.getBoundingClientRect().bottom + 16
+  // Where the row of links will rest once it has stopped scrolling along
+  const rest = wide() ? panel.getBoundingClientRect().top : $('.maker-view', root).offsetHeight
+  const top = rest + jump.offsetHeight + 16
   const how = { top: step.getBoundingClientRect().top - top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }
   ;(wide() ? panel : window).scrollBy(how)
   // The keyboard goes along.
