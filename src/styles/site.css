@@ -108,8 +108,10 @@ dialog :focus-visible { outline-color: var(--wine); }
 .stage-flat, .stage-live { position: absolute; inset: 0; }
 .stage-flat { inset: auto; }
 .stage-live { opacity: 0; }
-.is-live .stage-live { opacity: 1; }
-.is-live .stage-flat, .is-live .hero-still, .has-flat .hero-still { display: none; }
+.is-live .stage-live { opacity: 1; transition: opacity 0.35s; }
+.is-live .stage-flat, .has-flat .hero-still { display: none; }
+.hero-still { transition: opacity 0.3s 0.25s; }
+.is-live .hero-still { opacity: 0; pointer-events: none; }
 .flat { overflow: visible; }
 
 /* Home: the hero */
@@ -117,6 +119,18 @@ dialog :focus-visible { outline-color: var(--wine); }
 .hero-stage { position: absolute; inset: 0; }
 .hero-stage canvas { touch-action: pan-y; }
 .hero-still img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: top; }
+/* The one moment on load: the strand drops in and settles. The live strand then takes over from the picture. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-still img { animation: drop 1.1s linear both; }
+  @keyframes drop {
+    0% { transform: translateY(-46%); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+    42% { transform: translateY(0) scaleY(1.03); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+    64% { transform: translateY(-2.6%); animation-timing-function: cubic-bezier(0.6, 0, 0.7, 0.5); }
+    82% { transform: translateY(0) scaleY(1.008); animation-timing-function: ease-out; }
+    100% { transform: none; }
+  }
+}
+.hero-still img { transform-origin: top; }
 .hero-text, .hero-form { position: relative; pointer-events: none; }
 .hero-form > * { pointer-events: auto; }
 .hero h1 { font-size: var(--t-hero); line-height: 0.98; }

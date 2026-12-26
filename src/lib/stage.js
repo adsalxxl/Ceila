@@ -52,7 +52,7 @@ export function mountStage(el, { design, view, onSelect, keepStill = false, eage
       const { mountStrand } = await strand()
       const sent = now
       api = mountStrand(live, {
-        design: now, view, interactive: true, onSelect,
+        design: now, view, interactive: true, onSelect, insets: box, intro: !keepStill,
         onReady: () => { if (state === 'waiting') { state = 'live'; el.classList.add('is-live') } },
         onFail: fail,
       })
@@ -63,9 +63,11 @@ export function mountStage(el, { design, view, onSelect, keepStill = false, eage
       fail()
     }
   }
+  // Building the scene is heavy: let the picture finish dropping in first.
+  const pause = keepStill && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 1150 : 60
   if (eager) start()
-  else if (document.readyState === 'complete') setTimeout(start, 60)
-  else addEventListener('load', () => setTimeout(start, 60), { once: true })
+  else if (document.readyState === 'complete') setTimeout(start, pause)
+  else addEventListener('load', () => setTimeout(start, pause), { once: true })
 
   return {
     set(next, select = -1) {
