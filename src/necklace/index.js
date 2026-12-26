@@ -69,11 +69,11 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
 
   // Pieces
   const fresh = (p, g) => ({ ...p, g, half: g, to: 1, out: 0, a: 0, va: 0, hang: null, px: 0, py: 0, r: 0 })
-  const same = (a, b) => a.key === b.key && a.logo === b.logo && a.charm === b.charm
+  const same = (a, b) => a.key === b.key && a.logo === b.logo && a.charm === b.charm && a.fill === b.fill
   function setRow(next) {
     // What stays keeps its place; what is new grows in on the thread, what is gone closes up behind it.
     const old = list.filter((p) => !p.gone || p.g > 0.02)
-    if (!old.length) { list = next.map((p) => fresh(p, 1)); return }
+    if (!old.length) { list = next.map((p) => fresh(p, p.fill ? 0 : 1)); fills(); return }
     const charmsOld = old.filter((p) => p.charm && !p.gone), charmsNew = next.filter((p) => p.charm)
     const a = old.filter((p) => !p.charm || p.gone), b = next.filter((p) => !p.charm)
     let h = 0, t = 0
@@ -114,6 +114,13 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
     })
     charmsOld.slice(charmsNew.length).forEach((c) => { c.gone = true; c.to = 0; out.push(c) })
     list = out
+    fills()
+  }
+  /** A pearl stands in for each of our letters that has left, as long as no other name lies there. */
+  function fills() {
+    const hers = list.some((p) => p.letter && !p.logo && !p.gone)
+    let away = false
+    for (const p of list) { if (p.logo) away = p.out > 0.06; else if (p.fill && !p.gone) p.to = away && !hers ? 1 : 0 }
   }
 
   const load = (keys) => Promise.all(keys.flatMap((k) => [picture(srcOf(k)).ready, picture(shadowOf(k)).ready]))
@@ -129,7 +136,7 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
   }
   function shapeNow(first) {
     const name = nameLength(list.filter((p) => !p.gone && !p.out))
-    const len = list.reduce((n, p, i) => n + (p.gone ? 0 : lengthOf(p, list[i - 1])), 0)
+    const len = list.reduce((n, p, i) => n + (p.gone || p.fill ? 0 : lengthOf(p, list[i - 1])), 0)
     goal = hero ? loop(stage.kind, stage.w, name) : fitted(shape, stage.w, stage.h, len, name)
     if (hero) for (let i = 0; i < N; i++) goal.x[i] += stage.w / 2
     if (first || !cur) { mid = copy(goal); cur = copy(goal) }
@@ -401,7 +408,7 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
     charmBoxes() {
       const c = reader(goal), k = goal.unit / UNIT
       const still = list.filter((p) => !p.gone).map((p) => ({ ...p }))
-      string(still, (p) => (p.out ? 0 : 1))
+      string(still, (p) => (p.next ? 1 : p.to))
       return still.filter((p) => p.charm).map((p) => { const m = metaOf(p.next || p.key), [x, y] = c.point(p.s), h = p.under ? 0.6 * goal.unit : 0; return { i: p.i, id: p.id, under: p.under, x: x - m.cx * k, y: y + h - m.cy * k, w: m.w * k, h: m.h * k } })
     },
     /** Letter i has left by `amount` (0..1): it is no longer drawn here, and the strand closes up after it. */
@@ -411,7 +418,7 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
       const was = p.out > 0
       p.out = amount
       const to = amount > 0.06 ? 0 : 1
-      if (p.to !== to || was !== amount > 0) { p.to = to; if (stage) { shapeNow(false); if (atOnce) { p.g = p.half = to; jump() } } }
+      if (p.to !== to || was !== amount > 0) { p.to = to; fills(); if (stage) { shapeNow(false); if (atOnce) jump() } }
       wake()
     },
     resize, wake,

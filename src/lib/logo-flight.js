@@ -3,7 +3,7 @@
 // The letters that fly are the wordmark's own paths in the header, moved out to the beads: at the end of the way no
 // transform is left, so they cannot land anywhere but on their exact place.
 import { WORDMARK, WORDMARK_BOX } from './wordmark.js'
-import { metaOf, srcOf, shadowOf, UNIT } from '../necklace/strand.js'
+import { metaOf, srcOf, UNIT } from '../necklace/strand.js'
 
 const NS = 'http://www.w3.org/2000/svg'
 const FROM = 0.02, TO = 0.5 // the stretch of scrolling the flight belongs to, in heights of the hero
@@ -18,6 +18,10 @@ export function mountFlight({ svg, link, head, hero, loop, neck, first, calm, in
   const el = (tag, at, into) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); into.append(e); return e }
   const marks = [...svg.querySelectorAll('path')]
   const layer = calm ? null : el('g', { class: 'fly-bead' }, svg)
+  if (layer) {
+    const g = el('radialGradient', { id: 'fly-dark' }, layer)
+    for (const [at, o] of [[0, 0.42], [0.45, 0.3], [0.75, 0.1], [1, 0]]) el('stop', { offset: at, 'stop-color': '#a04052', 'stop-opacity': o }, g)
+  }
   const letters = WORDMARK.map(([l, d], i) => {
     const box = marks[i].getBBox()
     const out = { mark: marks[i], cx: box.x + box.width / 2, cy: box.y + box.height / 2, box, q: 0 }
@@ -25,9 +29,7 @@ export function mountFlight({ svg, link, head, hero, loop, neck, first, calm, in
     const m = metaOf(`letter-${l}`), g = m.glyph
     out.f = box.height / g.h // wordmark units per pixel of the picture
     out.m = m
-    const place = (b, x, y, w, h) => ({ href: b, x: box.x - (g.x - x) * out.f, y: box.y - (g.y - y) * out.f, width: w * out.f, height: h * out.f })
-    out.dark = el('g', { display: 'none' }, layer)
-    el('image', place(shadowOf(`letter-${l}`), m.cx + m.shadow.dx, m.cy + m.shadow.dy, m.shadow.w, m.shadow.h), out.dark)
+    out.dark = el('ellipse', { display: 'none', cx: out.cx, cy: out.cy, rx: m.w * 0.62 * out.f, ry: m.h * 0.6 * out.f, fill: 'url(#fly-dark)' }, layer)
     out.bead = null
     return out
   })
@@ -47,7 +49,7 @@ export function mountFlight({ svg, link, head, hero, loop, neck, first, calm, in
     at = { S: s.width / WORDMARK_BOX[0], x: s.left, y: s.top, lx: l.left, ly: l.top + y, H: hero.offsetHeight, w: innerWidth }
   }
   const byScroll = () => clamp(((scrollY - base) / at.H - FROM) / (TO - FROM))
-  const aim = () => { goal = name || focus ? 1 : byScroll(); head.classList.toggle('has-ground', scrollY > 6) }
+  const aim = () => { goal = name || focus ? 1 : byScroll() }
 
   function show(P) {
     const root = document.documentElement
@@ -95,10 +97,13 @@ export function mountFlight({ svg, link, head, hero, loop, neck, first, calm, in
     root.style.setProperty('--make-is', P > 0.55 ? 'visible' : 'hidden')
   }
 
+  // The header gets a ground of its own as soon as something passes below it, or the wordmark is on its way in.
+  const ground = () => head.classList.toggle('has-ground', scrollY > 6 || p > 0.08)
   let shown = -1, last = -1
   function step(dt) {
     if (!at) return false
     aim()
+    ground()
     if (calm) { p = goal } else {
       // Critically damped, and never faster than the eye likes, also after a jump down the page.
       const w = 15, a = w * w * (goal - p) - 2 * w * v
@@ -118,7 +123,7 @@ export function mountFlight({ svg, link, head, hero, loop, neck, first, calm, in
   // Reloaded further down, or come back: the wordmark simply is there.
   if (goal > 0) set(goal)
   else show(0)
-  addEventListener('scroll', () => { limit = 2.4; aim(); neck.wake() }, { passive: true })
+  addEventListener('scroll', () => { limit = 2.4; aim(); ground(); neck.wake() }, { passive: true })
   new ResizeObserver(() => { measure(); aim(); shown = -1; neck.wake() }).observe(hero)
   new ResizeObserver(() => { measure(); shown = -1; neck.wake() }).observe(svg)
   document.fonts?.ready.then(measure)

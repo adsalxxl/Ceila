@@ -17,9 +17,7 @@ const ours = start.pieces.filter(isLetter).map((p) => ({ ...p, logo: true }))
 const spot = start.pieces.findIndex(isLetter)
 let mine = withName(start, '').design
 const onTable = () => {
-  const at = mine.pieces.findIndex(isLetter)
-  const k = at < 0 ? spot : at
-  return { ...mine, pieces: [...mine.pieces.slice(0, k), ...ours, ...mine.pieces.slice(k)] }
+  return { ...mine, pieces: [...mine.pieces.slice(0, spot), ...ours, ...mine.pieces.slice(spot)] }
 }
 
 let flight
@@ -79,7 +77,8 @@ function handles() {
       if (!tag) { tag = document.createElement('span'); tag.className = 'swap-tag'; tag.textContent = T.home.swap; tag.setAttribute('aria-hidden', 'true'); loop.append(tag) }
       const box = loop.getBoundingClientRect(), room = document.documentElement.clientWidth - box.left - tag.offsetWidth - 12
       const lead = Math.max(14, c.h * 0.16), x = c.x + c.w / 2 - 23
-      tag.style.cssText = `left:${Math.min(x, room)}px;top:${c.y + c.h + lead + 4}px;--lead:${lead}px`
+      const left = Math.min(x, room)
+      tag.style.cssText = `left:${left}px;--at:${x + 23 - left}px;top:${c.y + c.h + lead + 4}px;--lead:${lead}px`
     }
   })
 }
@@ -87,7 +86,9 @@ function handles() {
 // The name field
 const typed = (d) => {
   const before = nameOf(mine)
-  mine = d
+  // Her letters lie where ours lay, before the charm that hangs under the name.
+  const rest = d.pieces.filter((p) => !isLetter(p))
+  mine = { ...d, pieces: [...rest.slice(0, spot), ...d.pieces.filter(isLetter), ...rest.slice(spot)] }
   const now = nameOf(d)
   if (now !== before) neck.setDesign(onTable())
   flight.typed(!!now)

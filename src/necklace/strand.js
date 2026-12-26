@@ -24,6 +24,8 @@ export function row(design, endless) {
   const list = design.pieces.map((p, i) => ({ key: keyOf(p), id: p.id, i, letter: p.id === 'letter' ? p.letter.toLowerCase() : '', logo: !!p.logo, charm: isCharm(p.id), under: false }))
   const last = list.findLastIndex((p) => p.letter)
   if (last >= 0 && list[last + 1]?.charm && design.base !== 'bag-charm') list[last + 1].under = true
+  // Pearls that take the place of our own letters while those are away in the corner.
+  for (let n = list.length - 1; n >= 0; n--) if (list[n].logo) list.splice(n + 1, 0, { key: 'pearl-white', id: '', i: -1, letter: '', logo: false, charm: false, under: false, fill: true })
   if (endless) {
     const silver = design.metal === 'silver'
     const fill = (n) => ({ key: silver ? MORE[n % MORE.length].replace('gold', 'silver') : MORE[n % MORE.length], id: '', i: -1, letter: '', logo: false, charm: false, under: false })
@@ -46,8 +48,8 @@ export function nameLength(list) {
  * Where each piece sits, touching its neighbours, counted from the middle of the name.
  * `grow(p)` is how much of a piece is there (0..1). Writes p.s.
  */
-export function string(list, grow = () => 1) {
-  let first = list.findIndex((p) => p.letter), last = list.findLastIndex((p) => p.letter)
+export function string(list, grow = (p) => (p.fill ? 0 : 1)) {
+  let first = list.findIndex((p) => p.letter), last = list.findLastIndex((p) => p.letter || p.fill)
   if (first < 0) {
     // No name: the middle of the row, whatever lies there.
     first = 0; last = list.length - 1

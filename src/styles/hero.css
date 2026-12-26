@@ -17,6 +17,8 @@
 
 /* The table */
 .hero-table { position: absolute; inset: 0; z-index: 0; background: linear-gradient(115deg, #fdeeec 0%, #fbe5e2 32%, #f7d8d5 68%, #f2c9c8 100%); }
+/* The table ends softly in the ground of the page. */
+.hero-table::after { content: ''; position: absolute; inset: auto 0 0; block-size: 16%; background: linear-gradient(transparent, var(--ground, var(--blush))); }
 .hero-light { position: absolute; inset: 0; mix-blend-mode: multiply; }
 .prop { position: absolute; block-size: auto; max-inline-size: none; display: none; }
 
@@ -36,8 +38,8 @@
 
 /* Charms are buttons; the pictures are on the canvas. */
 .swap { position: absolute; z-index: 2; border-radius: 1rem; touch-action: pan-y; }
-.swap-tag { position: absolute; z-index: 2; padding: 0.35rem 0.85rem; border-radius: 99px; background: var(--pearl); font-size: var(--t-small); line-height: 1.4; white-space: nowrap; pointer-events: none; color: var(--wine); transition: opacity 0.4s; animation: appear 0.6s both; }
-.swap-tag::before { content: ''; position: absolute; left: 1.4rem; bottom: 100%; block-size: var(--lead, 1.25rem); border-inline-start: 2px dotted var(--cherry); }
+.swap-tag { position: absolute; z-index: 2; padding: 0.35rem 0.85rem; border-radius: 99px; background: var(--pearl); font-size: var(--t-small); line-height: 1.4; white-space: nowrap; pointer-events: none; color: var(--wine); transition: opacity 0.4s, left 0.35s var(--ease), top 0.35s var(--ease); animation: appear 0.6s both; }
+.swap-tag::before { content: ''; position: absolute; left: calc(var(--at, 1.4rem) - 1px); bottom: 100%; block-size: var(--lead, 1.25rem); border-inline-start: 2px dotted var(--cherry); }
 .swap-tag.is-done { opacity: 0; }
 @keyframes appear { from { opacity: 0; } }
 
@@ -51,15 +53,15 @@
 
 /* Tablets upright */
 @media (max-aspect-ratio: 5/4) {
-  .hero { --shape: mid; --w: min(86vw, 0.72 * var(--h)); --name: min(1.16 * var(--w), var(--h) - 0.315 * var(--w) - 1.25rem); --size: calc(0.088 * var(--w)); }
+  .hero { --shape: mid; --w: min(86vw, 0.72 * var(--h)); --name: min(1.22 * var(--w), var(--h) - 0.315 * var(--w) - 1.25rem); --size: calc(0.098 * var(--w)); }
   .still-wide { display: none; }
   .still-mid { display: block; }
-  .hero-words { inset-block-start: calc(var(--name) - 0.72 * var(--w)); }
-  .hero-form { --form: min(0.68 * var(--w), 30rem); inset-block-start: calc(var(--name) - 0.43 * var(--w)); }
+  .hero-words { inset-block-start: calc(var(--name) - 0.76 * var(--w)); }
+  .hero-form { --form: min(0.68 * var(--w), 30rem); inset-block-start: calc(var(--name) - 0.44 * var(--w)); }
 }
 /* Phones upright: the field comes below, in reach of the thumb */
 @media (max-width: 599.9px) and (max-aspect-ratio: 5/4) {
-  .hero { --h: max(100svh, 30rem); --shape: tall; --w: min(91vw, 0.66 * var(--h)); --name: min(1.5 * var(--w), var(--h) - 0.33 * var(--w) - 5.6rem); --size: calc(0.133 * var(--w)); }
+  .hero { --h: max(100svh, 30rem); --shape: tall; --w: min(88vw, 0.66 * var(--h)); --name: min(1.5 * var(--w), var(--h) - 0.33 * var(--w) - 5.6rem); --size: calc(0.133 * var(--w)); }
   .still-mid { display: none; }
   .still-tall { display: block; }
   .hero-words { inset-block-start: calc(var(--name) - 0.56 * var(--w) - 2.02 * var(--size)); }
@@ -70,7 +72,7 @@
 }
 /* Low and wide: the loop at one side, the words beside it */
 @media (max-height: 559.9px) and (min-aspect-ratio: 5/4) {
-  .hero { --h: max(100svh, 21rem); --shape: wide; --w: min(0.92 * var(--h), 47vw); --cx: 72%; --size: min(0.13 * var(--h), 5.4vw); --words: calc(72vw - var(--w) / 2 - var(--edge) - 1.5rem); }
+  .hero { --h: max(100svh, 21rem); --shape: wide; --w: min(0.92 * var(--h), 47vw); --cx: 69%; --size: min(0.13 * var(--h), var(--words) / 8.1); --words: calc(69vw - var(--w) / 2 - var(--edge) - 1.5rem); }
   .hero-words { left: var(--edge); inline-size: var(--words); text-align: start; inset-block-start: calc(var(--h) / 2 + var(--head) / 2 - 2.2 * var(--size) - 1rem); }
   .hero h1 span { white-space: nowrap; }
   .hero-form { left: var(--edge); --form: min(var(--words), 27rem); inset-block-start: calc(var(--h) / 2 + var(--head) / 2 + 0.25rem); }

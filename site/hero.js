@@ -17,6 +17,7 @@ function still(shape, tallest) {
   const at = reader(curve), u = curve.unit, k = u / UNIT
   const shadows = [], beads = [], under = [], over = []
   for (const p of list) {
+    if (p.fill) continue
     let [x, y] = at.point(p.s)
     if (y < -tallest * W) continue
     p.shown = true
