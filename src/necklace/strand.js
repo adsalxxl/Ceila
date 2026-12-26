@@ -38,7 +38,7 @@ export function row(design, endless) {
 }
 
 /** Room a piece takes on the thread, in units. */
-export const lengthOf = (p, prev) => (p.under ? 0 : p.charm ? (prev?.charm && !prev.under ? 1.3 : 0.14) : metaOf(p.key).len)
+export const lengthOf = (p, prev) => (p.under ? 0 : p.charm ? (prev?.charm && !prev.under ? 1.3 : 0) : metaOf(p.key).len)
 
 export function nameLength(list) {
   return list.reduce((n, p) => n + (p.letter && !p.gone ? metaOf(p.key).len : 0), 0)

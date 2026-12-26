@@ -56,7 +56,7 @@ export function mountFlight({ svg, link, head, hero, loop, neck, first, calm, in
     if (calm) { link.classList.toggle('is-home', P > 0.5); head.style.setProperty('--aside', P > 0.5 ? 0 : -1); return }
     const boxes = P < 1 ? neck.letterBoxes().filter((b) => b.logo) : []
     letters.forEach((o, i) => {
-      const q = clamp((P * (1 + GAP * (n - 1)) - i * GAP))
+      const way = P * (1 + GAP * (n - 1)) - i * GAP, q = way > 0.9995 ? 1 : clamp(way)
       if (q === o.q && (q === 0 || q === 1)) return
       o.q = q
       neck.release(first + i, q)

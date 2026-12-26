@@ -190,7 +190,7 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
       }
       if (p.charm) {
         p.va += (-70 * p.a - 6.5 * p.va) * dt; p.a += p.va * dt
-        if (Math.abs(p.a) + Math.abs(p.va) * 0.1 > 0.0015) busy = Math.max(busy, 1); else p.a = p.va = 0
+        if (Math.abs(p.a) + Math.abs(p.va) * 0.1 > 0.003) busy = Math.max(busy, 1); else p.a = p.va = 0
       }
     }
     return busy
@@ -252,12 +252,12 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
       ctx.drawImage(img, -m.cx, -m.cy, m.w, m.h)
     }
   }
-  function draw() {
+  function draw(moving = false) {
     const d = stage.dpr, u = cur.unit
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, canvas.width, canvas.height)
     ctx.imageSmoothingEnabled = true
-    ctx.imageSmoothingQuality = 'high'
+    ctx.imageSmoothingQuality = moving ? 'low' : 'high'
     for (const p of list) put(p, true, u, d)
     const beads = list.filter((p) => !p.charm)
     if (beads.length) {
@@ -282,10 +282,11 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
       rest += dt
       let n = 0
       while (rest >= TICK && n < 20) { busy = step(TICK); rest -= TICK; n++ }
+      if (!n) busy = 1 // too early for a step: ask again
       if (n || dirty) {
         place(n * TICK)
-        if (visible && !paused) { draw(); dirty = false }
-      } else busy = 1
+        if (visible && !paused) { draw(busy > 0.05); dirty = false }
+      }
     }
     if ((visible && busy > 0.05) || more || (dirty && visible && !paused)) raf = requestAnimationFrame(tick)
     else { asleep = true; if (stage && cur) onRest?.() }
