@@ -100,6 +100,11 @@ Stills: `public/products/<slug>-1.webp`, `-2.webp` (1200x1500, transparent, soft
 in `src/data/products.json` with `"image": "render"`. Loose pieces: `public/pieces/<id>-<colour>.webp` (320x320, transparent).
 `public/products/hero-still.webp` and `hero-still-phone.webp`: the hero strand without letters, for the first paint and as fallback.
 
+Added by the site builder: the hero strand is `src/data/hero-design.json`; render the hero stills from that file, so the
+live strand takes over the same pieces. The page shows the still with `object-fit: cover; object-position: top` over the whole
+hero (a window of 1440x900, on phones 390x844). `mountStrand` may return `select(index)` as well: the page calls it with the
+picked piece, or -1, so the strand can mark it.
+
 ## Decisions
 - Display face: **Rozha One**. Set next to the wordmark it is the closest relative: the same ball terminals on c, a and r,
   the same strong thick and thin, and narrower than Chonburi and Yeseva One, so headlines can be set larger.

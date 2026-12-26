@@ -1,0 +1,33 @@
+{
+  "base": "necklace",
+  "metal": "gold",
+  "pieces": [
+    {"id": "pearl", "colour": "white"},
+    {"id": "pearl", "colour": "white"},
+    {"id": "pearl", "colour": "white"},
+    {"id": "pearl", "colour": "white"},
+    {"id": "glass", "colour": "cherry"},
+    {"id": "pearl", "colour": "white"},
+    {"id": "pearl", "colour": "white"},
+    {"id": "spacer", "colour": "gold"},
+    {"id": "glass", "colour": "blush"},
+    {"id": "spacer", "colour": "gold"},
+    {"id": "pearl", "colour": "white"},
+    {"id": "pearl", "colour": "white"},
+    {"id": "small-pearl", "colour": "white"},
+    {"id": "cherry", "colour": "cherry"},
+    {"id": "small-pearl", "colour": "white"},
+    {"id": "pearl", "colour": "white"},
+    {"id": "pearl", "colour": "white"},
+    {"id": "spacer", "colour": "gold"},
+    {"id": "glass", "colour": "blush"},
+    {"id": "spacer", "colour": "gold"},
+    {"id": "pearl", "colour": "white"},
+    {"id": "pearl", "colour": "white"},
+    {"id": "glass", "colour": "cherry"},
+    {"id": "pearl", "colour": "white"},
+    {"id": "pearl", "colour": "white"},
+    {"id": "pearl", "colour": "white"},
+    {"id": "pearl", "colour": "white"}
+  ]
+}

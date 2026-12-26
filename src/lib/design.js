@@ -1,7 +1,7 @@
 // What a strand is made of, and every rule about changing one. No DOM in here.
-import * as strand from '../strand/pieces.js'
+import { PIECES, BASES } from '../strand/pieces.js'
+import hero from '../data/hero-design.json' with { type: 'json' }
 import { bySlug } from './catalogue.js'
-const { PIECES, BASES } = strand
 
 export const MAX_NAME = 12
 export const pieceOf = (id) => PIECES.find((p) => p.id === id)
@@ -124,11 +124,11 @@ const read = (s) => s.split(/\s+/).flatMap((part) => {
 const STARTS = {
   'bag-charm': 'pearl glass:blush spacer pearl spacer glass:cherry pearl cherry',
   bracelet: 'pearl*4 spacer glass:blush spacer glass:cherry spacer glass:blush spacer pearl*4',
-  necklace: 'pearl*8 glass:blush spacer pearl*2 spacer cherry spacer pearl*2 spacer glass:blush pearl*8',
   'phone-strap': 'pearl*3 glass:cherry pearl*3 glass:blush spacer heart spacer glass:blush pearl*3 glass:cherry pearl*3',
 }
-export const starter = (base) => ({ base, metal: 'gold', pieces: read(STARTS[base]) })
-export const heroStart = () => clone(strand.HERO || strand.HERO_DESIGN || starter('necklace'))
+// The necklace starts as the strand of the home page, which hero-still.webp shows too.
+export const starter = (base) => (base === 'necklace' ? clone(hero) : { base, metal: 'gold', pieces: read(STARTS[base]) })
+export const heroStart = () => clone(hero)
 export const fromProduct = (slug) => {
   const kind = bySlug[slug]?.kind
   if (slug === 'pearl-cherry-necklace') return { base: 'necklace', metal: 'gold', pieces: read('pearl*13 cherry pearl*13') }
