@@ -284,7 +284,7 @@ dialog :focus-visible { outline-color: var(--wine); }
   .shelf .item:nth-child(6n + 6) { grid-column: 8 / 13; }
 }
 .is-filtering .shelf { visibility: hidden; }
-.empty { max-inline-size: 36rem; display: grid; gap: 1.25rem; padding-block: 1rem 4rem; }
+.empty { max-inline-size: 46rem; display: grid; gap: 1.25rem; padding-block: 1rem 4rem; }
 
 /* Product */
 .prod { display: grid; gap: 2rem var(--gap); padding: clamp(0.5rem, 2vw, 2rem) var(--edge) 0; }
@@ -302,6 +302,7 @@ dialog :focus-visible { outline-color: var(--wine); }
   .prod { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .prod-pics { grid-column: 1 / 8; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-flow: row; overflow: visible; margin: 0; padding: 0; gap: 0; }
   .prod-pic:nth-child(1) { grid-column: 1 / 8; }
+  .prod-pic .render { inline-size: auto; max-inline-size: 100%; max-block-size: max(24rem, calc(100svh - 8.5rem)); margin-inline: auto; }
   .prod-pic:nth-child(2) { grid-column: 3 / 8; }
   .prod-pic:nth-child(3) { grid-column: 1 / 6; margin-block-start: 3rem; }
   .prod-buy { grid-column: 8 / 13; position: sticky; inset-block-start: 2rem; align-self: start; padding-block-start: clamp(1rem, 8vh, 6rem); }
@@ -367,9 +368,14 @@ dialog h2 { font-size: 2rem; }
   @starting-style { .drawer[open] { translate: 100% 0; } [dir='rtl'] .drawer[open] { translate: -100% 0; } .search[open] { translate: 0 -100%; } }
 }
 
-/* Not found */
-.lost { position: relative; padding: 0 var(--edge) var(--section); display: grid; gap: 1.25rem; justify-items: start; }
-.lost-strand { inline-size: 100%; block-size: clamp(16rem, 46vh, 30rem); margin-block-start: -4.75rem; }
+/* Not found: the last letter came off */
+.lost { position: relative; padding: 0 var(--edge) var(--section); display: grid; gap: 1.25rem; justify-items: start; overflow: clip; }
+.lost-strand { inline-size: calc(100% + 24vw + 2 * var(--edge)); margin-inline-start: calc(-12vw - var(--edge)); block-size: clamp(16rem, 46vh, 30rem); margin-block-start: -4.75rem; pointer-events: none; }
+.lost-strand .is-off { transform-box: fill-box; transform-origin: center; transform: translate(70%, 210%) rotate(38deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .lost-strand .is-off { animation: slip 0.9s 0.7s cubic-bezier(0.5, 0, 0.8, 0.5) backwards; }
+  @keyframes slip { 0% { transform: none; } 25% { transform: translate(30%, 8%) rotate(14deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); } 100% { transform: translate(70%, 210%) rotate(38deg); } }
+}
 .lost p { font-size: var(--t-lead); }
 
 /* Customiser */

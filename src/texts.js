@@ -37,7 +37,7 @@ export const T = {
     handmade: 'Handmade',
     customisable: 'Customisable',
     sort: 'Sort by',
-    sorts: { chosen: 'Our order', low: 'Price, low to high', high: 'Price, high to low' },
+    sorts: { chosen: 'Our order', low: 'Lowest price', high: 'Highest price' },
     count: (n) => (n === 1 ? '1 piece' : `${n} pieces`),
     empty: { title: 'Nothing matches all of that', text: 'Take one filter off, or string the piece you had in mind yourself.', reset: 'Show everything', make: 'Make yours' },
   },
