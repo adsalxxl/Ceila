@@ -63,6 +63,7 @@ export function mountStrand(el, options = {}) {
 
   const pools = new Map()
   const dummy = new Object3D()
+  const tint = new Color()
   function pool(geometry, material, key, order = 0) {
     let q = pools.get(key)
     if (!q) { q = { geometry, material, order, room: 0, n: 0, mesh: null }; pools.set(key, q) }
@@ -70,12 +71,18 @@ export function mountStrand(el, options = {}) {
       q.room = max(8, q.room * 2)
       const mesh = new InstancedMesh(geometry, material, q.room)
       mesh.instanceMatrix.setUsage(DynamicDrawUsage); mesh.frustumCulled = false; mesh.renderOrder = order
-      if (q.mesh) { mesh.instanceMatrix.array.set(q.mesh.instanceMatrix.array); scene.remove(q.mesh); q.mesh.dispose() }
+      if (material.userData.varied) mesh.setColorAt(0, tint.set('#fff'))
+      if (q.mesh) { mesh.instanceMatrix.array.set(q.mesh.instanceMatrix.array); if (mesh.instanceColor) mesh.instanceColor.array.set(q.mesh.instanceColor.array); scene.remove(q.mesh); q.mesh.dispose() }
       q.mesh = mesh; scene.add(mesh)
     }
     return q
   }
-  const put = (q) => { dummy.updateMatrix(); q.mesh.setMatrixAt(q.n++, dummy.matrix) }
+  const put = (q, seed = 0) => {
+    dummy.updateMatrix(); q.mesh.setMatrixAt(q.n, dummy.matrix)
+    // no two pearls are the same: a little warmer, rosier or darker
+    if (q.mesh.instanceColor) { const a = sin(seed * 71), b = sin(seed * 137), l = 0.975 + 0.035 * sin(seed * 211); q.mesh.setColorAt(q.n, tint.setRGB(l * (1 + 0.012 * a), l * (1 - 0.018 * a + 0.012 * b), l * (1 - 0.03 * b))) }
+    q.n++
+  }
 
   const shade = new Color(GROUNDS[ground].shadow)
   const shadowMaterial = new ShaderMaterial({
@@ -445,10 +452,10 @@ export function mountStrand(el, options = {}) {
   /* ---------- drawing ---------- */
 
   const metalOf = (key) => (key === 'metal' ? `metal:${design.metal}` : key)
-  function drawModel(m, sig, x, y, z, a, scale, { roll = 0, tip = 0, yaw = 0 } = {}) {
+  function drawModel(m, sig, x, y, z, a, scale, { roll = 0, tip = 0, yaw = 0, seed = 0 } = {}) {
     dummy.position.set(x, y, z); dummy.scale.setScalar(max(scale, 1e-4)); dummy.rotation.set(0, 0, 0)
     dummy.rotation.order = 'ZYX'; dummy.rotation.set(roll + tip, yaw, a)
-    m.parts.forEach((p, i) => { const k = metalOf(p.material); const mt = materials.get(k); put(pool(p.geometry, mt, `${sig}/${i}/${k}`, mt.transparent ? 5 : 1)) })
+    m.parts.forEach((p, i) => { const k = metalOf(p.material); const mt = materials.get(k); put(pool(p.geometry, mt, `${sig}/${i}/${k}`, mt.transparent ? 5 : 1), seed) })
     // shadow on the page behind: down and to the right, away from the key light
     const ca = cos(a), sa = sin(a)
     const gap = view === 'tray' ? 0.16 : 0.3
@@ -475,7 +482,7 @@ export function mountStrand(el, options = {}) {
       if (on) { z += lift * S * 0.9; sc *= 1 + 0.1 * lift; ringAt(x, y, S * 0.92) }
       const roll = o.id === 'link' ? (i % 2 ? PI / 2 + 0.25 : 0.25) : o.id === 'letter' ? 0 : o.roll
       const a = plan.upright && o.id !== 'letter' && o.id !== 'jump' ? o.a + PI / 2 : o.a
-      drawModel(o.m, o.sig, x, y, z, a, sc, { roll: o.id === 'bail' ? 0 : roll, yaw: o.id === 'letter' ? clamp(o.z / S * 0.05, -0.3, 0.3) : 0 })
+      drawModel(o.m, o.sig, x, y, z, a, sc, { seed: o.seed, roll: o.id === 'bail' ? 0 : roll, yaw: o.id === 'letter' ? clamp(o.z / S * 0.05, -0.3, 0.3) : 0 })
       if (o.index >= 0) spot.set(o, [[x, y, max(o.hw, o.hh) * S]])
     })
     // thread between beads; chain needs none
@@ -509,7 +516,7 @@ export function mountStrand(el, options = {}) {
       const sc = S * (1 - smooth(0.3, 0.55, f.t)); drawModel(f.m, f.sig, f.x, f.y, f.z, f.a || 0, sc, { roll: f.roll })
     }
     let calls = 0
-    for (const q of pools.values()) { q.mesh.count = q.n; q.mesh.visible = q.n > 0; q.mesh.instanceMatrix.needsUpdate = true; calls += q.n > 0 }
+    for (const q of pools.values()) { q.mesh.count = q.n; q.mesh.visible = q.n > 0; q.mesh.instanceMatrix.needsUpdate = true; if (q.mesh.instanceColor) q.mesh.instanceColor.needsUpdate = true; calls += q.n > 0 }
     renderer.render(scene, camera)
     if (!ready) { ready = true; onReady?.() }
     return calls

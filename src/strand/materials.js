@@ -73,7 +73,7 @@ const glassFragment = `
 uniform samplerCube tent; uniform vec3 sigma; uniform float clearness, glow; uniform vec3 body;
 varying vec3 vP, vN, vE, vS; varying vec4 vB; varying float vF; varying mat3 vM;
 vec3 sky(vec3 d, float lod){ d = vM * d; return textureLod(tent, vec3(-d.x, d.y, d.z), lod).rgb; }
-float fres(float c){ float f = 1. - clamp(c, 0., 1.); return .04 + .96 * f*f*f*f*f; }
+float fres(float c){ float f = 1. - clamp(c, 0., 1.); return .075 + .925 * f*f*f*f*f; }
 void main(){
   vec3 N = normalize(vN), V = normalize(vP - vE); if (dot(N, V) > 0.) N = reflect(N, V);
   float nv = -dot(N, V), F = fres(nv);
@@ -109,8 +109,8 @@ const GLASS = {
 /* ---------- pearl, metal, enamel ---------- */
 
 const PEARL = {
-  white: { base: '#fbf3ec', edge: '#dcb0ac', mid: '#fffdf9' },
-  blush: { base: '#eeb4b8', edge: '#c06a80', mid: '#ffdcd8' },
+  white: { base: '#f6e9e0', edge: '#cf9c9a', mid: '#fffaf4' },
+  blush: { base: '#e6a3a9', edge: '#ab5069', mid: '#f9cfcc' },
   wine: { base: '#5c1029', edge: '#2a0316', mid: '#8d2745' },
   face: { base: '#f4ebe2', edge: '#e2bdb4', mid: '#fffaf2' },
   faceblush: { base: '#f3c2c4', edge: '#d58a95', mid: '#ffe2de' },
@@ -120,20 +120,25 @@ const METAL = { gold: '#ecc987', silver: '#e6e6e8' }
 /** Nacre: light goes in and comes back, so the middle glows and the edge takes a deeper, slightly shifting tone. */
 function pearlMaterial(id) {
   const c = PEARL[id]; const face = id.startsWith('face')
-  const m = new MeshPhysicalMaterial({ color: c.base, vertexColors: true, roughness: face ? 0.34 : 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: face ? 0.1 : 0.13, ior: 1.8, envMapIntensity: face ? 1.3 : 1.28 })
-  const uniforms = { uEdge: { value: new Color(c.edge) }, uMid: { value: new Color(c.mid) } }
+  const m = new MeshPhysicalMaterial({ color: c.base, vertexColors: true, roughness: face ? 0.34 : 0.27, metalness: 0, clearcoat: 1, clearcoatRoughness: face ? 0.1 : 0.14, ior: face ? 1.8 : 2.33, envMapIntensity: 1.38 })
+  const uniforms = { uEdge: { value: new Color(c.edge) }, uMid: { value: new Color(c.mid) }, uOrient: { value: face ? 0.35 : 1 }, uGlow: { value: face ? 0.06 : 0.1 } }
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms)
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 uEdge, uMid;')
+      .replace('#include <common>', '#include <common>\nuniform vec3 uEdge, uMid; uniform float uOrient, uGlow;')
       .replace('#include <clearcoat_normal_fragment_maps>', `#include <clearcoat_normal_fragment_maps>
         { vec3 toEye = normalize(vViewPosition); float nv = dot(normal, toEye); // at the outline a normal may point away: turn it back
-          if (nv < .16) { normal = normalize(normal + toEye * (.16 - nv)); clearcoatNormal = normal; }
+          if (nv < .24) { normal = normalize(normal + toEye * (.24 - nv)); clearcoatNormal = normal; }
           float f = 1. - clamp(nv, 0., 1.);
-          vec3 tone = mix(uMid, diffuse, smoothstep(0., .45, f)); tone = mix(tone, uEdge, smoothstep(.42, 1., f) * .85);
-          diffuseColor.rgb *= tone / max(diffuse, vec3(.02)); }`)
+          vec3 tone = mix(uMid, diffuse, smoothstep(0., .5, f)); tone = mix(tone, uEdge, smoothstep(.4, .92, f) * .8);
+          diffuseColor.rgb *= tone / max(diffuse, vec3(.02));
+          // orient: a breath of pink on one side and of green on the other, wandering a little over the bead
+          float side = normal.x * .7 - normal.y * .55 + .25 * sin(normal.x * 3.1 + normal.y * 4.3);
+          diffuseColor.rgb *= mix(vec3(1.), mix(vec3(1.05, .9, .97), vec3(.9, 1.02, .95), smoothstep(-.55, .75, side)), uOrient * smoothstep(.12, .75, f));
+          totalEmissiveRadiance += uMid * uGlow * (1. - f) * (1. - f); }`)
   }
   m.customProgramCacheKey = () => 'pearl'
+  m.userData.varied = !face // each bead gets its own slight tint
   return m
 }
 

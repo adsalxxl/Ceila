@@ -166,7 +166,7 @@ function pearlGeo(r, seed) {
 }
 function fixSeam(g) { // average normals of doubled vertices
   const p = g.attributes.position, n = g.attributes.normal; const m = new Map()
-  const key = (i) => `${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`
+  const key = (i) => `${p.getX(i).toFixed(3)},${p.getY(i).toFixed(3)},${p.getZ(i).toFixed(3)}`
   for (let i = 0; i < p.count; i++) { const k = key(i); const s = m.get(k) ?? m.set(k, V()).get(k); s.x += n.getX(i); s.y += n.getY(i); s.z += n.getZ(i) }
   for (let i = 0; i < p.count; i++) { const s = m.get(key(i)); const l = s.length() || 1; n.setXYZ(i, s.x / l, s.y / l, s.z / l) }
 }
@@ -331,11 +331,13 @@ function flowerCharm(colour) {
   for (let i = 0; i < 5; i++) {
     const a = PI / 2 + i / 5 * 2 * PI
     const g = sheet((u, v, out) => {
-      const w = v * 2 - 1; const half = 0.31 * pow(sin(PI * pow(min(1, u * 0.93 + 0.05), 0.72)), 0.75)
-      const r = 0.1 + 0.6 * u - 0.05 * w * w * u + (u > 0.85 ? -0.05 * exp(-w * w * 14) * smooth(0.85, 1, u) : 0)
-      const cup = 0.16 * u * u + 0.2 * half * w * w * 1.6 + 0.012 * cos(w * 4 * PI) * sin(PI * u)
-      out.set(half * w, r, cup + (i % 2 ? 0.02 : -0.02))
-    }, 30, 18, 0.075)
+      // a round petal on a narrow foot, cupped, with two faint folds
+      const w = v * 2 - 1; const e = max(0, (u - 0.58) / 0.42)
+      const half = 0.335 * (u < 0.58 ? 0.3 + 0.7 * sin(u / 0.58 * PI / 2) : sqrt(max(0, 1 - e * e))) + 0.002
+      const r = 0.08 + 0.6 * u
+      const cup = 0.15 * u * u + 0.34 * half * w * w + 0.014 * cos(w * 3 * PI) * sin(PI * u)
+      out.set(half * w, r, cup + 0.05 * w * u)
+    }, 44, 20, 0.07)
     g.rotateZ(a - PI / 2); petals.push(move(g, 0, y, 0))
   }
   const heart = [ball(0.1, 0, y, 0.12, 16)]

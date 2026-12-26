@@ -21,9 +21,9 @@ if (q.has('sheet')) {
   const [top, right, bottom, left] = (q.get('insets') || '0,0,0,0').split(',').map(Number)
   const letters = word(q.get('name') || '', q.get('letters') || 'white')
   window.design = { base: q.get('base') || 'necklace', metal: q.get('metal') || 'gold', pieces: [...parse(q.get('before')), ...letters, ...parse(q.get('after') ?? 'cherry')] }
-  if (q.has('home')) { // the strand of the home page, with the name in front of its charm
+  if (q.has('home')) { // the strand of the home page, with another name if there is one
     window.design = structuredClone((await import('../data/hero-design.json')).default)
-    window.design.pieces.splice(window.design.pieces.findIndex((p) => p.id === 'cherry'), 0, ...letters)
+    if (letters.length) { const at = window.design.pieces.findIndex((p) => p.id === 'letter'); window.design.pieces = window.design.pieces.filter((p) => p.id !== 'letter'); window.design.pieces.splice(at, 0, ...letters) }
   }
   window.selected = []
   window.strand = mountStrand(el, { design: window.design, view, ground, insets: { top, right, bottom, left }, intro: !q.has('still'), pixelRatio: +q.get('ratio') || undefined, onReady: () => { window.__ready = true }, onFail: (e) => { window.__failed = String(e); window.__ready = true }, onSelect: (i) => window.selected.push(i) })
