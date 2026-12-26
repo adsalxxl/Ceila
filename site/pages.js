@@ -1,7 +1,8 @@
 import { T } from '../src/texts.js'
-import { products, pictures, money, bySlug, hasStill } from '../src/lib/catalogue.js'
+import { products, pictures, money, bySlug } from '../src/lib/catalogue.js'
 import { PIECES, BASES } from '../src/strand/pieces.js'
 import { layout, esc, icon } from './layout.js'
+import { heroSection, heroPreload } from './hero.js'
 
 const mark = (p) => (p.handmade ? `<span class="made">${icon.leaf}${T.product.handmade}</span>` : '')
 const pic = (p, i, { lazy = true, cls = '', sizes = '' } = {}) => {
@@ -24,24 +25,14 @@ export const nameField = (id, label, hint) => `<label class="field-label" for="$
 function home() {
   const ready = ['heart-necklace', 'cherry-bag-charm', 'pearl-bow-earrings', 'glass-bead-bracelet', 'bow-bag-charm']
   const lily = bySlug['lily-bag-charm']
-  const still = hasStill('hero-still.webp')
   return layout({
     path: '',
     page: 'home',
     title: T.home.title,
     description: T.home.description,
-    preload: still ? `<link rel="preload" as="image" href="/products/hero-still.webp" media="(min-width: 700px)" fetchpriority="high"><link rel="preload" as="image" href="/products/hero-still-phone.webp" media="(max-width: 699.9px)" fetchpriority="high">` : '',
-    body: `<section class="hero" data-hero>
-  <div class="hero-stage" data-stage>${still ? `<picture class="hero-still"><source media="(max-width: 699.9px)" srcset="/products/hero-still-phone.webp"><img src="/products/hero-still.webp" alt="" decoding="async"></picture>` : ''}</div>
-  <div class="hero-text" data-hero-text>
-    <h1>${T.home.headline.map((l) => `<span>${l}</span>`).join(' ')}</h1>
-  </div>
-  <form class="hero-form" data-hero-form>
-    <div class="hero-name">${nameField('hero-name', T.home.nameLabel, T.home.nameHint)}</div>
-    <fieldset class="hero-clips"><legend class="field-label">${T.home.clipLabel}</legend><div class="clips" data-clips></div></fieldset>
-    <div class="hero-go"><button class="btn" type="submit">${T.home.make}</button><a class="link" href="/shop/">${T.home.shop}</a></div>
-  </form>
-</section>
+    preload: heroPreload(),
+    styles: '<link rel="stylesheet" href="/src/styles/hero.css">',
+    body: `${heroSection()}
 
 <section class="ready" aria-labelledby="ready-title">
   <div class="ready-head"><h2 id="ready-title">${T.home.ready.title}</h2><p>${T.home.ready.text}</p><a class="link" href="/shop/">${T.home.ready.link}</a></div>

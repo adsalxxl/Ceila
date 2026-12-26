@@ -1,0 +1,118 @@
+// The designed curves a strand lies on. Pure numbers, no DOM: the server draws the first picture with them, the canvas goes on.
+//
+// A curve is given for its right half as cubic Béziers in widths of the loop: x to the right, y down, (0,0) = middle of the name.
+// `flat` (0..1) spreads the bottom for long names. Everything else is by arc length, measured in units (one pearl).
+
+const mix = (a, b, t) => a + (b - a) * t
+
+// `k` pearls across the loop, `hold` share of the width a name may take, `half(flat)` the segments.
+const LOOPS = {
+  // Desktop and low windows: swells early, comes in below the header.
+  wide: { k: 15.2, half: (f) => [[0, 0], [mix(0.27, 0.37, f), 0], [0.5, mix(-0.17, -0.09, f)], [0.5, -0.36], [0.5, -0.57], [0.235, -0.63], [0.205, -0.86], [0.185, -1.01], [0.2, -1.2], [0.24, -1.5]] },
+  // Tablets.
+  mid: { k: 15.2, half: (f) => [[0, 0], [mix(0.27, 0.37, f), 0], [0.5, mix(-0.17, -0.09, f)], [0.5, -0.42], [0.5, -0.72], [0.25, -0.82], [0.205, -1.09], [0.18, -1.24], [0.2, -1.5], [0.24, -1.9]] },
+  // Phones held upright: long arms, closing where the header leaves room.
+  tall: { k: 14.6, half: (f) => [[0, 0], [mix(0.27, 0.37, f), 0], [0.5, mix(-0.17, -0.09, f)], [0.5, -0.46], [0.5, -0.82], [0.24, -0.93], [0.165, -1.2], [0.135, -1.32], [0.14, -1.55], [0.2, -2.1]] },
+}
+const HOLD = 0.76
+
+const bez = (a, b, c, d, t) => { const m = 1 - t; return m * m * m * a + 3 * m * m * t * b + 3 * m * t * t * c + t * t * t * d }
+
+export const STEP = 0.25 // units between two samples
+export const REACH = 60 // units from the middle to either end
+export const N = Math.round((REACH / STEP) * 2) + 1
+export const MID = (N - 1) / 2
+
+/** Points at equal arc length along one arm, from the middle outwards; straight on after the end. */
+function walk(points, unit, out, dir) {
+  let px = points[0], py = points[1], n = 1, need = STEP * unit
+  const put = (x, y) => { const i = MID + dir * n; out.x[i] = x; out.y[i] = y; n++ }
+  for (let j = 2; j < points.length && n <= MID; j += 2) {
+    const qx = points[j], qy = points[j + 1]
+    let len = Math.hypot(qx - px, qy - py)
+    while (len >= need && n <= MID) {
+      const t = need / len
+      px += (qx - px) * t; py += (qy - py) * t
+      len -= need; need = STEP * unit
+      put(px, py)
+    }
+    need -= len; px = qx; py = qy
+  }
+  const l = points.length
+  const dx = points[l - 2] - points[l - 4], dy = points[l - 1] - points[l - 3], d = Math.hypot(dx, dy) || 1
+  while (n <= MID) { px += (dx / d) * STEP * unit; py += (dy / d) * STEP * unit; put(px, py) }
+}
+
+const blank = (unit) => ({ x: new Float64Array(N), y: new Float64Array(N), unit })
+
+/** The hero's loop. `width` in px, `name` the length of the name in units. */
+export function loop(shape, width, name) {
+  const def = LOOPS[shape] || LOOPS.wide
+  const flat = Math.min(1, Math.max(0, (name - 6) / 8.5))
+  const unit = Math.min(width / def.k, (HOLD * width) / Math.max(1, name))
+  const seg = def.half(flat)
+  const out = blank(unit)
+  for (const dir of [1, -1]) {
+    const pts = []
+    for (let s = 0; s + 3 < seg.length; s += 3) {
+      for (let i = s ? 1 : 0; i <= 60; i++) {
+        const t = i / 60
+        const x = bez(seg[s][0], seg[s + 1][0], seg[s + 2][0], seg[s + 3][0], t)
+        const y = bez(seg[s][1], seg[s + 1][1], seg[s + 2][1], seg[s + 3][1], t)
+        // Laid down by hand: the two arms are not each other's mirror image.
+        const own = Math.min(1, Math.max(0, (-y - 0.3) * 3)) * 0.013 * Math.sin(y * 7.5 + (dir > 0 ? 0.4 : 2.6))
+        pts.push((dir * x + own) * width, y * width)
+      }
+    }
+    walk(pts, unit, out, dir)
+  }
+  return out
+}
+
+/** Curves for the customiser: the strand fits the box `w` x `h`; `len` is its whole length in units, `name` that of the name. */
+export function fitted(shape, w, h, len, name) {
+  const pts = [[], []]
+  const arm = (fn, n = 90) => { for (let i = 0; i <= n; i++) { const t = i / n; for (const s of [0, 1]) pts[s].push(...fn(t, s ? -1 : 1)) } }
+  let unit
+  if (shape === 'bag-charm') {
+    // Hangs straight down from its clip; the middle of the strand is the middle of the box.
+    unit = Math.min((h * 0.8) / (len + 5), w / 6)
+    const top = -(len / 2) * unit
+    arm((t, s) => [w / 2 + s * 0, h * 0.42 + s * t * (h + Math.abs(top))])
+  } else if (shape === 'necklace') {
+    const W = Math.min(w * 0.84, h * 0.86)
+    const c = loop('wide', W, name)
+    unit = Math.min(c.unit, (W * 2.35) / (len + 2))
+    const seg = LOOPS.wide.half(Math.min(1, Math.max(0, (name - 6) / 8.5)))
+    for (let k = 0; k + 3 < seg.length; k += 3) arm((t, s) => [w / 2 + s * bez(seg[k][0], seg[k + 1][0], seg[k + 2][0], seg[k + 3][0], t) * W, h * 0.76 + bez(seg[k][1], seg[k + 1][1], seg[k + 2][1], seg[k + 3][1], t) * W], 60)
+  } else {
+    // A closed ring, wider than high; the phone strap is the same, slimmer.
+    const slim = shape === 'phone-strap' ? 0.62 : 1
+    const ratio = shape === 'phone-strap' ? 1.5 : 0.8 // height by width
+    let W = Math.min(w * 0.8 * slim, (h * 0.66) / ratio)
+    const round = Math.PI * (3 * (1 + ratio) - Math.sqrt((3 + ratio) * (1 + 3 * ratio))) / 2 // circumference by width
+    unit = Math.min((W * round) / Math.max(12, len + 0.6), w / 9)
+    W = (unit * Math.max(12, len + 0.6)) / round
+    arm((t, s) => [w / 2 + (s * W * Math.sin(Math.PI * t)) / 2, h * 0.44 + ((W * ratio) / 2) * Math.cos(Math.PI * t)])
+  }
+  const out = blank(unit)
+  out.x[MID] = pts[0][0]; out.y[MID] = pts[0][1]
+  walk(pts[0], unit, out, 1); walk(pts[1], unit, out, -1)
+  return out
+}
+
+/** Reads a curve by arc length, also after it was bent: { x, y, a } at `s` units from the middle. */
+export function reader(curve) {
+  const { x, y, unit } = curve
+  const at = new Float64Array(N)
+  for (let i = MID + 1; i < N; i++) at[i] = at[i - 1] + Math.hypot(x[i] - x[i - 1], y[i] - y[i - 1]) / unit
+  for (let i = MID - 1; i >= 0; i--) at[i] = at[i + 1] - Math.hypot(x[i + 1] - x[i], y[i + 1] - y[i]) / unit
+  const point = (s) => {
+    let i = Math.min(N - 2, Math.max(0, MID + Math.floor(s / STEP)))
+    while (i < N - 2 && at[i + 1] < s) i++
+    while (i > 0 && at[i] > s) i--
+    const t = (s - at[i]) / (at[i + 1] - at[i] || 1)
+    return [x[i] + (x[i + 1] - x[i]) * t, y[i] + (y[i + 1] - y[i]) * t]
+  }
+  return { point, angle(s, r = 0.5) { const a = point(s - r), b = point(s + r); return Math.atan2(b[1] - a[1], b[0] - a[0]) } }
+}

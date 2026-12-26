@@ -1,8 +1,6 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { T } from '../src/texts.js'
+import { WORDMARK, WORDMARK_BOX } from '../src/lib/wordmark.js'
 
-const root = resolve(import.meta.dirname, '..')
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 
 // The one place that keeps search engines away. Set to '' when the shop opens.
@@ -11,10 +9,8 @@ const ROBOTS = '<meta name="robots" content="noindex">'
 // Where the site will live; link previews need full addresses.
 const SITE = 'https://ceila.saltimedia.com'
 
-// The wordmark, path for path as in images/logo.svg, taking the text colour.
-const logoSvg = readFileSync(resolve(root, 'images/logo.svg'), 'utf8')
-const logoInner = logoSvg.slice(logoSvg.indexOf('<g'), logoSvg.lastIndexOf('</svg>')).replace(/style="[^"]*"/g, '').replace(/\sid="[^"]*"/g, '').replace(/\s+/g, ' ')
-export const logo = (cls = 'logo') => `<svg class="${cls}" viewBox="0 0 92.62664 32.836357" width="93" height="33" fill="currentColor" aria-hidden="true" focusable="false">${logoInner}</svg>`
+// The wordmark, letter by letter: on the home page each one flies in from the necklace.
+export const logo = (cls = 'logo') => `<svg class="${cls}" viewBox="0 0 ${WORDMARK_BOX.join(' ')}" width="93" height="33" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false">${WORDMARK.map(([l, d]) => `<path data-l="${l}" d="${d}"/>`).join('')}</svg>`
 
 export const icon = {
   search: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>',
@@ -23,7 +19,7 @@ export const icon = {
   leaf: '<svg class="leaf" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.6 3.2C12 3.300 5.200 6.200 4.200 12.500c-.4 2.400.2 4.200 1.100 5.500l-2 2.700 1.500 1.100 2-2.700c1.600.7 3.700.9 5.900.1 6-2.100 8.300-8.500 7.900-16zM8 16.200l-.9-.6C9.600 12 12.500 9.300 16.200 7.300 13 10 10.300 12.800 8 16.200z"/></svg>',
 }
 
-export function layout({ path, title, description, body, page, theme = 'blush', footer = true, preload = '' }) {
+export function layout({ path, title, description, body, page, theme = 'blush', footer = true, preload = '', styles = '' }) {
   return `<!doctype html>
 <html lang="${T.lang}" dir="${T.dir}" class="on-${theme}">
 <head>
@@ -32,7 +28,7 @@ export function layout({ path, title, description, body, page, theme = 'blush', 
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 ${ROBOTS}
-<meta name="theme-color" content="${theme === 'wine' ? '#4a0a22' : '#fed7dc'}">
+<meta name="theme-color" content="${theme === 'wine' ? '#4a0a22' : '#f8dedb'}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${T.siteName}">
 <meta property="og:title" content="${esc(title)}">
@@ -43,19 +39,21 @@ ${ROBOTS}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
-<link rel="preload" href="/node_modules/@fontsource/rozha-one/files/rozha-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/node_modules/@fontsource/dm-serif-display/files/dm-serif-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 ${preload}
 <link rel="stylesheet" href="/src/styles/site.css">
+<link rel="stylesheet" href="/src/styles/header.css">
+${styles}
 <script type="module" src="/src/pages/${page}.js"></script>
 </head>
 <body data-page="${page}">
 <a class="skip" href="#content">${T.nav.skip}</a>
-<header class="head">
+<header class="head" data-head>
   <a class="head-logo" href="/" aria-label="${T.nav.home}">${logo()}</a>
   <nav class="head-nav" aria-label="${T.nav.main}">
-    <a href="/shop/"${path.startsWith('shop') || path.startsWith('product') ? ' aria-current="true"' : ''}>${T.nav.shop}</a>
-    <a href="/make/"${path.startsWith('make') ? ' aria-current="true"' : ''}>${T.nav.make}</a>
+    <a class="nav-shop" href="/shop/"${path.startsWith('shop') || path.startsWith('product') ? ' aria-current="true"' : ''}>${T.nav.shop}</a>
+    <a class="nav-make" href="/make/"${path.startsWith('make') ? ' aria-current="true"' : ''}>${T.nav.make}</a>
   </nav>
   <button class="head-btn" type="button" data-open="search" aria-label="${T.nav.search}">${icon.search}</button>
   <button class="head-btn" type="button" data-open="bag" aria-label="${T.bag.open(0)}">${icon.bag}<span class="head-count" data-bag-count hidden></span></button>

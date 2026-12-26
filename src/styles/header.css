@@ -1,0 +1,35 @@
+/* The header of every page. On the home page the wordmark arrives from the necklace (src/lib/logo-flight.js). */
+html { scroll-padding-block-start: var(--head); }
+.head { position: sticky; inset-block-start: 0; z-index: 10; display: flex; align-items: center; gap: clamp(0.1rem, 1vw, 1rem); block-size: var(--head); min-block-size: 0; padding: 0 var(--edge); flex: none; }
+.head::before { content: ''; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--petal) 94%, transparent); backdrop-filter: blur(10px); }
+.on-wine .head::before { background: color-mix(in srgb, var(--wine) 94%, transparent); }
+.head-logo { flex: none; display: grid; align-items: center; min-block-size: 2.75rem; margin-inline-end: clamp(0.75rem, 2.2vw, 2.25rem); color: var(--cherry); }
+.head .logo { inline-size: clamp(4.5rem, 3.8rem + 2.4vw, 6.5rem); block-size: auto; overflow: visible; max-inline-size: none; }
+.head-nav { display: flex; gap: clamp(0rem, 1.4vw, 1.25rem); margin-inline-end: auto; }
+.head-nav a { font-weight: 500; }
+.head-btn { color: var(--berry); }
+.on-wine .head-btn { color: inherit; }
+
+[data-page='home'] .head { margin-block-end: calc(var(--head) * -1); }
+[data-page='home'] .head::before { opacity: 0; transition: opacity 0.35s; }
+[data-page='home'] .head.has-ground::before { opacity: 1; }
+/* Until the wordmark comes the links stand in its place; its link stays there for the keyboard. */
+[data-page='home'] .head-logo { pointer-events: none; }
+[data-page='home'] .head-logo.is-home { pointer-events: auto; }
+[data-page='home'] .head .logo > path { visibility: hidden; }
+[data-page='home'] .head-logo.is-home .logo > path { visibility: visible; }
+[data-page='home'] .head-nav { transform: translateX(calc(var(--aside, -1) * (clamp(4.5rem, 3.8rem + 2.4vw, 6.5rem) + clamp(0.75rem, 2.2vw, 2.25rem) + clamp(0.1rem, 1vw, 1rem)))); }
+[dir='rtl'][data-page='home'] .head-nav { transform: none; }
+.fly-bead { pointer-events: none; }
+
+@media (max-width: 599.9px) {
+  .head { padding-inline: 1rem 0.75rem; }
+  .head-nav a { padding-inline: 0.5rem; margin-inline-start: -0.1rem; }
+  /* The strand comes in where "Make yours" would stand; the hero itself says it. */
+  [data-page='home'] .nav-make { opacity: var(--make, 0); visibility: var(--make-is, hidden); }
+}
+@media (max-width: 359.9px) { .head .logo { inline-size: 4rem; } .head-logo { margin-inline-end: 0.4rem; } .head-nav a { padding-inline: 0.35rem; font-size: 1rem; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-page='home'] .head .logo > path { visibility: visible; opacity: 0; transition: opacity 0.3s; }
+  [data-page='home'] .head-logo.is-home .logo > path { opacity: 1; }
+}
