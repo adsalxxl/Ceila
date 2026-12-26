@@ -1,0 +1,19 @@
+{
+  "note": "Every product, text and price here is a placeholder until the shop owner sends the real ones.",
+  "currency": "USD",
+  "products": [
+    { "slug": "cherry-bag-charm", "name": "Cherry bag charm", "kind": "bag-charm", "price": 24, "handmade": false, "customisable": false, "image": "render", "photo": "charm-cherry.png", "text": "Two glass cherries and a gold-tone leaf on a clip that fits most bag straps." },
+    { "slug": "lily-bag-charm", "name": "Crocheted lily charm", "kind": "bag-charm", "price": 28, "handmade": true, "customisable": false, "image": "photo", "photo": "handmade-charm.png", "text": "Two crocheted lily of the valley bells with a loop of pearl beads and a silver-tone clip." },
+    { "slug": "bow-bag-charm", "name": "Bow bag charm", "kind": "bag-charm", "price": 22, "handmade": false, "customisable": false, "image": "render", "text": "A gold-tone bow with pearl beads falling from the knot." },
+    { "slug": "name-bag-charm", "name": "Name bag charm", "kind": "bag-charm", "price": 26, "handmade": true, "customisable": true, "image": "render", "text": "Letter beads on a short strand. Your name, your colours, your charm at the end." },
+    { "slug": "pearl-cherry-necklace", "name": "Pearl and cherry necklace", "kind": "necklace", "price": 48, "handmade": true, "customisable": true, "image": "render", "text": "A full strand of pearl beads with one glass cherry pair at the centre." },
+    { "slug": "heart-necklace", "name": "Glass heart necklace", "kind": "necklace", "price": 36, "handmade": false, "customisable": false, "image": "render", "text": "A cherry-red glass heart on a fine gold-tone chain." },
+    { "slug": "name-bracelet", "name": "Name bracelet", "kind": "bracelet", "price": 30, "handmade": true, "customisable": true, "image": "render", "text": "Pearl beads around the wrist, letter beads in the middle." },
+    { "slug": "glass-bead-bracelet", "name": "Glass bead bracelet", "kind": "bracelet", "price": 26, "handmade": true, "customisable": false, "image": "render", "text": "Clear, blush and cherry glass beads between small gold-tone spacers." },
+    { "slug": "cherry-earrings", "name": "Cherry drop earrings", "kind": "earrings", "price": 32, "handmade": false, "customisable": false, "image": "render", "text": "A small pair of glass cherries for each ear." },
+    { "slug": "pearl-bow-earrings", "name": "Pearl bow earrings", "kind": "earrings", "price": 34, "handmade": false, "customisable": false, "image": "render", "text": "Gold-tone bows, each with a single pearl bead below." },
+    { "slug": "pearl-phone-strap", "name": "Pearl phone strap", "kind": "phone-strap", "price": 20, "handmade": true, "customisable": true, "image": "render", "text": "A wrist loop of pearl and glass beads that ties to your phone case." },
+    { "slug": "cherry-mug", "name": "Hand-painted cherry mug", "kind": "home", "price": 29, "handmade": true, "customisable": false, "image": "photo", "photo": "mug.png", "text": "A wavy-rimmed mug painted with cherries and blossoms." },
+    { "slug": "jewellery-box", "name": "Three-drawer jewellery box", "kind": "home", "price": 39, "handmade": false, "customisable": false, "image": "photo", "photo": "jewelry-box.png", "text": "A clear box with three lined drawers for rings, earrings and chains." }
+  ]
+}
