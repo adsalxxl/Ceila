@@ -1,6 +1,6 @@
 import { T } from '../texts.js'
 import { $, $$, esc, say } from '../lib/shell.js'
-import { heroStart, withPiece, encode, pieceOf } from '../lib/design.js'
+import { heroStart, withPiece, encode, nameOf, pieceOf } from '../lib/design.js'
 import { saveDesign } from '../lib/store.js'
 import { wireName } from '../lib/name-input.js'
 import { mountStage } from '../lib/stage.js'
@@ -13,7 +13,7 @@ const input = $('#hero-name')
 let design = heroStart()
 
 const stage = mountStage(el, { design, view: 'hero', keepStill: !!$('.hero-still', el) })
-const set = (d) => { design = d; stage.set(d) }
+const set = (d) => { design = d; stage.set(d); measure() }
 wireName(input, () => design, set)
 if (input.value) input.dispatchEvent(new Event('input')) // the browser kept the name after going back
 
@@ -25,7 +25,10 @@ const measure = () => {
   // In a low window there is nothing left above the form: the strand hangs beside it, over the headline.
   const beside = box.height < 520 && form.left > words.left
   const top = beside ? words.top : Math.min(words.top, form.top)
-  stage.insets({ top: 0, right: beside ? Math.round(box.right - form.left) : 0, bottom: Math.max(0, Math.round(box.bottom - top)), left: 0 })
+  // The ends leave the window at its sides, below the logo and the bag. On a phone a long name needs that room itself.
+  const letters = nameOf(design).length
+  const out = -Math.round(box.width >= 900 ? box.width * 0.1 : box.width * 0.13 * Math.min(1, Math.max(0, (10 - letters) / 4)))
+  stage.insets({ top: 0, right: beside ? Math.round(box.right - form.left) : out, bottom: Math.max(0, Math.round(box.bottom - top)), left: beside ? 0 : out })
 }
 new ResizeObserver(measure).observe(hero)
 document.fonts?.ready.then(measure)
