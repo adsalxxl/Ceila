@@ -7,9 +7,9 @@ const root = new URL('../../', import.meta.url).pathname, raw = root + 'scripts/
 const save = async (img, file, max, o = {}) => { let b; for (let q = 88; q >= 36; q -= 4) { b = await img.clone().webp({ quality: q, effort: 6, smartSubsample: true, ...o }).toBuffer(); if (b.length <= max) break } fs.writeFileSync(file, b); return Math.round(b.length / 1024) + ' kB' }
 if (what === 'props') {
   fs.mkdirSync(pub + 'props', { recursive: true })
-  for (const f of fs.readdirSync(raw + 'props').filter((f) => f.endsWith('.json'))) {
+  for (const f of fs.readdirSync(raw + 'props').filter((f) => f.endsWith('.json') && (!process.argv[3] || process.argv[3].split(',').includes(f.slice(0, -5))))) {
     const n = f.slice(0, -5), { width: w, height: h } = await sharp(`${raw}props/${n}.png`).metadata()
-    const shade = await (await unmix(`${raw}props/${n}.table.png`, w, h, 2)).png().toBuffer()
+    const shade = await (await unmix(`${raw}props/${n}.table.png`, w, h, 2, .06)).png().toBuffer()
     console.log(n, w, h, await save(sharp(await sharp(shade).composite([{ input: await (await print(`${raw}props/${n}.png`, w, h)).png().toBuffer() }]).png().toBuffer()), `${pub}props/${n}.webp`, 88000, { alphaQuality: 92 }))
   }
 }

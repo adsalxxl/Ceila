@@ -73,7 +73,7 @@ def tex(t, scale, detail=3, coord='Object', stretch=None):
     c = t.nodes.new('ShaderNodeTexCoord'); n = t.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = detail; src = c.outputs[coord]
     if stretch: g = t.nodes.new('ShaderNodeMapping'); g.inputs['Scale'].default_value = stretch; t.links.new(src, g.inputs[0]); src = g.outputs[0]
     t.links.new(src, n.inputs['Vector']); return n.outputs[0]
-PEARL = {'white': ('#ebdccf', '#e0c6ba', '#b87d74', '#f2cdc2'), 'blush': ('#e4a5a6', '#d78c93', '#a04a5f', '#eaa6a8'), 'wine': ('#a83a5c', '#7a1a3c', '#4a0a24', '#8a2a4c')}
+PEARL = {'white': ('#ebd9c8', '#dfc3b4', '#b47a70', '#f2cbbe'), 'blush': ('#e4a5a6', '#d78c93', '#a04a5f', '#eaa6a8'), 'wine': ('#a83a5c', '#7a1a3c', '#4a0a24', '#8a2a4c')}
 def mat(key):
     if key in bpy.data.materials: return bpy.data.materials[key]
     kind, _, tone = key.partition(':'); m, t, b, o = new(key); I = b.inputs; N, L = t.nodes.new, t.links.new
@@ -99,7 +99,7 @@ def mat(key):
     elif kind == 'glass':
         I['Transmission Weight'].default_value = 1; I['Roughness'].default_value = 0; I['IOR'].default_value = 1.43; I['Base Color'].default_value = (1, 1, 1, 1)
         v = N('ShaderNodeVolumeAbsorption'); L(v.outputs[0], o.inputs['Volume'])
-        v.inputs['Color'].default_value, v.inputs['Density'].default_value = {'cherry': ((.90, .010, .065, 1), 2.3), 'cherry2': ((.90, .010, .065, 1), 1.55), 'blush': ((.985, .52, .60, 1), .95), 'blush2': ((.985, .52, .60, 1), .62), 'clear': ((.99, .93, .93, 1), .25)}[tone]
+        v.inputs['Color'].default_value, v.inputs['Density'].default_value = {'cherry': ((.88, .006, .05, 1), 3.3), 'cherry2': ((.88, .006, .05, 1), 2.3), 'blush': ((.995, .47, .52, 1), 1.15), 'blush2': ((.995, .47, .52, 1), .75), 'clear': ((.99, .93, .93, 1), .25)}[tone]
     elif kind == 'enamel':
         I['Base Color'].default_value = lin({'white': '#fbf3e6', 'blush': '#f5c5c6', 'letter': '#74092f'}[tone]); I['Roughness'].default_value = .32; I['Coat Weight'].default_value = .8; I['Coat Roughness'].default_value = .06; I['Coat IOR'].default_value = 1.45
         if tone != 'letter': I['Subsurface Weight'].default_value = .1; I['Subsurface Radius'].default_value = (.2, .12, .09); I['Subsurface Scale'].default_value = .2

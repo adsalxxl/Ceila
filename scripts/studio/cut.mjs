@@ -10,7 +10,7 @@ const UNIT = 160
 /** how the shade on the table is graded, everywhere: rosy instead of grey, and red light under glass a little stronger */
 export function grade(r) {
   const glow = Math.max(1, r[0] / Math.max(.05, r[1])), k = glow > 1.06 ? (1 / glow) ** .45 * 1.06 ** .45 : 1
-  return [r[0] < 1 ? r[0] ** .56 : r[0], r[1] ** .84 * k, r[2] ** .82 * k]
+  return [r[0] < 1 ? r[0] ** .56 : r[0], r[1] ** .94 * k, r[2] ** .92 * k]
 }
 /** the print: things on the table a touch brighter, like a well exposed photograph; the same for sprites, props and products */
 export const lift = (v) => 255 * (1 - (1 - Math.min(1, v / 255)) ** 1.24)
@@ -21,7 +21,7 @@ export async function print(file, w, h) {
   return sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
 }
 /** picture of a shaded table -> transparent layer that gives the same shade over any pale ground */
-export async function unmix(file, w, h, blur = 1.6) {
+export async function unmix(file, w, h, blur = 1.6, floor = .03) {
   const { data, info } = await sharp(file).removeAlpha().resize(w, h, { kernel: 'cubic' }).blur(blur).toColourspace('srgb').raw({ depth: 'float' }).toBuffer({ resolveWithObject: true })
   const px = new Float32Array(data.buffer, data.byteOffset, data.length / 4), n = info.width * info.height, W = info.width, H = info.height
   // the empty table, from the top left corner where no shadow falls
@@ -31,7 +31,7 @@ export async function unmix(file, w, h, blur = 1.6) {
     const t = grade([0, 1, 2].map((c) => px[i * 3 + c] / g[c])).map((v, c) => v * GROUND[c]), x = i % W, y = (i / W) | 0
     const lack = Math.max(...t.map((v, c) => 1 - v / GROUND[c])), glow = Math.max(...t.map((v, c) => (v - GROUND[c]) / (255 - GROUND[c])))
     const a = Math.min(1, Math.max(lack * 1.7, glow * 1.3, 0)), edge = Math.min(1, x / 30, y / 30, (W - 1 - x) / 30, (H - 1 - y) / 30), k = a * a + 1e-6
-    al[i] = Math.max(0, a - .022) / .978 * edge
+    al[i] = Math.max(0, a - floor) / (1 - floor) * edge
     for (let c = 0; c < 3; c++) pre[i * 4 + c] = k * Math.max(0, Math.min(255, a < .01 ? [170, 84, 88][c] : (t[c] - GROUND[c] * (1 - a)) / a))
     pre[i * 4 + 3] = k
   }
