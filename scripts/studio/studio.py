@@ -182,7 +182,7 @@ def jump(e, metal):
     obj('ring', torus(.21, .036, 1.25), metal, e, (0, -.17, 0), (0, math.radians(52), 0))
     obj('eye', torus(.115, .036), metal, e, (0, -.50, 0))
 def heart(t, w=1):
-    a = t * 2 * pi; x = 16 * sin(a) ** 3; y = 13 * cos(a) - 5 * cos(2 * a) - 2 * cos(3 * a) - cos(4 * a); return (x / 17 * w, (y + 2.4) / 17 * w)
+    a = t * 2 * pi; x = 16 * sin(a) ** 3; y = 13 * cos(a) - 5 * cos(2 * a) - 2 * cos(3 * a) - cos(4 * a); y = (y + 2.4) / 17; y = y if y > -.68 else -.68 - .14 * math.tanh((-.68 - y) / .14); return (x / 17 * w, y * w)
 def star(t, R=.95, r=.50):
     P = [Vector((q * cos(pi / 2 + k * pi / 5), q * sin(pi / 2 + k * pi / 5))) for k, q in enumerate((R, r) * 5)]; a = (t % 1) * 10; i = int(a); f = a - i
     A, B = P[i], P[(i + 1) % 10]; cut = .13 if i % 2 == 0 else 0; g = f if i % 2 == 0 else 1 - f; tip, val = (A, B) if i % 2 == 0 else (B, A)

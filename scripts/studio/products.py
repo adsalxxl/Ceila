@@ -78,7 +78,7 @@ def scene(name):
             keys = [sm] + [P_, sp] * n; L = spline([(x * .5, .95, 0), (x * .9, -.5, 0), (x + sw * .35, -2.4, 0), (x + sw * .3, -4.4, 0), (x + sw * .9, -7.5, 0)]); strand(e, keys[:-1] + [sm], L)
         corner(e, 'ribbon-2', -3.9, -5.0, .5, .85); corner(e, 'beads-1', 3.4, 3.6, 1.2); look = (0, .6, .6); near = 6.4
     elif name in ('name-bag-charm', 'kind-bag-charm'):
-        word = 'sara' if name[0] == 'n' else 'mia'; half = [P_, P_, 'glass-cherry', P_, sp] if name[0] == 'n' else [P_, 'glass-blush', P_, sp, 'pearl-blush', sp]
+        word = 'sofia' if name[0] == 'n' else 'mia'; half = [P_, P_, 'glass-cherry', P_, sp] if name[0] == 'n' else [P_, 'glass-blush', P_, sp, 'pearl-blush', sp]
         g = empty('g'); g.parent = e; g.location = (0, 2.3, 0); keys = mirrored(half, word); line = loop_for(keys, lambda k: drop(k, 1.02, .92)); at, _ = strand(g, keys, line); clip(e, 0, 2.45, 1.15, .05)
         low = min(p[1] for p in at.values()); hang(e, 'heart-cherry' if name[0] == 'n' else 'star-gold', 0 if len(word) % 2 else .62, 2.3 + low - (.72 if len(word) % 2 else .30), 1.1); look = (0, 2.0 + low, .5); near = 6.6
         if name[0] == 'n': corner(e, 'ribbon-1', 5.2, 3.6, .3, .8); corner(e, 'beads-2', -4.2, -4.6, 1)
@@ -86,31 +86,31 @@ def scene(name):
     elif name in ('pearl-cherry-necklace', 'heart-necklace', 'kind-necklace'):
         wide = 8.6
         if name == 'heart-necklace':
-            L = spline([(-.9, 8.0, 0), (-3.6, 6.9, 0), (-5.6, 3.6, 0), (-5.1, .2, 0), (-2.6, -2.7, 0), (0, -4.0, 0), (2.6, -2.7, 0), (5.1, .2, 0), (5.6, 3.6, 0), (3.6, 6.9, 0), (.9, 8.0, 0)], 400); chain(e, L); hang(e, 'heart-cherry', 0, -3.95, 1.55); obj('clasp', torus(.34, .07), 'gold:polish', e, (0, 8.0, .2)); obj('clasp2', tube([(-.9, 8.0, .15), (-.7, 8.05, .2), (-.5, 8.0, .2), (-.3, 7.95, .2)], .10), 'gold:polish', e); chain(e, spline([(.33, 8.0, 0), (.6, 8.0, 0), (.9, 8.0, 0)], 20))
+            L = spline([(-.9, 8.0, 0), (-3.6, 6.9, 0), (-5.6, 3.6, 0), (-5.1, .2, 0), (-2.6, -2.7, 0), (0, -4.0, 0), (2.6, -2.7, 0), (5.1, .2, 0), (5.6, 3.6, 0), (3.6, 6.9, 0), (.9, 8.0, 0)], 400); chain(e, L); hang(e, 'heart-cherry', 0, -3.95, 1.55); obj('clasp', torus(.34, .07), 'gold:polish', e, (0, 8.0, .2)); obj('clasp2', tube([(-1.0, 7.98, .15), (-.7, 8.05, .2), (-.5, 8.0, .2), (-.3, 7.95, .2)], .10), 'gold:polish', e); chain(e, spline([(.33, 8.02, 0), (.7, 8.02, 0), (1.15, 7.95, 0)], 20))
             corner(e, 'dish', -8.2, -8.6, 0, .95); corner(e, 'beads-1', 5.0, -6.6, .4); look = (0, -5.0, .5); near = 6.2; mid = (0, -.6)
         else:
             sh = lambda k: [Vector((6.0 * k * sin(-t) * (1 + .06 * cos(t)), 6.6 * k * cos(t), 0)) for t in (2 * pi * i / 500 for i in range(501))]
             if name[0] == 'p': keys = [P_] * 20 + [sm, sp, sm] + [P_] * 20; i0 = 21
             else: h = [P_, P_, P_, P_, 'glass-cherry', 'glass-blush', sp] + [P_] * 5 + ['glass-cherry', P_, P_, sp, 'glass-blush', sp, P_, P_]; keys = mirrored(h, 'ceila'); i0 = len(keys) // 2
             at, line = closed(e, keys, sh); x, y = at[i0]; hang(e, 'cherry-cherry', x, y - (.72 if name[0] == 'k' else .1), 1.12 if name[0] == 'k' else 1.35, z=.42 if name[0] == 'k' else None); obj('clasp', torus(.34, .075), 'gold:polish', e, (0, line[0].y + .05, .4), (.3, 0, 0))
-            if name[0] == 'k': q = at[i0 + 4]; hang(e, 'bow-gold', q[0] + .15, q[1] - .42, 1.05, .22, z=.42)
-            mid = (0, -1.1); look = (0, y - .9, .6); near = 8.4
-            if name[0] == 'p': corner(e, 'cherries-1', 7.2, -8.6, .3, .9); corner(e, 'ribbon-2', -6.8, -9.2, .7, .9)
-            else: corner(e, 'spool', -7.6, 8.4, 0, .9); corner(e, 'cherries-1', 7.4, -9.2, .2, .9)
+            if name[0] == 'k': q = at[i0 + 4]; hang(e, 'bow-gold', q[0] + .22, q[1] - .20, 1.05, .16, z=.42)
+            mid = (0, -1.5); look = (0, y - .9, .6); near = 8.4
+            if name[0] == 'p': corner(e, 'cherries-1', 7.2, -8.6, .3, .9); corner(e, 'ribbon-2', -8.0, -9.4, .5, .9)
+            else: corner(e, 'spool-tidy', -7.9, 7.6, 0, .9); corner(e, 'cherries-1', 7.6, -10.6, .2, .9)
     elif name in ('name-bracelet', 'glass-bead-bracelet', 'kind-bracelet'):
         if name[0] == 'n': keys = mirrored([P_] * 8, 'layla')
         elif name[0] == 'g': keys = [k for i in range(21) for k in (('glass-clear', 'glass-blush', 'glass-cherry')[i % 3], sp)]
         else: keys = mirrored([P_, P_, 'glass-blush', sp, P_, P_, 'glass-cherry', sp, P_], 'mia')
         wide = 6.2; at, line = closed(e, keys, top_ring(1.0)); y = min(p[1] for p in at.values()); look = (0, y + .5, .5); near = 7.4
         if name[0] == 'n': corner(e, 'dish', 6.7, 7.6, 0, .85); corner(e, 'beads-2', -4.2, -5.6, .3)
-        elif name[0] == 'g': corner(e, 'ribbon-1', -5.4, 6.0, 2.2, .8); corner(e, 'beads-1', 3.5, -5.9, 2.2); az = 16
-        else: corner(e, 'spool', 5.6, 6.6, 1.1, .8); corner(e, 'cherries-2', -4.8, -5.9, 0, .8)
+        elif name[0] == 'g': corner(e, 'ribbon-1', -5.4, 6.0, 2.2, .8); corner(e, 'beads-1', 3.6, -6.0, -.9); mid = (0, -.5); az = 16
+        else: corner(e, 'spool-tidy', 5.4, 6.4, 1.1, .8); corner(e, 'cherries-2', -4.8, -5.9, 0, .8)
     elif name in ('cherry-earrings', 'pearl-bow-earrings'):
         for sx, a in ((-1, .05), (1, -.07)):
             g = empty('ear'); g.parent = e; g.location = (sx * 1.95 - (.2 if sx < 0 else -.05), .9 if sx < 0 else .55, 0); g.rotation_euler = (0, 0, a)
             if name[0] == 'c': hook(g, 0, 1.0, -sx); hang(g, 'cherry-cherry', 0, 1.05, .92)
             else: b = hang(g, 'bow-gold', 0, 1.6, 1.15); rings(g, 0, -.05, -.75, .14); o = piece('pearl-white'); o.parent = g; o.location = (0, -1.55, .72); o.scale = (1.45,) * 3; o.rotation_euler = (0, 0, pi / 2); obj('cap', ball(.17, 32), 'gold', g, (0, -.84, .72), scale=(1.2, .6, 1.2)); [bpy.data.objects.remove(c, do_unlink=True) for c in list(b.children) if c.name.startswith('ring')]
-        corner(e, 'ribbon-2' if name[0] == 'p' else 'ribbon-1', 3.2 if name[0] == 'p' else -5.2, 5.6 if name[0] == 'p' else -3.0, 0 if name[0] == 'p' else .6, .8); corner(e, 'beads-1', -3.8 if name[0] == 'p' else 3.0, -4.6, 0); look = (-1.2, -.3, .6); near = 6.8
+        corner(e, 'ribbon-2' if name[0] == 'p' else 'ribbon-1', 3.2 if name[0] == 'p' else -5.0, 5.6 if name[0] == 'p' else -6.6, 0 if name[0] == 'p' else .9, .8); corner(e, 'beads-1', -3.8 if name[0] == 'p' else 3.0, -4.6, 0); look = (-1.2, -.3, .6); near = 6.8
     elif name in ('pearl-phone-strap', 'kind-phone-strap'):
         wide = 7.0; g = empty('g'); g.parent = e; g.location = (0, 4.4, 0)
         keys = [k for i in range(9) for k in (P_, P_, ('glass-cherry', 'glass-blush')[i % 2])] if name[0] == 'p' else mirrored([P_, P_, 'glass-cherry', P_, P_, 'glass-blush', sp, P_, P_], 'luna')
@@ -118,7 +118,7 @@ def scene(name):
         obj('knot', ball(.30, 40), 'gold:polish', e, (0, 4.55, .34)); 
         for sx in (-1, 1): obj('cord', tube([(0, 4.7, .3), (sx * .18, 5.4, .2), (sx * .62, 6.6, .12), (sx * .5, 7.8, .12), (0, 8.25, .12)], .07), 'thread:#c0566e', e)
         y = min(p[1] for p in at.values()) + 4.4; look = (0, y + .5, .5); near = 7.4; mid = (0, 1.0)
-        if name[0] == 'p': corner(e, 'spool', -6.6, 7.6, .4, .8); corner(e, 'beads-2', 4.0, -5.6, 1)
+        if name[0] == 'p': corner(e, 'spool-tidy', -6.0, 7.4, .4, .85); corner(e, 'beads-2', 4.0, -5.6, 1)
         else: corner(e, 'dish', 7.8, -7.2, 0, .85); corner(e, 'beads-1', -5.4, 6.6, 1)
     return e, wide, mid, look, near, az
 SLUGS = ['pearl-cherry-necklace', 'name-bracelet', 'cherry-bag-charm', 'heart-necklace', 'bow-bag-charm', 'name-bag-charm', 'glass-bead-bracelet', 'cherry-earrings', 'pearl-bow-earrings', 'pearl-phone-strap']

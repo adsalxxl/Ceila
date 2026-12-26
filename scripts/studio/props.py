@@ -111,6 +111,7 @@ def build(name):
     e = empty(name)
     if name == 'dish': dish(e)
     elif name == 'spool': spool(e)
+    elif name == 'spool-tidy': spool(e, loose=False)
     elif name == 'ribbon-1': ribbon(e, [(-3.6, 8.6), (-3.3, 5.2), (-1.2, 2.9), (1.9, 2.4), (4.0, .8), (4.4, -2.2), (5.6, -4.6), (8.2, -5.8)], .92, roll([(.10, .2, .9), (.46, .13, pi), (.80, .13, pi)]))
     elif name == 'ribbon-2': ribbon(e, [(-8.2, -2.6), (-6.2, .2), (-3.0, 1.7), (.2, .9), (1.8, -1.6), (4.0, -3.2), (7.4, -2.4)], .95, roll([(.30, .14, pi), (.66, .14, pi)]))
     elif name == 'cherries-1': a = cherry(e, -1.75, 0, 1.5, (-.62, .40, 0)); b = cherry(e, 1.45, -1.05, 1.42, (-.66, .0, 0)); stalk(e, [a, b], (1.5, 5.0, .55))

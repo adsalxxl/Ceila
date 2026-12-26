@@ -39,7 +39,7 @@ if (what === 'products') {
     const g = [0, 1, 2].map((c) => { const v = []; for (let i = 0; i < W * H; i += 37) if (q[i * cm + cm - 1] < 1) v.push(p[i * ca + c]); v.sort((x, y) => x - y); return v[(v.length * .8) | 0] })
     const f0 = daylight(W, H, .55), o = Buffer.alloc(W * H * 3); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - .5
     for (let i = 0; i < W * H; i++) {
-      const k = q[i * cm + cm - 1] / 255, t = [0, 1, 2].map((c) => p[i * ca + c]), r = grade(t.map((v, c) => v / g[c])), d = 1 - f0[i], L = [1 - d * .10, 1 - d * .24, 1 - d * .235]
+      const k = q[i * cm + cm - 1] / 255, t = [0, 1, 2].map((c) => p[i * ca + c]), r = grade(t.map((v, c) => v / g[c])), d = 1 - f0[i], e = 1 - .55 * k, L = [1 - d * .10 * e, 1 - d * .24 * e, 1 - d * .235 * e]
       for (let c = 0; c < 3; c++) o[i * 3 + c] = Math.max(0, Math.min(255, Math.round(((1 - k) * r[c] * GROUND[c] + k * lift(t[c])) * L[c] * (c ? 1.012 : 1.01) + rnd())))
     }
     console.log(n, W, H, await save(sharp(o, { raw: { width: W, height: H, channels: 3 } }), dir + n + '.webp', 118000))
