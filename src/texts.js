@@ -9,7 +9,7 @@ export const T = {
   home: {
     title: 'Ceila, accessories to pick, thread and clip on',
     description: 'Ready-made and handmade accessories for women, and strands you put together yourself: pearl beads, glass, letters and charms.',
-    headline: ['Pick the pieces.', "We'll string them."],
+    headline: ['Pick the pieces.', 'We’ll string them.'],
     nameLabel: 'Your name',
     nameHint: 'Up to 12 letters, A to Z. They thread on as you type.',
     clipLabel: 'Clip something on',

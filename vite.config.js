@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 
 const root = import.meta.dirname
+const PAGES = resolve(root, 'site/pages.js') // not a literal import: editing a page must not restart the dev server
 const list = (dir) => (existsSync(resolve(root, 'public', dir)) ? readdirSync(resolve(root, 'public', dir)) : []).filter((f) => f.endsWith('.webp'))
 
 /**
@@ -11,7 +12,7 @@ const list = (dir) => (existsSync(resolve(root, 'public', dir)) ? readdirSync(re
  */
 function pages() {
   let paths = []
-  const load = async (server) => (server ? (await server.ssrLoadModule('/site/pages.js')).pages : (await import('./site/pages.js')).pages)()
+  const load = async (server) => (server ? (await server.ssrLoadModule('/site/pages.js')).pages : (await import(PAGES)).pages)()
   let all
   return {
     name: 'ceila-pages',

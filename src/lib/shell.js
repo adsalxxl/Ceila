@@ -69,10 +69,10 @@ const words = (p) => `${p.name} ${p.text} ${T.shop.kinds[p.kind]} ${p.handmade ?
 const search = () => {
   const terms = q.value.toLowerCase().split(/\s+/).filter(Boolean)
   const score = (p) => terms.filter((t) => p.name.toLowerCase().includes(t)).length
-  const found = products.filter((p) => terms.every((t) => words(p).includes(t.length > 4 ? t.replace(/s$/, '') : t))).sort((a, b) => score(b) - score(a))
+  const found = products.filter((p) => terms.every((t) => words(p).includes(t.length > 4 ? t.replace(/(ies|y|s)$/, '') : t))).sort((a, b) => score(b) - score(a))
   $('[data-search-count]').textContent = !terms.length ? '' : found.length ? T.search.count(found.length) : T.search.none(q.value.trim())
   list.innerHTML = (terms.length ? found : products.slice(0, 4)).map((p) => `<li><a href="/product/${p.slug}/"><span class="search-pic">${thumb(p)}</span><span>${esc(p.name)}</span><span>${money(p.price)}</span></a></li>`).join('')
 }
 q.addEventListener('input', search)
 q.addEventListener('keydown', (e) => { if (e.key === 'Enter') $('a', list)?.click() })
-$('[data-open="search"]').addEventListener('click', () => { search(); q.focus() })
+$('[data-open="search"]').addEventListener('click', search)

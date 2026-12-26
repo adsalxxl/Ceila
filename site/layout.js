@@ -74,7 +74,7 @@ ${footer ? foot() : ''}
   <div class="search-in">
     <div class="drawer-top"><h2 id="search-title">${T.search.title}</h2><button class="head-btn" type="button" data-close aria-label="${T.nav.close}">${icon.close}</button></div>
     <label class="field-label" for="q">${T.search.label}</label>
-    <input class="field search-field" id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    <input class="field search-field" id="q" type="search" autofocus autocomplete="off" spellcheck="false" enterkeyhint="search">
     <p class="hint" data-search-count role="status"></p>
     <ul class="search-list" data-search-list></ul>
   </div>
