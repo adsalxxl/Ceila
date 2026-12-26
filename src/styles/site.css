@@ -212,7 +212,7 @@ dialog :focus-visible { outline-color: var(--wine); }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .velvet { animation: open linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
-    @keyframes open { from { clip-path: inset(0 9vw round 28px); } to { clip-path: inset(0 0 round 0px); } }
+    @keyframes open { from { clip-path: inset(0 calc(var(--edge) * 0.8) round 20px); } to { clip-path: inset(0 0 round 0px); } }
   }
 }
 
@@ -248,6 +248,7 @@ dialog :focus-visible { outline-color: var(--wine); }
   .shelf .item:nth-child(6n + 5) { grid-column: 4 / 8; }
   .shelf .item:nth-child(6n + 6) { grid-column: 8 / 13; }
 }
+.is-filtering .shelf { visibility: hidden; }
 .empty { max-inline-size: 36rem; display: grid; gap: 1.25rem; padding-block: 1rem 4rem; }
 
 /* Product */
@@ -386,7 +387,8 @@ dialog h2 { font-size: 2rem; }
 .maker-bar { position: sticky; inset-block-end: 0; z-index: 3; display: flex; align-items: center; gap: 1rem; padding: 0.75rem var(--edge) max(0.75rem, env(safe-area-inset-bottom)); background: var(--wine-deep); }
 .maker-count { font-size: var(--t-small); line-height: 1.25; }
 .maker-total { margin-inline-start: auto; font: 400 1.75rem / 1 var(--display); color: var(--blush); }
-.maker-bar .btn { padding-inline: 1.5rem; }
+.maker-bar .btn { padding-inline: 1.4rem; white-space: nowrap; }
+@media (max-width: 359.9px) { .maker-bar { gap: 0.6rem; } .maker-bar .btn { padding-inline: 1rem; } .maker-total { font-size: 1.4rem; } }
 .maker-bar .btn:disabled { background: var(--wine-lift); color: var(--petal); }
 @media (max-width: 899.9px) { .is-editing .maker-tools { display: none; } }
 @media (min-width: 900px), (min-width: 640px) and (max-height: 520px) {

@@ -47,7 +47,7 @@ ${ROBOTS}
 <link rel="preload" href="/node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 ${preload}
 <link rel="stylesheet" href="/src/styles/site.css">
-<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/pages/${page}.js"></script>
 </head>
 <body data-page="${page}">
 <a class="skip" href="#content">${T.nav.skip}</a>

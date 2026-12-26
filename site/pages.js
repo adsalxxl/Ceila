@@ -88,6 +88,7 @@ function shop() {
       <p class="count" role="status" data-count>${T.shop.count(products.length)}</p>
     </div>
   </form>
+  <script>if (location.search) document.documentElement.classList.add("is-filtering")</script>
   <ul class="shelf" data-shelf>${products.map((p, i) => item(p, '', { lazy: i > 2 })).join('')}</ul>
   <div class="empty" data-empty hidden><h2>${T.shop.empty.title}</h2><p>${T.shop.empty.text}</p><p class="row"><button class="btn" type="button" data-reset>${T.shop.empty.reset}</button><a class="link" href="/make/">${T.shop.empty.make}</a></p></div>
 </section>`,

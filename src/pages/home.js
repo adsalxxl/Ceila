@@ -20,9 +20,12 @@ if (input.value) input.dispatchEvent(new Event('input')) // the browser kept the
 // The strand gets the room above the words, whatever the window.
 const measure = () => {
   const box = hero.getBoundingClientRect()
-  const text = Math.min($('[data-hero-text]').getBoundingClientRect().top, $('[data-hero-form]').getBoundingClientRect().top)
-  const wide = box.width >= 700
-  stage.insets({ top: 0, right: 0, bottom: Math.max(0, Math.round(box.bottom - text) + (wide ? 8 : 0)), left: 0 })
+  const words = $('[data-hero-text]').getBoundingClientRect()
+  const form = $('[data-hero-form]').getBoundingClientRect()
+  // In a low window there is nothing left above the form: the strand hangs beside it, over the headline.
+  const beside = box.height < 520 && form.left > words.left
+  const top = beside ? words.top : Math.min(words.top, form.top)
+  stage.insets({ top: 0, right: beside ? Math.round(box.right - form.left) : 0, bottom: Math.max(0, Math.round(box.bottom - top)), left: 0 })
 }
 new ResizeObserver(measure).observe(hero)
 document.fonts?.ready.then(measure)
