@@ -14,7 +14,7 @@ const CURVE = {
   'bag-charm': (w, h) => (t) => [w / 2, h * (0.04 + 0.78 * t)],
 }
 
-export function flatStrand(design, w, h, { thread = '#c9a253', select = -1 } = {}) {
+export function flatStrand(design, w, h, { thread = '#c9a253', select = -1, bead = 0.085 } = {}) {
   const curve = CURVE[design.base](w, h)
   const N = 240
   const pts = Array.from({ length: N + 1 }, (_, i) => curve(i / N))
@@ -29,7 +29,7 @@ export function flatStrand(design, w, h, { thread = '#c9a253', select = -1 } = {
   }
   const need = design.pieces.reduce((n, p) => n + step(p), 0) || 1
   const hang = design.base === 'bag-charm'
-  const unit = Math.min((total * (hang ? 0.9 : 0.97)) / need, Math.min(w, h) * (hang ? 0.12 : 0.085))
+  const unit = Math.min((total * (hang ? 0.9 : 0.97)) / need, Math.min(w, h) * (hang ? 0.12 : bead))
   let d = hang ? 0 : (total - need * unit) / 2
   const line = `<path d="M${pts.map((p) => p.map((n) => n.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="${thread}" stroke-width="${Math.max(1.2, unit * 0.06).toFixed(1)}"/>`
   const drawn = design.pieces.map((p, i) => {

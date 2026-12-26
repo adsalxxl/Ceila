@@ -8,7 +8,7 @@ const plain = starter('necklace')
 const design = withName({ ...plain, pieces: plain.pieces.filter((p) => !isCharm(p)) }, 'OOPS').design
 const last = design.pieces.findLastIndex((p) => p.id === 'letter')
 const draw = () => {
-  el.innerHTML = flatStrand(design, el.clientWidth, el.clientHeight, { thread: '#8e0c2c' })
+  el.innerHTML = flatStrand(design, el.clientWidth, el.clientHeight, { thread: '#8e0c2c', bead: 0.14 })
   $(`[data-i="${last}"]`, el).classList.add('is-off')
 }
 new ResizeObserver(draw).observe(el)
