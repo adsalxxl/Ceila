@@ -105,6 +105,19 @@ live strand takes over the same pieces. The page shows the still with `object-fi
 hero (a window of 1440x900, on phones 390x844). `mountStrand` may return `select(index)` as well: the page calls it with the
 picked piece, or -1, so the strand can mark it.
 
+Added by the strand builder (all optional, nothing above changes):
+- `mountStrand` also takes `insets`, `intro: false` (start settled, no drop) and `ground: 'blush' | 'wine'` (light and shadow;
+  by default blush for `hero`, wine for `tray`). The handle also has `select(index)`.
+- Hero: letters set the size and sit in the middle, charms hang below them, other beads run up both sides and are continued
+  to the top edge. Negative left and right insets let the ends leave at the sides; the name itself always stays on the screen.
+- `src/data/hero-design.json` starts with C E I L A. After a change to it, to the page's insets or to the materials:
+  `npm run dev -- --port 5199`, then `node scripts/render/hero.mjs` (it holds the insets of the two still sizes).
+- Product pictures: `node scripts/render/scenes.mjs`, then
+  `blender -b --factory-startup --python scripts/render/render.py -- --only heart-necklace-1 --samples 40`, then
+  `node scripts/render/webp.mjs heart-necklace-1`. Same models as the live strand, photographed by Blender's path tracer
+  (4.5 LTS, no graphics card needed, some minutes each). Loose pieces carry no shadow; the letter bead is blank.
+- `strand-lab.html` in dev: every piece, base, name, ground and size by hand; `?sheet=blush` shows all pieces side by side.
+
 ## Decisions
 - Display face: **Rozha One**. Set next to the wordmark it is the closest relative: the same ball terminals on c, a and r,
   the same strong thick and thin, and narrower than Chonburi and Yeseva One, so headlines can be set larger.
