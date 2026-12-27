@@ -193,6 +193,21 @@ test('what another process writes to the same file is on the store at once', asy
   assert.notEqual(await src(), before)
 })
 
+test('the catalogue names only categories and tags that a visible product has', async (t) => {
+  const s = await open(t), id = async (path, name) => (await s.call('POST', path, { name })).body.id
+  const catalogue = async () => JSON.parse((await s.raw('GET', '/catalogue/x.js')).text.slice('window.CEILA='.length)), names = (list) => list.map((x) => x.name)
+  const categoryId = await id('/categories', 'Secret rings'), tagIds = [await id('/tags', 'Secret spring')]
+  await id('/tags', 'Never used')
+  const p = (await s.call('POST', '/products', { name: 'Not yet', categoryId, price: 5, tagIds, hidden: true })).body
+  const one = await catalogue()
+  same(names(one.tags), []); same(names(one.categories), ['Bag charms', 'Necklaces', 'Bracelets', 'Earrings', 'Phone straps', 'For the home'])
+  await s.call('PATCH', `/products/${p.id}`, { hidden: false })
+  const two = await catalogue()
+  same(names(two.tags), ['Secret spring']); is(two.categories.at(-1).name, 'Secret rings')
+  await s.call('DELETE', `/products/${p.id}`)
+  same(await catalogue(), one)
+})
+
 test('addresses and headers', async (t) => {
   const s = await open(t)
   for (const [from, to] of [['/shop', '/shop/'], ['/shop?kind=home', '/shop/?kind=home'], ['/product/cherry-mug', '/product/cherry-mug/'], ['/index.html', '/'], ['/admin', '/admin/']]) { const r = await s.raw('GET', from); is(r.status, 301); is(r.headers.location, to) }

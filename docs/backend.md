@@ -129,6 +129,7 @@ Screens are addressed behind a `#` (`/admin/#/products/12`), the server never se
 - Footer on every page, and on phones: contact details and social links, only what is filled in.
 - Bag: goods, shipping (the fixed price, once per order), total. Checkout stays closed: "Checkout opens soon".
 - A new category appears in the shop filter and the footer by itself. Empty categories are not shown.
+- `/catalogue/<version>.js` is public: it names only categories and tags that a visible product has.
 - Zero products, one product, 200 products, no photo, a very long name: the store stays in order.
 
 ## Security

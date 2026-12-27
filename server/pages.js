@@ -22,7 +22,12 @@ export function store(shop, dist) {
 
   function read() {
     const { contact, social, shipping, currency } = shop.settings()
-    data = { currency, shipping, prices: shop.prices(), categories: shop.categories().map(({ id, name }) => ({ id, name })), tags: shop.tags().map(({ id, name }) => ({ id, name })), products: shop.visible().map(({ categoryId, ...p }) => ({ ...p, kind: categoryId })) }
+    // Of categories and tags only what a visible product uses: the name of something hidden may still be a secret.
+    const goods = shop.visible(), used = (list, uses) => list.filter(({ id }) => goods.some((p) => uses(p, id))).map(({ id, name }) => ({ id, name }))
+    data = {
+      currency, shipping, prices: shop.prices(), products: goods.map(({ categoryId, ...p }) => ({ ...p, kind: categoryId })),
+      categories: used(shop.categories(), (p, id) => p.categoryId === id), tags: used(shop.tags(), (p, id) => p.tagIds.includes(id)),
+    }
     // The browser gets what it uses. "<" is written so that no text can end the script early.
     const products = data.products.map((p) => ({ slug: p.slug, name: p.name, kind: p.kind, price: p.price, text: p.text, handmade: p.handmade, customisable: p.customisable, soldOut: p.soldOut, tagIds: p.tagIds, photos: p.photos.slice(0, 1) }))
     script = `window.CEILA=${JSON.stringify({ ...data, products }).replace(/</g, '\\u003c')}`
