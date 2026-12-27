@@ -33,8 +33,9 @@ volume, then runs as `node`.
 - Every night a copy of the database goes to `/data/backups/ceila-<date>.db`, 14 are kept, and one more is made before an update of the
   database. Photos are not in it, and it lies on the same disk: for a full backup copy the whole `/data` folder somewhere else.
 - Restore: stop the container, copy the wanted file over `/data/ceila.db`, delete `/data/ceila.db-wal` and `/data/ceila.db-shm`, start it again.
-  Photos of products that were removed for good since then are missing.
-- Password lost: `npm run set-password` in the container's terminal. It asks for a new one and signs out every device.
+  Then run `npm run set-password` in the container's terminal: the copy brings back the password and the signed-in devices of its day, and
+  this ends them all. The photos belonging to the 14 nightly copies are kept; an older copy can miss some.
+- Password lost: `npm run set-password` in the container's terminal. It asks for a new one, signs out every device and forgets it.
 
 ## Where things are
 

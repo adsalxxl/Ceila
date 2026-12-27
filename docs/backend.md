@@ -143,4 +143,5 @@ Screens are addressed behind a `#` (`/admin/#/products/12`), the server never se
 - Uploaded files are decoded and written again by sharp, under names of our own; the original name is never used. Pixel limit.
 - Admin pages: CSP without inline scripts, `frame-ancestors 'none'`, `no-store`, noindex.
 - This repository is public: no passwords, no tokens, no data of the owner in it.
-- Backup of the database every night into `/data/backups`, 14 kept, also right before any migration.
+- Backup of the database every night into `/data/backups`, 14 kept, also right before any migration. Photos that belong to nothing are
+  cleared after 15 days, so that each of the 14 finds its photos.

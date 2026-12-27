@@ -177,10 +177,10 @@ export function shop(db, dir) {
     },
     editBeads: (input) => tx(db, () => { for (const [id, price] of Object.entries(input)) run('UPDATE prices SET price = ? WHERE id = ?', price, id) }),
 
-    /** Deleted products after 30 days, photos that belong to nothing after a day. */
+    /** Deleted products after 30 days, photos that belong to nothing after 15: longer than the 14 backups, so that a restored one finds its photos. */
     async tidy() {
       const photos = tx(db, () => {
-        const old = daysAgo(30), loose = daysAgo(1)
+        const old = daysAgo(30), loose = daysAgo(15)
         const gone = all('SELECT id FROM photos WHERE (product_id IS NULL AND loose_since < ?) OR product_id IN (SELECT id FROM products WHERE deleted_at < ?)', loose, old)
         for (const { id } of gone) run('DELETE FROM photos WHERE id = ?', id)
         run('DELETE FROM products WHERE deleted_at < ?', old)

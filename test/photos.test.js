@@ -36,19 +36,23 @@ test('photos: taken in, turned, made small, refused', async (t) => {
   for (const url of ['/photos/..%2Fceila.db', '/photos/../ceila.db', '/photos/', '/photos/nix.webp']) is((await s.raw('GET', url)).status, 404, url)
 })
 
-test('clearing up: products after 30 days, loose photos after a day', async (t) => {
+test('clearing up: products after 30 days, loose photos after 15', async (t) => {
   const s = await open(t), { dir } = s
-  const p = (await s.call('GET', '/products/1')).body, q = (await s.call('GET', '/products/2')).body
+  const [p, q, r] = await Promise.all([1, 2, 3].map(async (id) => (await s.call('GET', `/products/${id}`)).body))
   const loose = (await s.upload(await picture().jpeg().toBuffer())).body, young = (await s.upload(await picture().jpeg().toBuffer())).body
+  await s.call('PATCH', '/products/3', { photos: [] }) // taken off today: the backups still show them
   for (const x of [p, q]) await s.call('DELETE', `/products/${x.id}`)
   await s.close()
   const db = new DatabaseSync(join(dir, 'ceila.db')), ago = (d) => new Date(Date.now() - d * 864e5).toISOString()
   db.prepare('UPDATE products SET deleted_at = ? WHERE id = ?').run(ago(31), p.id)
   db.prepare('UPDATE products SET deleted_at = ? WHERE id = ?').run(ago(29), q.id)
-  db.prepare('UPDATE photos SET loose_since = ? WHERE id = ?').run(ago(1.1), loose.id)
+  db.prepare('UPDATE photos SET loose_since = ? WHERE id = ?').run(ago(15.1), loose.id)
+  for (const id of [young.id, r.photos[0].id]) db.prepare('UPDATE photos SET loose_since = ? WHERE id = ?').run(ago(14.9), id)
   db.close()
   const again = await open(t, { dir })
   same((await again.call('GET', '/products')).body.deleted.map((x) => x.id), [q.id])
   const there = (id) => existsSync(join(dir, 'photos', `${id}.webp`)) || existsSync(join(dir, 'photos', `${id}-600.webp`))
-  same([p.photos[0].id, loose.id, young.id, q.photos[0].id].map(there), [false, false, true, true])
+  same([p.photos[0].id, loose.id, young.id, q.photos[0].id, r.photos[0].id].map(there), [false, false, true, true, true])
+  // A form left open for two weeks can still be saved.
+  is((await again.call('PATCH', '/products/3', { photos: [{ id: young.id }] })).status, 200)
 })
