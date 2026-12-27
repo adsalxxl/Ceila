@@ -32,7 +32,7 @@ export async function deletedScreen() {
 }
 
 export async function accountScreen() {
-  const current = field({ label: A.current, type: 'password', autocomplete: 'current-password' }), next = field({ label: A.next, hint: A.nextHint, type: 'password', autocomplete: 'new-password', dir: 'ltr' })
+  const current = field({ label: A.current, type: 'password', autocomplete: 'current-password', dir: 'ltr' }), next = field({ label: A.next, hint: A.nextHint, type: 'password', autocomplete: 'new-password', dir: 'ltr' })
   const show = h('button', { class: 'show', type: 'button', 'aria-label': T.signIn.showPassword, 'aria-pressed': 'false', onclick: () => { const on = next.input.type === 'password'; next.input.type = on ? 'text' : 'password'; show.textContent = on ? T.signIn.hide : T.signIn.show; show.setAttribute('aria-pressed', on) } }, T.signIn.show)
   const wrap = h('div', { class: 'affix' }); next.input.replaceWith(wrap); wrap.append(next.input, show)
   const note = h('p', { class: 'form-note is-error', role: 'alert' }), go = h('button', { class: 'btn', type: 'submit' }, A.go)

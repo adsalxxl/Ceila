@@ -12,8 +12,6 @@ import { shopScreen } from './screens/shop.js'
 import { beadsScreen } from './screens/beads.js'
 import { moreScreen, deletedScreen, accountScreen } from './screens/more.js'
 
-document.documentElement.lang = T.lang
-document.documentElement.dir = T.dir
 history.scrollRestoration = 'manual'
 const app = document.getElementById('app')
 const logo = () => filled(WORDMARK.map(([, d]) => d), `0 0 ${WORDMARK_BOX.join(' ')}`, 'logo')
@@ -21,7 +19,7 @@ const logo = () => filled(WORDMARK.map(([, d]) => d), `0 0 ${WORDMARK_BOX.join('
 /* Signing in */
 function signInForm(onDone, { user = '', again = false } = {}) {
   const name = field({ label: T.signIn.name, value: user, name: 'username', autocomplete: 'username', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'next' })
-  const pass = field({ label: T.signIn.password, type: 'password', name: 'password', autocomplete: 'current-password', enterkeyhint: 'go' })
+  const pass = field({ label: T.signIn.password, type: 'password', name: 'password', autocomplete: 'current-password', dir: 'ltr', enterkeyhint: 'go' })
   const show = h('button', { class: 'show', type: 'button', 'aria-label': T.signIn.showPassword, 'aria-pressed': 'false', onclick: () => {
     const on = pass.input.type === 'password'
     pass.input.type = on ? 'text' : 'password'; show.textContent = on ? T.signIn.hide : T.signIn.show; show.setAttribute('aria-pressed', on); pass.input.focus()

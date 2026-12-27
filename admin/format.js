@@ -2,11 +2,12 @@
 import { T } from './texts.js'
 
 const WESTERN = { '٠': 0, '١': 1, '٢': 2, '٣': 3, '٤': 4, '٥': 5, '٦': 6, '٧': 7, '٨': 8, '٩': 9, '۰': 0, '۱': 1, '۲': 2, '۳': 3, '۴': 4, '۵': 5, '۶': 6, '۷': 7, '۸': 8, '۹': 9 }
-export const digits = (s) => String(s).replace(/[٠-٩۰-۹]/g, (c) => WESTERN[c])
+/** Arabic digits and signs to those of prices and phone numbers, one for one. */
+export const digits = (s) => String(s).replace(/[٠-٩۰-۹]/g, (c) => WESTERN[c]).replace(/٫/g, '.').replace(/[٬،]/g, ',')
 
 /** "24,50", "$ 24.5", "٢٤٫٥", "1,250.00" to a number; null when it is not a price. */
 export function readPrice(text) {
-  let s = digits(text).replace(/[\s\u00a0\u200e\u200f'’]/g, '').replace(/٫/g, '.').replace(/٬/g, '').replace(/^[^\d.,-]+|[^\d.,]+$/g, '')
+  let s = digits(text).replace(/[\s\u00a0\u200e\u200f'’]/g, '').replace(/^[^\d.,-]+|[^\d.,]+$/g, '')
   if (!s) return null
   const comma = s.lastIndexOf(','), dot = s.lastIndexOf('.')
   // The last sign with one or two digits behind it is the decimal sign, every other one groups thousands.
@@ -56,4 +57,7 @@ export function socialLink(net, text) {
   try { show = decodeURI(show) } catch { /* shown as it is */ }
   return { url, show }
 }
-export const plain = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+/** For finding: small letters, no accents, no short vowels or tatweel, and the letters that people write either way as one. */
+export const plain = (s) => digits(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u0640\u200c-\u200f]/g, '').replace(/ٱ/g, 'ا').replace(/[ىی]/g, 'ي').replace(/ة/g, 'ه').replace(/ک/g, 'ك')
+/** For "is there already": the same name in any case. */
+export const same = (a, b) => a.trim().normalize('NFKC').toLowerCase() === b.trim().normalize('NFKC').toLowerCase()

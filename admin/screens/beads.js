@@ -15,7 +15,7 @@ export async function beadsScreen() {
   await Promise.all([load('products'), (async () => { shop.beads = await api('GET', '/beads') })()])
   const F = {}
   const line = (group, x) => {
-    const f = F[`${group}.${x.id}`] = field({ label: x.name, inputmode: 'decimal', autocomplete: 'off', enterkeyhint: 'next', cls: 'is-price is-line', 'aria-label': B.priceOf(x.name), ...(signFirst() ? { before: sign() } : { after: sign() }) })
+    const f = F[`${group}.${x.id}`] = field({ label: x.name, latin: true, inputmode: 'decimal', autocomplete: 'off', enterkeyhint: 'next', cls: 'is-price is-line', 'aria-label': B.priceOf(x.name), ...(signFirst() ? { before: sign() } : { after: sign() }) })
     const src = group === 'bases' ? `/studio/small/kind-${x.id}.webp` : LOOK[x.id] && `/studio/sprites/${LOOK[x.id]}.webp`
     f.el.prepend(h('span', { class: `bead${group === 'bases' ? ' is-base' : ''}`, 'aria-hidden': 'true' }, src && h('img', { src, alt: '', loading: 'lazy' })))
     return f.el

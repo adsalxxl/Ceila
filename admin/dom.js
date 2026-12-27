@@ -1,4 +1,6 @@
 // Small helpers to build the page. Text always goes in as text, never as HTML.
+import { FROM, UNTIL } from './texts.js'
+
 const SVG = 'http://www.w3.org/2000/svg'
 
 export function h(tag, props, ...kids) {
@@ -9,15 +11,22 @@ export function h(tag, props, ...kids) {
     if (k.startsWith('on')) el.addEventListener(k.slice(2), v)
     else if (k === 'data') Object.assign(el.dataset, v)
     else if (k === 'value' || k === 'checked' || k === 'disabled' || k === 'open' || k === 'hidden') el[k] = v
-    else el.setAttribute(k, v === true ? '' : v)
+    else el.setAttribute(k, v === true ? '' : typeof v === 'string' ? v.replaceAll(FROM, '').replaceAll(UNTIL, '') : v)
   }
   add(el, kids)
   return el
 }
 export function add(el, kids) {
-  for (const k of [kids].flat(4)) if (k !== undefined && k !== null && k !== false && k !== '') el.append(k instanceof Node ? k : String(k))
+  for (const k of [kids].flat(4)) if (k !== undefined && k !== null && k !== false && k !== '') el.append(...(k instanceof Node ? [k] : words(String(k))))
   return el
 }
+/** Names marked in texts.js stand in <bdi>. */
+const words = (s) => s.split(FROM).flatMap((part, i) => {
+  if (!i) return part ? [part] : []
+  const [name, rest] = part.split(UNTIL), b = document.createElement('bdi')
+  b.textContent = name
+  return rest ? [b, rest] : [b]
+})
 export const fill = (el, ...kids) => { el.replaceChildren(); return add(el, kids) }
 
 // One family of icons, drawn like those of the store: 24 px, one stroke.

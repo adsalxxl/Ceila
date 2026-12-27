@@ -1,6 +1,7 @@
 // The parts every screen is made of.
 import { h, add, fill, icon, uid, wide, calm } from './dom.js'
 import { T } from './texts.js'
+import { digits } from './format.js'
 
 /* Messages */
 let timer
@@ -9,7 +10,7 @@ export function toast(text, { action, label, href, error = false, stay = 0 } = {
   clearTimeout(timer)
   const close = () => { clearTimeout(timer); t.remove() }
   const t = h('div', { class: `toast${error ? ' is-error' : ''}` },
-    error && icon('alert', 22), h('p', { dir: 'auto' }, text),
+    error && icon('alert', 22), h('p', {}, text),
     href && h('a', { class: 'toast-do', href, target: '_blank', rel: 'noopener' }, label, h('span', { class: 'sr' }, ' ' + T.common.newTab)),
     action && h('button', { class: 'toast-do', type: 'button', onclick: () => { close(); action() } }, label),
     h('button', { class: 'round', type: 'button', 'aria-label': T.common.close, onclick: close }, icon('close', 20)))
@@ -42,15 +43,15 @@ export function openDialog(cls, build, { label, locked = false, near } = {}) {
     document.body.append(d)
     d.showModal()
     if (near && wide()) {
-      const r = near.getBoundingClientRect(), b = d.getBoundingClientRect(), rtl = document.dir === 'rtl'
+      const r = near.getBoundingClientRect(), b = d.getBoundingClientRect()
       d.style.top = `${Math.max(12, Math.min(r.bottom + 6, innerHeight - b.height - 12))}px`
-      d.style.left = `${Math.max(12, Math.min(rtl ? r.left : r.right - b.width, innerWidth - b.width - 12))}px`
+      d.style.left = `${Math.max(12, Math.min(r.right - b.width, innerWidth - b.width - 12))}px`
       d.classList.add('is-near')
     }
   })
 }
 export const ask = ({ title, text, yes, no = T.common.cancel, danger = false }) => openDialog('sheet ask', (close) => [
-  h('h2', { dir: 'auto' }, title), text && h('p', { dir: 'auto' }, text),
+  h('h2', {}, title), text && h('p', {}, text),
   h('div', { class: 'ask-do' }, h('button', { class: 'btn is-quiet', type: 'button', autofocus: true, onclick: () => close(false) }, no), yes && h('button', { class: `btn${danger ? ' is-danger' : ''}`, type: 'button', onclick: () => close(true) }, yes)),
 ], { label: title })
 /** A list of things to do with something: from below on a phone, beside the button on a computer. */
@@ -62,9 +63,17 @@ export const menu = (label, head, items, near) => openDialog('sheet menu', (clos
 ], { label, near })
 
 /* Fields */
+/** Arabic and Persian digits become 0 to 9 while they are typed, the cursor stays where it is. */
+function toLatin(input) {
+  const now = digits(input.value)
+  if (now === input.value) return
+  const { selectionStart: a, selectionEnd: b } = input
+  input.value = now; input.setSelectionRange(a, b)
+}
 /** One labelled field: { el, input, error(text), value }. */
-export function field({ label, hint, type = 'text', value = '', rows, before, after, cls = '', id = uid(), max, counter, optional, ...rest }) {
+export function field({ label, hint, type = 'text', value = '', rows, before, after, cls = '', id = uid(), max, counter, latin, ...rest }) {
   const hid = `${id}-hint`, eid = `${id}-error`
+  if (latin) rest.dir = 'ltr'
   const input = rows ? h('textarea', { id, rows, dir: 'auto', maxlength: max, ...rest }) : h('input', { id, type, dir: 'auto', maxlength: max, ...rest })
   input.value = value
   const err = h('p', { class: 'wrong', id: eid }), tip = hint && h('p', { class: 'hint', id: hid }, hint)
@@ -85,7 +94,7 @@ export function field({ label, hint, type = 'text', value = '', rows, before, af
       describe(!!text)
     },
   }
-  input.addEventListener('input', () => { count(); f.error('') })
+  input.addEventListener('input', () => { if (latin) toLatin(input); count(); f.error('') })
   return f
 }
 /** A box to tick with a sentence: { el, input }. */

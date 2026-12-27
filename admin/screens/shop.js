@@ -9,14 +9,14 @@ import { money, readPrice, writePrice, sign, signFirst, socialLink, useCurrency,
 const S = T.shop
 const NETS = Object.keys(S.networks)
 const COMMON = ['USD', 'EUR', 'GBP', 'SYP', 'TRY', 'AED', 'SAR', 'QAR', 'KWD', 'JOD', 'LBP', 'EGP']
-const names = new Intl.DisplayNames([T.lang], { type: 'currency' })
+const names = new Intl.DisplayNames(['en'], { type: 'currency' })
 const option = (c) => { let n = c; try { n = names.of(c) } catch { /* the code will do */ } return [c, `${n} (${c})`] }
 
 export async function shopScreen() {
   await load('settings')
   const F = {}
   const c = (k, more = {}) => (F[`contact.${k}`] = field({ label: S[k], hint: S[`${k}Hint`], max: 200, ...more }))
-  c('email', { type: 'email', inputmode: 'email', autocomplete: 'off', autocapitalize: 'none', dir: 'ltr' }); c('phone', { type: 'tel', inputmode: 'tel', autocomplete: 'off', dir: 'ltr' }); c('whatsapp', { type: 'tel', inputmode: 'tel', autocomplete: 'off', dir: 'ltr' })
+  c('email', { type: 'email', inputmode: 'email', autocomplete: 'off', autocapitalize: 'none', dir: 'ltr' }); c('phone', { type: 'tel', latin: true, inputmode: 'tel', autocomplete: 'off', dir: 'ltr' }); c('whatsapp', { type: 'tel', latin: true, inputmode: 'tel', autocomplete: 'off', dir: 'ltr' })
   c('address', { rows: 2 }); c('hours', { rows: 2 })
 
   const tests = {}
@@ -27,7 +27,7 @@ export async function shopScreen() {
   const paintLinks = () => { for (const n of NETS) { const l = socialLink(n, F[`social.${n}`].value); fill(tests[n], l && h('a', { class: 'link', href: l.url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${S.test(S.networks[n])} ${T.common.newTab}` }, h('span', { dir: 'ltr' }, l.show), icon('out', 16))) } }
 
   const mode = Object.fromEntries(['fixed', 'free', 'open'].map((m) => [m, tick({ type: 'radio', name: 'shipping', value: m, label: S[m] })]))
-  const cost = F['shipping.price'] = field({ label: S.shippingPrice, inputmode: 'decimal', autocomplete: 'off', cls: 'is-price', before: ' ', after: ' ' })
+  const cost = F['shipping.price'] = field({ label: S.shippingPrice, latin: true, inputmode: 'decimal', autocomplete: 'off', cls: 'is-price', before: ' ', after: ' ' })
   const [before, after] = cost.el.querySelectorAll('.affix-sign')
   const note = F['shipping.note'] = field({ label: S.note, hint: S.noteHint, max: 160, autocomplete: 'off' })
   const bag = h('dl', { class: 'bag' })

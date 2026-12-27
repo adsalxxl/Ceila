@@ -3,7 +3,7 @@ import { h, fill, icon, uid } from '../dom.js'
 import { T } from '../texts.js'
 import { api, shop, load, keep, drafts } from '../api.js'
 import { toast, field, tick, choose, saveBar, showErrors, openDialog } from '../ui.js'
-import { money, readPrice, writePrice, sign, signFirst, plain } from '../format.js'
+import { money, readPrice, writePrice, sign, signFirst, plain, same } from '../format.js'
 import { photoField } from '../photos.js'
 import { card } from '../card.js'
 import { setGuard, goBack, redraw } from '../main.js'
@@ -18,12 +18,12 @@ function tagField(chosen, onChange) {
   let has = [...chosen]
   const id = uid('tags'), live = h('p', { class: 'sr', role: 'status' }), chips = h('ul', { class: 'chips' }), offers = h('div', { class: 'offers' })
   const input = h('input', { id, type: 'text', maxlength: 40, dir: 'auto', autocomplete: 'off', autocapitalize: 'sentences', enterkeyhint: 'done', placeholder: P.tagsPlaceholder, 'aria-describedby': `${id}-hint` })
-  const known = (name) => shop.tags.find((t) => plain(t.name) === plain(name))
+  const known = (name) => shop.tags.find((t) => same(t.name, name))
   const put = (name) => {
     name = name.trim().replace(/\s+/g, ' ')
     if (!name) return
     const t = known(name)
-    if (!has.some((x) => plain(x.name) === plain(name))) { has.push(t ? { id: t.id, name: t.name } : { id: null, name }); live.textContent = P.tagAdded(name) }
+    if (!has.some((x) => same(x.name, name))) { has.push(t ? { id: t.id, name: t.name } : { id: null, name }); live.textContent = P.tagAdded(name) }
     input.value = ''; paint(); onChange()
   }
   const off = (x) => { has = has.filter((y) => y !== x); live.textContent = P.tagRemoved(x.name); paint(); onChange(); input.focus({ preventScroll: true }) }
@@ -33,11 +33,11 @@ function tagField(chosen, onChange) {
   })
   input.addEventListener('input', () => { if (/[,،]/.test(input.value)) { const parts = input.value.split(/[,،]/); const rest = parts.pop(); parts.forEach(put); input.value = rest } paint(); onChange() })
   function paint() {
-    const q = plain(input.value.trim()), free = shop.tags.filter((t) => !has.some((x) => x.id === t.id || plain(x.name) === plain(t.name)))
+    const q = plain(input.value.trim()), free = shop.tags.filter((t) => !has.some((x) => x.id === t.id || same(x.name, t.name)))
     fill(chips, has.map((x) => h('li', {}, h('button', { class: 'chip is-on', type: 'button', 'aria-label': P.removeTag(x.name), onclick: () => off(x) }, h('span', { dir: 'auto' }, x.name), icon('close', 16)))))
     chips.hidden = !has.length
     const fits = q ? free.filter((t) => plain(t.name).includes(q)) : [...free].sort((a, b) => b.count - a.count)
-    const exact = q && (known(q) || has.some((x) => plain(x.name) === q))
+    const exact = q && (known(input.value) || has.some((x) => same(x.name, input.value)))
     fill(offers, q && !exact && h('button', { class: 'chip is-new', type: 'button', onclick: () => { put(input.value); input.focus({ preventScroll: true }) } }, icon('plus', 16), h('span', { dir: 'auto' }, shop.tags.length ? P.addNewTag(input.value.trim()) : P.addTag(input.value.trim()))),
       fits.slice(0, 12).map((t) => h('button', { class: 'chip', type: 'button', onclick: () => put(t.name) }, icon('plus', 16), h('span', { dir: 'auto' }, t.name))))
   }
@@ -209,7 +209,7 @@ export async function productScreen({ id }) {
     for (const k of TEXTS) texts[k].value = d[k] || ''
     price.value = d.price || ''; categories(shop.categories.some((c) => c.id === d.categoryId) ? d.categoryId : p.categoryId); lastCategory = category.select.value
     for (const k of FLAGS) flags[k].input.checked = !!d[k]
-    tags.set((d.tags || []).map((t) => shop.tags.find((x) => plain(x.name) === plain(t.name)) || { id: null, name: t.name })); tags.input.value = d.typed || ''
+    tags.set((d.tags || []).map((t) => shop.tags.find((x) => same(x.name, t.name)) || { id: null, name: t.name })); tags.input.value = d.typed || ''
     photos.set(d.photos || [])
     fill(draftNote, h('div', { class: 'note' }, h('p', {}, P.draft), h('button', { class: 'link', type: 'button', onclick: () => { drafts.drop(key); saved = true; redraw() } }, P.draftNew)))
   } else if (d) drafts.drop(key)
