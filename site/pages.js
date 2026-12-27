@@ -166,7 +166,7 @@ function product(p) {
   </div>
   <form class="buy" data-buy novalidate>
     <h1${auto(p.name)}>${esc(p.name)}</h1>
-    <p class="buy-price"><span data-price>${money(p.price)}</span>${mark(p)}${p.out ? `<span class="gone">${T.shop.soldOut}</span>` : ''}</p>
+    <div class="buy-price">${p.onSale ? priceTag({ was: money(p.price), now: money(p.now), until: p.sale.until ? until(p.sale.until, today) : '', large: true }) : `<span data-now>${money(p.price)}</span>`}${mark(p)}${!p.out && p.left ? `<span class="gone">${T.product.left(p.left)}</span>` : ''}</div>
     ${p.text ? `<p class="buy-text"${auto(p.text)}>${esc(p.text)}</p>` : ''}
     ${p.customisable ? `<div class="buy-yours" id="your-name">
       <div class="buy-strand" data-strand aria-hidden="true"></div>

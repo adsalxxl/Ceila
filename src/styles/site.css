@@ -111,7 +111,7 @@ p { text-wrap: pretty; }
 @media (min-width: 700px) { .goods { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .goods { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .goods > .card { margin-block-end: var(--shelf); }
-.goods > .item { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
+.goods > .item { display: grid; grid-row: span 3; grid-template: subgrid / minmax(0, 1fr); row-gap: 0; }
 .card-top { position: relative; }
 .item-name { display: block; padding: 0.95rem 0.45rem 0; font: 400 1.375rem / 1.18 var(--display); color: var(--berry); text-wrap: balance; }
 .item-name a { text-decoration: none; }
@@ -137,7 +137,7 @@ html:not(.is-pointing) .shot .is-second { display: none; } /* not loaded before 
 .item:focus-within .is-second { opacity: 1; }
 @media (hover: none) { .shot .is-second { display: none; } }
 /* Beside a button the tag has two lines, always */
-@media (min-width: 560px) and (max-width: 699.9px), (min-width: 860px) and (max-width: 1099.9px), (min-width: 1280px) { .goods .ptag-paper { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; line-height: 1.22; } }
+@media (min-width: 560px) and (max-width: 699.9px), (min-width: 860px) and (max-width: 1099.9px), (min-width: 1280px) { .goods .ptag-paper { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; line-height: 1.22; } .goods .item-row { flex-wrap: wrap; } .goods .is-long { font-size: 1.0625rem; } .goods .item-row:has(.is-long) { column-gap: 0.5rem; } .goods .item-row:has(.is-long) .item-add { padding-inline: 0.95rem; } }
 /* Narrow cards: the button gets a line of its own, as wide as the card */
 @media (max-width: 559.9px), (min-width: 700px) and (max-width: 859.9px), (min-width: 1100px) and (max-width: 1279.9px) {
   .goods .item-row { flex-direction: column; align-items: stretch; padding-inline: 0; }
