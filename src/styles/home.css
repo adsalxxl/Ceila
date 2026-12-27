@@ -8,7 +8,7 @@
 
 /* The lead: one piece as large as four */
 .has-lead .item:first-child { grid-column: span 2; }
-.has-lead .item:last-child { display: none; }
+.has-lead .item:nth-child(6) { display: none; }
 @media (min-width: 700px) {
   .has-lead .item:first-child { grid-row: span 8; }
   .has-lead .item:first-child .card-top { grid-row: span 5; }
@@ -16,7 +16,14 @@
   .has-lead .item:first-child .item-name { font-size: clamp(1.75rem, 1.2rem + 1.3vw, 2.375rem); }
   .has-lead .item:first-child .item-row { flex-direction: row; align-items: center; justify-content: space-between; }
 }
-@media (min-width: 700px) and (max-width: 1099.9px) { .has-lead .item:last-child { display: grid; } }
+@media (min-width: 700px) and (max-width: 1099.9px) { .has-lead .item:nth-child(6) { display: grid; } }
+
+/* Fewer than five: the lead is as tall as the one row beside it; all alone it needs a shape of its own. */
+@media (min-width: 700px) {
+  .has-lead:is([data-n='1'], [data-n='2'], [data-n='3']) .item:first-child { grid-row: span 4; }
+  .has-lead:is([data-n='1'], [data-n='2'], [data-n='3']) .item:first-child .card-top { grid-row: span 1; }
+  .has-lead[data-n='1'] .item:first-child .shot { aspect-ratio: 5 / 4; }
+}
 
 /* Made by hand */
 .hand { display: grid; gap: 1.5rem var(--gap); }

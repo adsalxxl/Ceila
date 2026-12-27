@@ -78,3 +78,9 @@
 .is-small ~ .closer .closer-in { display: grid; place-items: center; }
 .is-small ~ .closer img { inline-size: 800px; }
 .closer .head-btn { position: fixed; z-index: 1; inset-block-start: 0.75rem; inset-inline-end: 0.75rem; background: var(--pearl); margin: 0; }
+
+.buy-price .gone { padding: 0.2rem 0.8rem; border-radius: 99px; background: var(--blush); }
+.buy-text { white-space: pre-line; }
+.buy-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.buy-tags a { display: inline-flex; align-items: center; justify-content: center; min-block-size: 2.75rem; min-inline-size: 2.75rem; padding-inline: 1.05rem; border-radius: 99px; background: var(--pearl); font-size: 1rem; text-decoration: none; }
+.buy-tags a:hover { background: var(--blush); }

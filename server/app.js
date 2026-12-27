@@ -8,6 +8,7 @@ import Fastify from 'fastify'
 import { api } from './api.js'
 import { firstOwner, sessions, tries } from './auth.js'
 import { nightlyBackup, openDb } from './db.js'
+import { pages, store as openStore } from './pages.js'
 import { Problem } from './problem.js'
 import { seed } from './seed.js'
 import { shop as openShop } from './shop.js'
@@ -22,7 +23,7 @@ export async function buildApp({ dir, dist = join(root, 'dist'), owner = {}, sec
   app.addHook('onClose', async () => db.close())
   await seed(db, dir, join(dist, 'studio/products'))
   await firstOwner(db, owner, app.log)
-  const shop = openShop(db, dir)
+  const shop = openShop(db, dir), store = openStore(shop, dist)
 
   // Backups and clearing up: looked at every hour.
   const housekeeping = async () => {
@@ -54,7 +55,10 @@ export async function buildApp({ dir, dist = join(root, 'dist'), owner = {}, sec
   })
 
   app.get('/healthz', async (req, reply) => { db.prepare('SELECT 1').get(); return reply.header('cache-control', 'no-store').send({ ok: true }) })
-  await app.register(api, { prefix: '/api/admin', shop, dir, trustCf, sessions: sessions(db, { secure }), tries: tries(), changed: () => {} })
+  await app.register(api, { prefix: '/api/admin', shop, dir, trustCf, sessions: sessions(db, { secure }), tries: tries(), changed: store.forget })
+
+  const lost = await pages(app, { store })
+  app.setNotFoundHandler((req, reply) => (/^\/(api|admin|photos)\//.test(req.url) || !['GET', 'HEAD'].includes(req.method) ? reply.code(404).send({ error: { code: 'not_found', message: 'There is nothing at this address.' } }) : lost(req, reply)))
 
   await app.register(statics, {
     root: join(dir, 'photos'), prefix: '/photos/', index: false, cacheControl: false,
@@ -64,6 +68,11 @@ export async function buildApp({ dir, dist = join(root, 'dist'), owner = {}, sec
   const adminFiles = { decorateReply: false, cacheControl: false, setHeaders: (reply) => reply.headers(adminHeaders) }
   await app.register(statics, { ...adminFiles, root: join(root, 'admin'), prefix: '/admin/' })
   await app.register(statics, { ...adminFiles, root: join(dist, 'admin-shared'), prefix: '/admin/shared/', index: false })
+  // Only files with a fingerprint in their name are kept for long; everything else is checked again each time.
+  await app.register(statics, {
+    root: dist, prefix: '/', index: false, decorateReply: false, cacheControl: false, redirect: false,
+    setHeaders: (reply, path) => reply.header('cache-control', path.startsWith(join(dist, 'assets')) ? KEEP : 'no-cache'),
+  })
   app.get('/admin', async (req, reply) => reply.redirect('/admin/', 301))
   return app
 }

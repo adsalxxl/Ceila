@@ -1,5 +1,13 @@
 import { T } from '../src/texts.js'
 import { WORDMARK, WORDMARK_BOX } from '../src/lib/wordmark.js'
+import { products, categories } from '../src/lib/catalogue.js'
+import { networks } from './networks.js'
+
+// What the server knows and the templates need: the built files (server/files.js), the address of the catalogue, the contact details.
+let site
+export const about = (given) => { site = given }
+/** Empty categories are not shown. */
+export const kinds = () => categories.filter((c) => products.some((p) => p.kind === c.id))
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 
@@ -18,6 +26,8 @@ export const icon = {
   close: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m5.5 5.5 13 13m0-13-13 13"/></svg>',
   leaf: '<svg class="leaf" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.6 3.2C12 3.300 5.200 6.200 4.200 12.500c-.4 2.400.2 4.200 1.100 5.500l-2 2.700 1.500 1.100 2-2.700c1.600.7 3.700.9 5.900.1 6-2.100 8.300-8.500 7.900-16zM8 16.200l-.9-.6C9.600 12 12.500 9.300 16.200 7.300 13 10 10.300 12.800 8 16.200z"/></svg>',
 }
+
+const FONTS = ['@fontsource/dm-serif-display/files/dm-serif-display-latin-400-normal.woff2', '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2'].map((f) => `node_modules/${f}`)
 
 export function layout({ path, title, description, body, page, footer = true, preload = '', styles = [] }) {
   return `<!doctype html>
@@ -39,13 +49,12 @@ ${ROBOTS}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
-<link rel="preload" href="/node_modules/@fontsource/dm-serif-display/files/dm-serif-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+${FONTS.map((f) => `<link rel="preload" href="${site.file(f)}" as="font" type="font/woff2" crossorigin>`).join('')}
 ${preload}
-<link rel="stylesheet" href="/src/styles/site.css">
-<link rel="stylesheet" href="/src/styles/header.css">
-${styles.map((f) => `<link rel="stylesheet" href="/src/styles/${f}.css">`).join('')}
-<script type="module" src="/src/pages/${page}.js"></script>
+${['site', 'header', ...styles].map((f) => `<link rel="stylesheet" href="${site.file(`src/styles/${f}.css`)}">`).join('')}
+<script defer src="${site.catalogue}"></script>
+${site.imports(`src/pages/${page}.js`).map((f) => `<link rel="modulepreload" crossorigin href="${f}">`).join('')}
+<script type="module" crossorigin src="${site.file(`src/pages/${page}.js`)}"></script>
 </head>
 <body data-page="${page}">
 <a class="skip" href="#content">${T.nav.skip}</a>
@@ -83,13 +92,26 @@ ${footer ? foot() : ''}
 </html>`
 }
 
+/** How to reach the shop: only what the owner has filled in. */
+function reach() {
+  const { contact: c, social } = site
+  const digits = (n) => n.replace(/\D/g, '')
+  const lines = [
+    c.email && `<a href="mailto:${esc(encodeURI(c.email))}">${esc(c.email)}</a>`,
+    c.phone && `<a href="tel:+${digits(c.phone)}" aria-label="${T.footer.phone} ${esc(c.phone)}">${esc(c.phone)}</a>`,
+    c.whatsapp && `<a href="https://wa.me/${digits(c.whatsapp)}" rel="noopener">${T.footer.whatsapp} ${esc(c.whatsapp)}</a>`,
+    ...[c.address, c.hours].map((t) => t && `<span dir="auto">${esc(t)}</span>`),
+  ].filter(Boolean)
+  const links = networks.filter((n) => social[n.id]).map((n) => `<li><a href="${esc(social[n.id])}" rel="noopener" aria-label="${n.name}" title="${n.name}">${n.icon}</a></li>`)
+  return `${lines.length ? `<address class="foot-reach" aria-label="${T.footer.contact}">${lines.join('')}</address>` : ''}${links.length ? `<ul class="foot-social" aria-label="${T.footer.social}">${links.join('')}</ul>` : ''}`
+}
 const foot = () => {
-  const link = (href, text) => `<li><a href="${href}">${text}</a></li>`
-  const kind = (k) => link(`/shop/?kind=${k}`, T.shop.kinds[k])
+  const link = (href, text, own) => `<li><a href="${href}"${own ? ' dir="auto"' : ''}>${text}</a></li>`
+  const list = kinds().map((c) => link(`/shop/?kind=${c.id}`, esc(c.name), true)), half = Math.ceil(list.length / 2)
   return `<footer class="foot">
-  <div class="foot-about"><a class="foot-logo" href="/" aria-label="${T.nav.home}">${logo('foot-mark')}</a><p>${T.footer.about}</p></div>
-  <ul>${['bag-charm', 'necklace', 'bracelet'].map(kind).join('')}</ul>
-  <ul>${['earrings', 'phone-strap', 'home'].map(kind).join('')}</ul>
+  <div class="foot-about"><a class="foot-logo" href="/" aria-label="${T.nav.home}">${logo('foot-mark')}</a><p>${T.footer.about}</p>${reach()}</div>
+  <ul>${list.slice(0, half).join('')}</ul>
+  <ul>${list.slice(half).join('')}</ul>
   <ul>${link('/shop/', T.footer.shop)}${link('/make/', T.footer.make)}${link('/shop/?handmade=1', T.shop.handmade)}</ul>
 </footer>`
 }

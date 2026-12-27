@@ -1,4 +1,4 @@
-// Every word on the site that is not a product. Products live in src/data/products.json.
+// Every word on the site that the owner does not write herself: products, categories, tags and contact come from the database.
 export const T = {
   siteName: 'Ceila',
   lang: 'en',
@@ -36,11 +36,14 @@ export const T = {
     from: (price) => `From ${price}`,
     metaTitle: 'Shop accessories, Ceila',
     description: 'Bag charms, necklaces, bracelets, earrings, phone straps and pieces for the home. Ready-made, handmade or made to your name.',
-    kinds: { all: 'Everything', 'bag-charm': 'Bag charms', necklace: 'Necklaces', bracelet: 'Bracelets', earrings: 'Earrings', 'phone-strap': 'Phone straps', home: 'For the home' },
+    all: 'Everything',
     kindLabel: 'Kind',
     onlyLabel: 'Show only',
     handmade: 'Handmade',
     customisable: 'Customisable',
+    tag: 'Tag',
+    anyTag: 'Any tag',
+    soldOut: 'Sold out',
     sort: 'Sort by',
     sorts: { chosen: 'In our order', low: 'Lowest price first', high: 'Highest price first' },
     count: (n) => (n === 1 ? '1 piece' : `${n} pieces`),
@@ -75,8 +78,9 @@ export const T = {
     handmade: 'Handmade',
     customisable: 'Yours to change',
     related: 'Goes well with',
+    tags: 'Tags',
     view: (name, i) => (i ? `${name}, second view` : name),
-    description: (p) => `${p.name}. ${p.text}`,
+    description: (p) => `${p.name}. ${p.text || p.brief}`.replace(/\s+/g, ' ').trim(),
   },
 
   make: {
@@ -125,6 +129,11 @@ export const T = {
     emptyText: 'Find something finished in the shop, or string a piece yourself.',
     shop: 'Go to the shop',
     make: 'Make yours',
+    goods: 'Goods',
+    shipping: 'Shipping',
+    free: 'Free',
+    later: 'Shipping is added later.',
+    soldOut: 'Sold out, not counted',
     total: 'Total',
     checkout: 'Checkout opens soon',
     note: 'Your bag stays here on this device until then.',
@@ -141,7 +150,7 @@ export const T = {
     count: (n) => (n === 1 ? '1 piece' : `${n} pieces`),
   },
 
-  footer: { shop: 'Shop', make: 'Make yours', about: 'Accessories for women, ready to wear, made by hand or strung to your own design.', top: 'Back to top' },
+  footer: { shop: 'Shop', make: 'Make yours', about: 'Accessories for women, ready to wear, made by hand or strung to your own design.', top: 'Back to top', contact: 'Contact', social: 'Ceila elsewhere', phone: 'Phone', whatsapp: 'WhatsApp' },
 
   notFound: { title: 'This one slipped off the strand', text: 'The page you were looking for is not here. These are.', shop: 'Go to the shop', make: 'Make yours', meta: 'Page not found, Ceila' },
 

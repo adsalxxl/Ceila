@@ -1,16 +1,21 @@
-import data from '../data/products.json' with { type: 'json' }
+// What the shop sells, as it stands in the database. On the server fill() is called before a page is written; in the browser the
+// page loads /catalogue/<version>.js first (see site/layout.js), which leaves the same data in window.CEILA.
+import { setPrices } from './pieces.js'
 
-export const products = data.products
-export const bySlug = Object.fromEntries(products.map((p) => [p.slug, p]))
+export let products = [], categories = [], tags = [], bySlug = {}
+export let shipping = { price: null, note: '' }
+let whole, cents
 
-const whole = new Intl.NumberFormat('en-US', { style: 'currency', currency: data.currency, maximumFractionDigits: 0 })
-const cents = new Intl.NumberFormat('en-US', { style: 'currency', currency: data.currency })
-export const money = (n) => (Number.isInteger(n) ? whole : cents).format(n)
+export function fill(data) {
+  ({ products, categories, tags, shipping } = data)
+  bySlug = Object.fromEntries(products.map((p) => [p.slug, p]))
+  setPrices(data.prices)
+  const format = (digits) => new Intl.NumberFormat('en-US', { style: 'currency', currency: data.currency, minimumFractionDigits: digits, maximumFractionDigits: digits })
+  whole = format(0)
+  cents = format(2)
+}
+if (typeof window !== 'undefined') fill(window.CEILA)
 
-// Which photographs exist: written by vite.config.js from public/studio/products.
-const stills = () => (typeof __STILLS__ === 'undefined' ? globalThis.__STILLS__ : __STILLS__) || []
-
-/** A photograph on the table, 4:5: { src, small (600 wide), width, height }, or null while it is not taken yet. */
-export const shot = (name, small = false) => (stills().includes(`${name}.webp`) ? { src: `/studio/products/${name}.webp`, small: `/studio/small/${name}.webp`, width: small ? 800 : 1200, height: small ? 1000 : 1500 } : null)
-/** All pictures of a product, the main one first. */
-export const pictures = (p) => [1, 2].map((n) => shot(`${p.slug}-${n}`, p.image === 'photo')).filter(Boolean)
+export const money = (n) => { const r = Math.round(n * 100) / 100; return (Number.isInteger(r) ? whole : cents).format(r) }
+/** The owner says which point of a photograph stays in view; the middle needs no words. */
+export const focus = (im) => (im.x === 50 && im.y === 50 ? '' : ` style="object-position:${im.x}% ${im.y}%"`)

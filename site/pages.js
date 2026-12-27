@@ -1,43 +1,50 @@
 import { T } from '../src/texts.js'
-import { products, pictures, shot, money, bySlug } from '../src/lib/catalogue.js'
+import { products, tags, money, focus } from '../src/lib/catalogue.js'
 import { PIECES, BASES } from '../src/lib/pieces.js'
 import { fromProduct, starter } from '../src/lib/design.js'
 import { flatStrand } from '../src/lib/flat.js'
 import { pieceFigure } from '../src/lib/figure.js'
-import { layout, esc, icon } from './layout.js'
+import { layout, kinds, esc, icon } from './layout.js'
 import { heroSection, heroPreload } from './hero.js'
 import { nameBeads } from '../src/lib/figure.js'
 
 const LEAF = icon.leaf.replace('width="20" height="20"', 'width="17" height="17"')
 const mark = (p) => (p.handmade ? `<span class="made">${LEAF}${T.product.handmade}</span>` : '')
 const price = (p) => (p.customisable ? T.shop.from(money(p.price)) : money(p.price))
-const img = (im, alt = '', { eager = false, cls = '', sizes = '' } = {}) => (im ? `<img${cls ? ` class="${cls}"` : ''} src="${im.src}" width="${im.width}" height="${im.height}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${sizes ? ` srcset="${im.small} 600w, ${im.src} ${im.width}w" sizes="${sizes}"` : ''}>` : '')
+// A wide photograph loses its sides in the 4:5 frame: only what is left counts for the browser's choice between the two files.
+const usable = (w, im) => Math.round(Math.min(w, im.width) * Math.min(1, (0.8 * im.height) / im.width)) || 1
+const img = (im, alt = '', { eager = false, cls = '', sizes = '' } = {}) => (im ? `<img${cls ? ` class="${cls}"` : ''} src="${im.url}" width="${im.width}" height="${im.height}" alt="${esc(alt)}"${focus(im)}${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${sizes && im.width > 600 ? ` srcset="${im.small} ${usable(600, im)}w, ${im.url} ${usable(im.width, im)}w" sizes="${sizes}"` : ''}>` : '')
 const BAG = icon.bag ? icon.bag.replace(/width="\d+" height="\d+"/, 'width="19" height="19"') : ''
 const COLUMN = '(min-width: 1100px) 23vw, (min-width: 700px) 31vw, 47vw', HALF = '(min-width: 700px) 46vw, 94vw'
 
 const unbroken = (s) => esc(s).replace(/gold-tone/gi, '<span class="whole">$&</span>')
 /** The one thing to do with a piece: into the bag, or to where she puts her name on it. */
-const buy = (p) => (p.customisable
+const buy = (p) => (p.soldOut ? `<button class="item-add btn" type="button" disabled>${T.shop.soldOut}</button>` : p.customisable
   ? `<a class="item-add btn" href="/product/${p.slug}/#your-name" aria-label="${esc(T.product.makeThis(p.name))}">${T.product.make}</a>`
   : `<button class="item-add btn" type="button" data-add-slug="${p.slug}" aria-label="${esc(T.product.addThis(p.name))}">${BAG}<span>${T.product.add}</span></button>`)
 
 /** One piece in the grid: see .goods in site.css. */
 const item = (p, { eager = false, sizes = COLUMN } = {}) => {
-  const [a, b] = pictures(p)
-  return `<li class="item card" data-slug="${p.slug}" data-kind="${p.kind}" data-price="${p.price}"${p.handmade ? ' data-handmade' : ''}${p.customisable ? ' data-customisable' : ''}>
+  const [a, b] = p.photos
+  return `<li class="item card" data-slug="${p.slug}" data-kind="${p.kind}" data-tags="${p.tagIds.join(' ')}" data-price="${p.price}"${p.handmade ? ' data-handmade' : ''}${p.customisable ? ' data-customisable' : ''}>
   <div class="card-top"><span class="shot">${img(a, T.product.view(p.name, 0), { eager, sizes })}${img(b, '', { cls: 'is-second', sizes })}</span>${mark(p)}</div>
-  <span class="item-name"><a href="/product/${p.slug}/">${esc(p.name)}</a></span>
-  ${p.customisable ? `<p class="item-text has-beads"><span class="sr">${esc(p.brief)}</span>${nameBeads(T.product.yours)}</p>` : `<p class="item-text">${unbroken(p.brief)}</p>`}
+  <span class="item-name" dir="auto"><a href="/product/${p.slug}/">${esc(p.name)}</a></span>
+  ${p.customisable ? `<p class="item-text has-beads"><span class="sr">${esc(p.brief)}</span>${nameBeads(T.product.yours)}</p>` : `<p class="item-text" dir="auto">${unbroken(p.brief)}</p>`}
   <div class="item-row"><span class="item-price">${price(p)}</span>${buy(p)}</div>
 </li>`
 }
 
+/** A picture of ours: the four kinds of strand are not products. */
+const kindShot = (id) => ({ url: `/studio/products/kind-${id}.webp`, small: `/studio/small/kind-${id}.webp`, width: 1200, height: 1500, x: 50, y: 50 })
+const newest = (list) => [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+const isSmall = (im) => im.width < 1000 // never shown as large as the others
+
 function home() {
-  const lead = bySlug['cherry-bag-charm']
-  const ready = ['heart-necklace', 'pearl-bow-earrings', 'glass-bead-bracelet', 'bow-bag-charm', 'cherry-earrings']
-  const lily = bySlug['lily-bag-charm']
   const H = T.home
-  const close = ['name-bracelet-2', 'pearl-cherry-necklace-2', 'glass-bead-bracelet-1'].find((n) => shot(n)) || 'name-bracelet-2'
+  const ready = products.filter((p) => p.onHome).slice(0, 6)
+  // By hand: the newest piece on a card, and beside it, large, the next one with a photograph that can take it.
+  const hand = newest(products.filter((p) => p.handmade && p.photos.length)), card = hand[0]
+  const large = hand.slice(1).find((p) => !isSmall(p.photos[0])) || hand[1] || card
   return layout({
     path: '',
     page: 'home',
@@ -46,41 +53,42 @@ function home() {
     preload: heroPreload(),
     styles: ['hero', 'home'],
     body: `${heroSection()}
-
+${ready.length ? `
 <section class="part" aria-labelledby="ready-title">
   <div class="part-top"><h2 id="ready-title">${H.ready.title}</h2><p>${H.ready.text}</p><a class="link" href="/shop/">${H.ready.link}</a></div>
-  <ul class="goods has-lead">${item(lead, { sizes: HALF })}${ready.map((s) => item(bySlug[s])).join('')}</ul>
+  <ul class="goods has-lead" data-n="${ready.length}">${ready.map((p, i) => item(p, i ? {} : { sizes: HALF })).join('')}</ul>
 </section>
-
+` : ''}${card ? `
 <section class="part hand" aria-labelledby="hand-title">
-  <a class="shot hand-large" href="/product/${close.slice(0, -2)}/" tabindex="-1" aria-hidden="true">${img(shot(close), '', { sizes: HALF })}</a>
+  <a class="shot hand-large" href="/product/${large.slug}/" tabindex="-1" aria-hidden="true">${img(large.photos[1] || large.photos[0], '', { sizes: HALF })}</a>
   <div class="hand-text">
     <h2 id="hand-title">${H.handmade.title}</h2>
     <p>${H.handmade.text}</p>
     <a class="link" href="/shop/?handmade=1">${H.handmade.link}</a>
   </div>
   <div class="hand-lily item card">
-    <div class="card-top"><span class="shot">${img(pictures(lily)[0], '', { sizes: COLUMN })}</span>${mark(lily)}</div>
-    <div class="hand-info"><span class="item-name"><a href="/product/${lily.slug}/">${lily.name}</a></span><p class="item-text">${lily.text}</p><div class="item-row"><span class="item-price">${money(lily.price)}</span>${buy(lily)}</div></div>
+    <div class="card-top"><span class="shot">${img(card.photos[0], '', { sizes: COLUMN })}</span>${mark(card)}</div>
+    <div class="hand-info"><span class="item-name" dir="auto"><a href="/product/${card.slug}/">${esc(card.name)}</a></span><p class="item-text" dir="auto">${esc(card.text.length > 160 ? card.brief : card.text)}</p><div class="item-row"><span class="item-price">${price(card)}</span>${buy(card)}</div></div>
   </div>
 </section>
-
+` : ''}
 <section class="part" aria-labelledby="make-title">
   <div class="part-top"><h2 id="make-title">${H.bases.title}</h2><p>${H.bases.text}</p></div>
-  <ul class="kinds-of">${['necklace', 'bracelet', 'bag-charm', 'phone-strap'].map((id) => `<li class="card"><a href="/make/?base=${id}"><span class="shot">${img(shot(`kind-${id}`), '', { sizes: COLUMN })}</span><b>${BASES.find((b) => b.id === id).name}</b><span>${T.bases[id]}</span></a></li>`).join('')}</ul>
+  <ul class="kinds-of">${['necklace', 'bracelet', 'bag-charm', 'phone-strap'].map((id) => `<li class="card"><a href="/make/?base=${id}"><span class="shot">${img(kindShot(id), '', { sizes: COLUMN })}</span><b>${BASES.find((b) => b.id === id).name}</b><span>${T.bases[id]}</span></a></li>`).join('')}</ul>
 </section>`,
   })
 }
 
 /** The last card of the shelf fills its row: whoever found nothing strings it herself. */
-const ownCard = () => `<li class="own card" data-own style="--s4:3;--s3:2;--s2:1"><div class="own-in">
+const ownCard = (n) => `<li class="own card" data-own style="${[4, 3, 2].map((c) => `--s${c}:${c - (n % c)}`).join(';')}"><div class="own-in">
   <img class="own-ribbon" src="/studio/props/ribbon-1.webp" alt="" loading="lazy"><img class="own-dish" src="/studio/props/dish.webp" alt="" loading="lazy">
   <div class="own-text"><h2>${T.shop.own.title}</h2><p>${T.shop.own.text}</p><a class="btn" href="/make/">${T.shop.own.go}</a></div>
   ${nameBeads(T.product.yours)}
 </div></li>`
 
 function shop() {
-  const kinds = Object.entries(T.shop.kinds)
+  const list = [{ id: '', name: T.shop.all }, ...kinds()]
+  const used = tags.filter((t) => products.some((p) => p.tagIds.includes(t.id)))
   return layout({
     path: 'shop',
     page: 'shop',
@@ -89,9 +97,10 @@ function shop() {
     styles: ['shop'],
     body: `<section class="shop">
   <div class="shop-top"><h1>${T.shop.title}</h1><p class="count" role="status" data-count>${T.shop.count(products.length)}</p></div>
-  <form class="filters" data-filters>
+  <form class="filters${list.length > 8 ? ' has-many' : ''}" data-filters${products.length ? '' : ' hidden'}>
     <div class="filters-in">
-      <fieldset class="kinds"><legend class="sr">${T.shop.kindLabel}</legend>${kinds.map(([k, n], i) => `<label class="kind"><input type="radio" name="kind" value="${k === 'all' ? '' : k}"${i ? '' : ' checked'}><span>${n}</span></label>`).join('')}</fieldset>
+      <fieldset class="kinds"><legend class="sr">${T.shop.kindLabel}</legend>${list.map((c, i) => `<label class="kind"><input type="radio" name="kind" value="${c.id}"${i ? '' : ' checked'}><span dir="auto">${esc(c.name)}</span></label>`).join('')}</fieldset>${used.length ? `
+      <span class="select select-tag"><select name="tag" aria-label="${T.shop.tag}"><option value="">${T.shop.anyTag}</option>${used.map((t) => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></span>` : ''}
       <fieldset class="only"><legend class="sr">${T.shop.onlyLabel}</legend>
         <label class="check"><input type="checkbox" name="handmade" value="1"><span>${T.shop.handmade}</span></label>
         <label class="check"><input type="checkbox" name="customisable" value="1"><span>${T.shop.customisable}</span></label>
@@ -100,7 +109,7 @@ function shop() {
     <span class="select"><select name="sort" aria-label="${T.shop.sort}"><option value="">${T.shop.sorts.chosen}</option><option value="low">${T.shop.sorts.low}</option><option value="high">${T.shop.sorts.high}</option></select></span>
   </form>
   <script>if (location.search) document.documentElement.classList.add("is-filtering")</script>
-  <ul class="goods" data-shelf>${products.map((p, i) => item(p, { eager: i < 4 })).join('')}${ownCard()}</ul>
+  <ul class="goods" data-shelf>${products.map((p, i) => item(p, { eager: i < 4 })).join('')}${ownCard(products.length)}</ul>
   <div class="empty" data-empty hidden><h2>${T.shop.empty.title}</h2><p>${T.shop.empty.text}</p><p class="row"><button class="btn" type="button" data-reset>${T.shop.empty.reset}</button><a class="link" href="/make/">${T.shop.empty.make}</a></p></div>
 </section>`,
   })
@@ -108,7 +117,7 @@ function shop() {
 
 function related(p) {
   const about = (o) => ['cherry', 'pearl', 'bow', 'heart', 'glass'].filter((w) => (o.slug + o.text).includes(w))
-  const score = (o) => (o.kind !== p.kind ? 1 : 0) + (o.handmade === p.handmade ? 0.5 : 0) + about(o).filter((w) => about(p).includes(w)).length - (o.kind === 'home' ? 1 : 0)
+  const score = (o) => (o.kind !== p.kind ? 1 : 0) + (o.handmade === p.handmade ? 0.5 : 0) + about(o).filter((w) => about(p).includes(w)).length - (o.kind === 'home' ? 1 : 0) - (o.soldOut ? 1 : 0)
   // At most two of one kind: a set, not four of the same.
   const out = []
   for (const o of products.filter((o) => o !== p).sort((a, b) => score(b) - score(a))) if (out.length < 4 && out.filter((x) => x.kind === o.kind).length < 2) out.push(o)
@@ -120,24 +129,25 @@ const METALS = Object.entries(T.make.metals).map(([k, n]) => [k, n.replace('-ton
 const LETTERS = PIECES.find((p) => p.id === 'letter').colours.map((c) => [c.id, c.name.replace('Pearl white', 'White'), c.hex])
 
 function product(p) {
-  const pics = pictures(p)
-  const start = p.customisable && fromProduct(p.slug)
-  const facts = [...(p.made ? [[T.product.made, p.made]] : []), [T.product.fits, p.fits], ...(p.handmade ? [[T.product.how, T.product.byHand]] : [])]
+  const pics = p.photos
+  const start = p.customisable && fromProduct(p.slug, p.kind)
+  const facts = [...(p.made ? [[T.product.made, p.made]] : []), ...(p.fits ? [[T.product.fits, p.fits]] : []), ...(p.handmade ? [[T.product.how, T.product.byHand]] : [])]
+  const own = tags.filter((t) => p.tagIds.includes(t.id)), others = related(p)
   return layout({
     path: `product/${p.slug}`,
     page: 'product',
     title: `${p.name}, ${T.siteName}`,
     description: T.product.description(p),
     styles: ['product'],
-    body: `<article class="prod${p.image === 'photo' ? ' is-small' : ''}${p.customisable ? '' : ' is-plain'}${pics.length < 2 ? ' is-single' : ''}" data-product="${p.slug}">
+    body: `<article class="prod${pics[0] && isSmall(pics[0]) ? ' is-small' : ''}${p.customisable ? '' : ' is-plain'}${pics.length < 2 ? ' is-single' : ''}" data-product="${p.slug}">
   <div class="gallery">
     <div class="gallery-in" data-gallery${pics.length > 1 ? ` tabindex="0" role="group" aria-label="${T.product.pictures}"` : ''}>${(pics.length ? pics : [null]).map((im, i) => (im ? `<button class="shot" type="button" data-closer="${i}" aria-label="${esc(T.product.closer(T.product.view(p.name, i)))}">${img(im, '', { eager: !i, sizes: '(min-width: 800px) 45vw, 100vw' })}</button>` : '<span class="shot"></span>')).join('')}</div>
     ${pics.length > 1 ? `<p class="gallery-at" aria-hidden="true">${pics.map((_, i) => `<i${i ? '' : ' class="is-on"'}></i>`).join('')}</p>` : ''}
   </div>
   <form class="buy" data-buy novalidate>
-    <h1>${esc(p.name)}</h1>
-    <p class="buy-price"><span data-price>${money(p.price)}</span>${mark(p)}</p>
-    <p class="buy-text">${esc(p.text)}</p>
+    <h1 dir="auto">${esc(p.name)}</h1>
+    <p class="buy-price"><span data-price>${money(p.price)}</span>${mark(p)}${p.soldOut ? `<span class="gone">${T.shop.soldOut}</span>` : ''}</p>
+    ${p.text ? `<p class="buy-text" dir="auto">${esc(p.text)}</p>` : ''}
     ${p.customisable ? `<div class="buy-yours" id="your-name">
       <div class="buy-strand" data-strand aria-hidden="true"></div>
       <label class="sr" for="piece-name">${T.product.yourName}</label>
@@ -146,12 +156,13 @@ function product(p) {
       <div class="choices">${choice('letters', T.product.letters, LETTERS, 'white')}${start.base === 'bag-charm' || start.pieces.some((x) => x.colour === 'gold') ? choice('metal', T.make.steps.metal, METALS, 'gold') : ''}</div>
       <a class="link" href="/make/?from=${p.slug}" data-more>${T.product.more_}</a>
     </div>` : ''}
-    <div class="buy-go"><div class="qty" role="group" aria-label="${T.product.qty}"><button type="button" data-step="-1" aria-label="${T.product.less}" disabled>−</button><output data-qty>1</output><button type="button" data-step="1" aria-label="${T.product.more}">+</button></div><button class="btn" type="submit" data-add>${T.product.add}</button></div>
-    <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    ${p.soldOut ? `<div class="buy-go"><button class="btn" type="submit" data-add disabled>${T.shop.soldOut}</button></div>` : `<div class="buy-go"><div class="qty" role="group" aria-label="${T.product.qty}"><button type="button" data-step="-1" aria-label="${T.product.less}" disabled>−</button><output data-qty>1</output><button type="button" data-step="1" aria-label="${T.product.more}">+</button></div><button class="btn" type="submit" data-add>${T.product.add}</button></div>`}
+    ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd dir="auto">${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+    ${own.length ? `<ul class="buy-tags" aria-label="${T.product.tags}">${own.map((t) => `<li><a href="/shop/?tag=${t.id}" dir="auto">${esc(t.name)}</a></li>`).join('')}</ul>` : ''}
     ${!p.customisable && BASES.some((b) => b.id === p.kind) ? `<p>${T.product.own} <a class="link" href="/make/?base=${p.kind}">${T.nav.make}</a></p>` : ''}
   </form>
 </article>
-<section class="also" aria-labelledby="also-title"><h2 id="also-title">${T.product.related}</h2><ul class="goods">${related(p).map((o) => item(o)).join('')}</ul></section>
+${others.length ? `<section class="also" aria-labelledby="also-title"><h2 id="also-title">${T.product.related}</h2><ul class="goods">${others.map((o) => item(o)).join('')}</ul></section>` : '<div class="also"></div>'}
 ${pics.length ? `<dialog class="closer" data-closer-view aria-label="${esc(p.name)}"><button class="head-btn" type="button" data-close aria-label="${T.nav.close}">${icon.close}</button><div class="closer-in" tabindex="0"></div></dialog>` : ''}`,
   })
 }
@@ -206,12 +217,10 @@ function notFound() {
   })
 }
 
-export function pages() {
-  return {
-    'index.html': home(),
-    'shop/index.html': shop(),
-    'make/index.html': make(),
-    '404.html': notFound(),
-    ...Object.fromEntries(products.map((p) => [`product/${p.slug}/index.html`, product(p)])),
-  }
+/** The page at an address like "shop/", or undefined. catalogue.js and about() in layout.js have been filled before. */
+export function pageAt(path) {
+  const fixed = { '': home, 'shop/': shop, 'make/': make, 404: notFound }
+  if (Object.hasOwn(fixed, path)) return fixed[path]()
+  const p = products.find((x) => path === `product/${x.slug}/`)
+  return p && product(p)
 }

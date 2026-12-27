@@ -1,8 +1,8 @@
 // What every page shares: bag, search, dialogs.
 import { T } from '../texts.js'
-import { products, bySlug, pictures, money } from './catalogue.js'
+import { products, bySlug, categories, tags, shipping, money, focus } from './catalogue.js'
 import { baseOf, decode, nameOf } from './design.js'
-import { savedDesign, onBag, keyOf, priceOfLine, bagCount, bagTotal, setQty, addLine, MAX_QTY } from './store.js'
+import { savedDesign, onBag, keyOf, priceOfLine, soldOut, bagCount, bagTotal, setQty, addLine, MAX_QTY } from './store.js'
 import { flatStrand } from './flat.js'
 import { beadRow } from './figure.js'
 
@@ -23,7 +23,7 @@ document.addEventListener('click', (e) => {
   if (e.target instanceof HTMLDialogElement) e.target.close() // the area beside the panel
 })
 
-const thumb = (p) => { const im = pictures(p)[0]; return im ? `<img src="${im.small}" alt="" width="${im.width}" height="${im.height}" loading="lazy">` : '' }
+const thumb = (p) => { const im = p.photos[0]; return im ? `<img src="${im.small}" alt="" width="${im.width}" height="${im.height}"${focus(im)} loading="lazy">` : '' }
 
 // The second pictures of a grid are fetched when a pointer or the keyboard first gets there.
 for (const e of ['pointerover', 'focusin']) document.addEventListener(e, (x) => { if (x.target.closest?.('.goods')) document.documentElement.classList.add('is-pointing') }, { passive: true })
@@ -47,6 +47,14 @@ document.addEventListener('click', (e) => {
 
 // Bag
 const bag = $('[data-bag]')
+const row = (what, sum) => `<p class="bag-sum"><span>${what}</span><span>${sum}</span></p>`
+/** Goods, shipping once per order, total. */
+function sums() {
+  const goods = bagTotal(), { price, note } = shipping, known = price !== null && bagCount() > 0
+  return `<div>${known ? row(T.bag.goods, money(goods)) + row(T.bag.shipping, price ? money(price) : T.bag.free) : ''}
+    <p class="bag-total"><span>${T.bag.total}</span><span>${money(goods + (known ? price : 0))}</span></p>
+    ${price === null ? `<p class="hint">${T.bag.later}</p>` : ''}${note ? `<p class="hint" dir="auto">${esc(note)}</p>` : ''}</div>`
+}
 onBag((lines, ok = true) => {
   const n = bagCount()
   const count = $('[data-bag-count]')
@@ -60,13 +68,13 @@ onBag((lines, ok = true) => {
         const d = p ? null : decode(l.design)
         const name = p ? p.name : T.make.yours(baseOf(d.base).name, nameOf(d))
         const href = p ? `/product/${p.slug}/` : `/make/?d=${l.design}`
-        return `<li class="bag-line" data-key="${esc(keyOf(l))}">
+        return `<li class="bag-line${soldOut(l) ? ' is-gone' : ''}" data-key="${esc(keyOf(l))}">
           <a class="shot${d ? ' is-made' : ''}" href="${href}" tabindex="-1" aria-hidden="true">${p ? thumb(p) : l.pic ? `<img src="${esc(l.pic)}" alt="">` : flatStrand(d, 160, 200)}</a>
-          <div class="bag-text"><a href="${href}">${esc(name)}</a><span>${money(priceOfLine(l) * l.qty)}</span></div>
-          <div class="bag-do"><div class="qty" role="group" aria-label="${T.product.qty}"><button type="button" data-do="less" aria-label="${T.product.less}"${l.qty < 2 ? ' disabled' : ''}>−</button><output>${l.qty}</output><button type="button" data-do="more" aria-label="${T.product.more}"${l.qty >= MAX_QTY ? ' disabled' : ''}>+</button></div>
+          <div class="bag-text"><a href="${href}" dir="auto">${esc(name)}</a><span>${money(priceOfLine(l) * l.qty)}</span></div>
+          <div class="bag-do">${soldOut(l) ? `<span class="gone">${T.bag.soldOut}</span>` : `<div class="qty" role="group" aria-label="${T.product.qty}"><button type="button" data-do="less" aria-label="${T.product.less}"${l.qty < 2 ? ' disabled' : ''}>−</button><output>${l.qty}</output><button type="button" data-do="more" aria-label="${T.product.more}"${l.qty >= MAX_QTY ? ' disabled' : ''}>+</button></div>`}
           <button type="button" class="link" data-do="remove" aria-label="${T.bag.remove} ${esc(name)}">${T.bag.remove}</button></div></li>`
       }).join('')}</ul>
-      <div class="bag-end"><p class="bag-total"><span>${T.bag.total}</span><span>${money(bagTotal())}</span></p>
+      <div class="bag-end">${sums()}
       <button class="btn" type="button" disabled>${T.bag.checkout}</button><p class="hint">${ok ? T.bag.note : T.bag.full}</p></div>`
     : `<div class="bag-empty"><p class="bag-none">${T.bag.empty}</p><p>${T.bag.emptyText}</p><p class="row"><a class="btn" href="/shop/">${T.bag.shop}</a><a class="link" href="/make/">${T.bag.make}</a></p></div>`
   if (focus) {
@@ -79,20 +87,21 @@ bag.addEventListener('click', (e) => {
   const what = e.target.closest('[data-do]')?.dataset.do
   if (!what) return
   const row = e.target.closest('[data-key]')
-  const qty = +$('output', row).textContent
+  const qty = +$('output', row)?.textContent || 0
   setQty(row.dataset.key, what === 'remove' ? 0 : qty + (what === 'more' ? 1 : -1))
 })
 
 // Search
 const q = $('#q')
 const list = $('[data-search-list]')
-const words = (p) => `${p.name} ${p.text} ${T.shop.kinds[p.kind]} ${p.handmade ? T.shop.handmade : ''} ${p.customisable ? T.shop.customisable : ''}`.toLowerCase()
+const named = (list, ids) => list.filter((x) => ids.includes(x.id)).map((x) => x.name).join(' ')
+const words = (p) => `${p.name} ${p.text} ${named(categories, [p.kind])} ${named(tags, p.tagIds)} ${p.handmade ? T.shop.handmade : ''} ${p.customisable ? T.shop.customisable : ''}`.toLowerCase()
 const search = () => {
   const terms = q.value.toLowerCase().split(/\s+/).filter(Boolean)
   const score = (p) => terms.filter((t) => p.name.toLowerCase().includes(t)).length
   const found = products.filter((p) => terms.every((t) => words(p).includes(t.length > 4 ? t.replace(/(ies|y|s)$/, '') : t))).sort((a, b) => score(b) - score(a))
   $('[data-search-count]').textContent = !terms.length ? '' : found.length ? T.search.count(found.length) : T.search.none(q.value.trim())
-  list.innerHTML = (terms.length ? found : products.slice(0, 4)).map((p) => `<li><a href="/product/${p.slug}/"><span class="shot">${thumb(p)}</span><span><b>${esc(p.name)}</b>${p.customisable ? T.shop.from(money(p.price)) : money(p.price)}</span></a></li>`).join('')
+  list.innerHTML = (terms.length ? found : products.slice(0, 4)).map((p) => `<li><a href="/product/${p.slug}/"><span class="shot">${thumb(p)}</span><span><b dir="auto">${esc(p.name)}</b>${p.customisable ? T.shop.from(money(p.price)) : money(p.price)}${p.soldOut ? `<span class="gone">${T.shop.soldOut}</span>` : ''}</span></a></li>`).join('')
 }
 q.addEventListener('input', search)
 q.addEventListener('keydown', (e) => { if (e.key === 'Enter') $('a', list)?.click() })
