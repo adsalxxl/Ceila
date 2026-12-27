@@ -63,7 +63,7 @@ p { text-wrap: pretty; }
 
 /* Fields */
 input:not([type=checkbox], [type=radio], [type=range], [type=file]), textarea, select { inline-size: 100%; min-inline-size: 0; min-block-size: 3rem; padding: 0.55rem 0.9rem; border: 1px solid var(--field); border-radius: var(--r); background: var(--ground); font-size: var(--t-body); line-height: 1.4; appearance: none; }
-textarea { display: block; resize: vertical; field-sizing: content; min-block-size: calc(1.4em * var(--rows, 2) + 1.2rem); max-block-size: 24rem; }
+textarea { display: block; resize: none; field-sizing: content; min-block-size: calc(1.4em * var(--rows, 2) + 1.2rem); max-block-size: 24rem; }
 textarea[rows='4'] { --rows: 4; }
 ::placeholder { color: var(--quiet); opacity: 1; }
 :is(input, textarea, select):focus-visible { outline: 2px solid var(--berry); outline-offset: -1px; border-color: var(--berry); }
@@ -185,6 +185,7 @@ input + .affix-sign { padding-inline: 0 0.9rem; }
 /* Product form */
 .form { display: grid; }
 .form-main { display: grid; gap: 1.5rem; padding-block-end: 2rem; min-inline-size: 0; }
+.form-main > div:empty { display: none; }
 .form-main > section { display: grid; gap: 0.5rem; }
 .pair { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr); gap: 0.75rem; align-items: start; }
 .pair:has(.strand-box:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
@@ -290,7 +291,8 @@ h1 + .part { border: 0; padding-block-start: 0; }
 button.line-count { position: relative; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
 button.line-count::after { content: ''; position: absolute; inset: -1.55rem -1rem -0.6rem -0.5rem; }
 .line-do { display: flex; margin-inline-end: -0.55rem; }
-.line-note { grid-column: 2 / -1; font-size: var(--t-small); color: var(--quiet); }
+.is-lock, .is-lock:hover { position: relative; color: var(--quiet); background: none; }
+.lock-note { display: flex; gap: 0.5rem; padding-block-start: 0.6rem; }
 .line-none { padding-block: 1rem; color: var(--quiet); }
 .line.is-editing { grid-template-columns: 1fr; padding-block: 0.75rem; }
 .renamer { display: grid; gap: 0.6rem; }

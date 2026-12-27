@@ -89,7 +89,7 @@ export const T = {
     askTag: (n) => `Delete the tag “${n}”?`, askTagText: (n) => (n ? `It comes off ${products(n)}. The ${n === 1 ? 'product stays' : 'products stay'} on the store.` : 'No product uses it.'), askTagYes: 'Delete tag', tagDeleted: (n) => `Tag “${n}” is deleted`,
     askCategory: (n) => `Delete the category “${n}”?`, askCategoryText: 'No product uses it.', askCategoryYes: 'Delete category', categoryDeleted: (n) => `Category “${n}” is deleted`,
     inUse: (n) => `“${n}” still has products`, inUseText: (n) => `${products(n)} ${n === 1 ? 'is' : 'are'} in it. Give ${n === 1 ? 'it' : 'them'} another category first, then delete this one.`, inUseShow: 'Show these products',
-    locked: 'Belongs to “Make yours”, so it stays.', renamed: (n) => `Now called “${n}”`, added: (n) => `“${n}” is added`,
+    locked: 'Cannot be deleted', lockedNote: 'These belong to “Make yours”. You can rename and move them, but not delete them.', renamed: (n) => `Now called “${n}”`, added: (n) => `“${n}” is added`,
   },
 
   shop: {

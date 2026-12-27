@@ -4,6 +4,7 @@ const SVG = 'http://www.w3.org/2000/svg'
 export function h(tag, props, ...kids) {
   const el = document.createElement(tag)
   for (const [k, v] of Object.entries(props || {})) {
+    if (k.startsWith('aria-') && typeof v === 'boolean') { el.setAttribute(k, v); continue }
     if (v === undefined || v === null || v === false) continue
     if (k.startsWith('on')) el.addEventListener(k.slice(2), v)
     else if (k === 'data') Object.assign(el.dataset, v)
@@ -51,6 +52,7 @@ const ICONS = {
   again: 'M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3.500v4h-4',
   bead: 'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM1.500 12H5M19 12h3.500',
   person: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.500 20.500c.5-4 3.500-6 7.500-6s7 2 7.500 6',
+  lock: 'M6 10.500h12v10H6zM8.500 10.500V7.500a3.500 3.500 0 0 1 7 0v3',
   leave: 'M10 4H4.500v16H10M9.500 12h11m0 0-4-4m4 4-4 4',
 }
 export function icon(name, size = 24) {

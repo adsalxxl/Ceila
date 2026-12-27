@@ -72,8 +72,7 @@ export async function tagsScreen() {
         h('span', { class: 'line-do' },
           cat && h('span', { class: 'updown' }, h('button', { class: 'round', type: 'button', data: { by: -1 }, disabled: !i, 'aria-label': T.common.up(t.name), onclick: () => shift(t, -1) }, icon('up', 22)), h('button', { class: 'round', type: 'button', data: { by: 1 }, disabled: i === all.length - 1, 'aria-label': T.common.down(t.name), onclick: () => shift(t, 1) }, icon('down', 22))),
           h('button', { class: 'round do-rename', type: 'button', 'aria-label': G.renameThis(t.name), onclick: () => { const was = editing; editing = `${kind}-${t.id}`; paint(kind); if (was && !was.startsWith(kind)) paint(cat ? 'tags' : 'categories'); const f = lists[kind].querySelector('.renamer input'); f.focus(); f.select() } }, icon('pen', 22)),
-          t.locked ? h('span', { class: 'round is-blank', 'aria-hidden': 'true' }) : h('button', { class: 'round do-delete', type: 'button', 'aria-label': G.deleteThis(t.name), onclick: () => remove(kind, t) }, icon('bin', 22))),
-        t.locked && h('p', { class: 'line-note' }, G.locked)))))
+          t.locked ? h('span', { class: 'round is-lock' }, icon('lock', 20), h('span', { class: 'sr' }, G.locked)) : h('button', { class: 'round do-delete', type: 'button', 'aria-label': G.deleteThis(t.name), onclick: () => remove(kind, t) }, icon('bin', 22))))))))
     if (!cat && !all.length) fill(lists.tags, h('li', { class: 'line-none' }, G.noTags))
   }
   paint('tags'); paint('categories')
@@ -81,6 +80,6 @@ export async function tagsScreen() {
 
   const node = h('div', { class: 'two' }, h('h1', {}, G.title),
     h('section', {}, h('h2', {}, G.tags), h('p', { class: 'lead' }, G.tagsText), adder('tags', G.newTag), lists.tags),
-    h('section', {}, h('h2', {}, G.categories), h('p', { class: 'lead' }, G.categoriesText), adder('categories', G.newCategory), lists.categories), live)
+    h('section', {}, h('h2', {}, G.categories), h('p', { class: 'lead' }, G.categoriesText), adder('categories', G.newCategory), lists.categories, h('p', { class: 'hint lock-note' }, icon('lock', 18), G.lockedNote)), live)
   return { title: G.title, node }
 }
