@@ -33,6 +33,51 @@ const MIGRATIONS = [`
   CREATE TABLE sessions (token TEXT PRIMARY KEY, expires_at TEXT NOT NULL);
 `, `
   CREATE TABLE devices (token TEXT PRIMARY KEY, expires_at TEXT NOT NULL);
+`, `
+  ALTER TABLE products ADD COLUMN sale_kind TEXT;
+  ALTER TABLE products ADD COLUMN sale_value INTEGER;
+  ALTER TABLE products ADD COLUMN sale_until TEXT;
+  ALTER TABLE products ADD COLUMN stock INTEGER CHECK (stock >= 0);
+  ALTER TABLE products ADD COLUMN low INTEGER NOT NULL DEFAULT 2;
+  ALTER TABLE products ADD COLUMN kept_in TEXT NOT NULL DEFAULT '';
+  ALTER TABLE products ADD COLUMN featured INTEGER;
+  ALTER TABLE products ADD COLUMN home_place INTEGER;
+  CREATE TABLE parts (id TEXT PRIMARY KEY, stock INTEGER, low INTEGER NOT NULL DEFAULT 5, kept_in TEXT NOT NULL DEFAULT '');
+  CREATE TABLE orders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, number TEXT NOT NULL UNIQUE, key TEXT UNIQUE, source TEXT NOT NULL, state TEXT NOT NULL,
+    paid INTEGER NOT NULL DEFAULT 0, held INTEGER NOT NULL DEFAULT 0, at TEXT NOT NULL, day TEXT NOT NULL,
+    name TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', address TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '',
+    own_note TEXT NOT NULL DEFAULT '', goods INTEGER NOT NULL, coupon TEXT, coupon_id INTEGER, off INTEGER NOT NULL DEFAULT 0,
+    shipping INTEGER, total INTEGER NOT NULL, history TEXT NOT NULL DEFAULT '[]'
+  );
+  CREATE INDEX orders_at ON orders(at);
+  CREATE INDEX orders_day ON orders(day);
+  CREATE TABLE order_lines (
+    order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE, place INTEGER NOT NULL,
+    product_id INTEGER REFERENCES products(id) ON DELETE SET NULL, name TEXT NOT NULL, qty INTEGER NOT NULL,
+    was INTEGER NOT NULL, price INTEGER NOT NULL, photo_id TEXT, design TEXT, letters TEXT NOT NULL DEFAULT '', PRIMARY KEY (order_id, place)
+  );
+  CREATE INDEX order_lines_of ON order_lines(product_id);
+  CREATE INDEX order_lines_photo ON order_lines(photo_id);
+  CREATE TABLE stock_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, product_id INTEGER REFERENCES products(id) ON DELETE CASCADE, part TEXT,
+    change INTEGER, after INTEGER, why TEXT NOT NULL DEFAULT '', order_number TEXT
+  );
+  CREATE INDEX stock_log_product ON stock_log(product_id);
+  CREATE INDEX stock_log_part ON stock_log(part);
+  CREATE INDEX stock_log_order ON stock_log(order_number);
+  CREATE TABLE coupons (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, value INTEGER NOT NULL DEFAULT 0,
+    from_day TEXT, until_day TEXT, least INTEGER, times INTEGER, is_on INTEGER NOT NULL DEFAULT 1, note TEXT NOT NULL DEFAULT ''
+  );
+  CREATE TABLE news (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', text TEXT NOT NULL DEFAULT '',
+    button_text TEXT NOT NULL DEFAULT '', button_link TEXT NOT NULL DEFAULT '', coupon TEXT, photo_id TEXT REFERENCES photos(id),
+    from_day TEXT, until_day TEXT, is_on INTEGER NOT NULL DEFAULT 1, look TEXT NOT NULL DEFAULT 'cherry', created_at TEXT NOT NULL
+  );
+  CREATE TABLE views (day TEXT NOT NULL, page TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, page)) WITHOUT ROWID;
+  -- "On sale" now looks after itself: a tag of the owner with this name stays on its products under a name of its own.
+  UPDATE tags SET name = name || ' (by hand)', key = key || ' (by hand)' WHERE replace(replace(key, ' ', ''), '-', '') = 'onsale';
 `]
 
 export const now = () => new Date().toISOString()
@@ -54,7 +99,7 @@ export function tx(db, work) {
 export function openDb(dir) {
   for (const d of ['photos', 'backups']) mkdirSync(join(dir, d), { recursive: true })
   const db = new DatabaseSync(join(dir, 'ceila.db'))
-  db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000')
+  db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000; PRAGMA secure_delete = ON')
   const at = db.prepare('PRAGMA user_version').get().user_version
   if (at > MIGRATIONS.length) throw new Error(`The database is from a newer version of the program (${at}).`)
   if (at && at < MIGRATIONS.length) backup(db, dir, `before-update-${at + 1}`)

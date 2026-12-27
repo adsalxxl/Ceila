@@ -2,6 +2,7 @@
 import { cpSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { build } from 'vite'
 import { buildApp } from '../server/app.js'
 
@@ -13,12 +14,13 @@ const ready = (async () => {
   await (await buildApp({ dir: stocked, dist, owner })).close()
 })()
 
-/** change(call) prepares the shop through the API: call(method, path, body) gives the answer or throws. */
-export async function serve(change) {
+/** change(call, { send, sql }) prepares the shop through the API: call(method, path, body) gives the answer or throws; send(path, body, address)
+    is a shopper at that address; sql(text, ...values) writes past days into the database, which no call can. */
+export async function serve(change, { port = 0 } = {}) {
   await ready
   const dir = mkdtempSync(join(work, 'shop-'))
   cpSync(stocked, dir, { recursive: true })
-  const app = await buildApp({ dir, dist, owner }), base = await app.listen({ port: 0, host: '127.0.0.1' })
+  const app = await buildApp({ dir, dist, owner, trustCf: true }), base = await app.listen({ port, host: '127.0.0.1' })
   let cookie = ''
   const call = async (method, path, body) => {
     const r = await fetch(`${base}/api/admin${path}`, { method, headers: { origin: base, 'content-type': 'application/json', cookie }, body: body && JSON.stringify(body) })
@@ -27,6 +29,12 @@ export async function serve(change) {
     return r.status === 204 ? null : r.json()
   }
   await call('POST', '/session', owner)
-  await change?.(call)
-  return { base, call, close: () => app.close() }
+  const send = async (path, body, address = '192.0.2.1') => {
+    const r = await fetch(`${base}/api/shop${path}`, { method: 'POST', headers: { origin: base, 'content-type': 'application/json', 'cf-connecting-ip': address, 'user-agent': 'A shopper' }, body: JSON.stringify(body) })
+    if (!r.ok) throw new Error(`${path}: ${r.status} ${await r.text()}`)
+    return r.status === 204 ? null : r.json()
+  }
+  const sql = (text, ...values) => { const db = new DatabaseSync(join(dir, 'ceila.db')); try { return db.prepare(text).run(...values) } finally { db.close() } }
+  await change?.(call, { send, sql })
+  return { base, call, send, sql, owner, close: () => app.close() }
 }

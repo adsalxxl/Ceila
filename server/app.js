@@ -10,6 +10,7 @@ import { firstOwner, sessions, tries } from './auth.js'
 import { nightlyBackup, openDb } from './db.js'
 import { pages, store as openStore } from './pages.js'
 import { Problem } from './problem.js'
+import { shopApi } from './public.js'
 import { seed } from './seed.js'
 import { shop as openShop } from './shop.js'
 
@@ -45,7 +46,8 @@ export async function buildApp({ dir, dist = join(root, 'dist'), owner = {}, sec
     if (e.statusCode === 403 && !(e instanceof Problem)) return reply.callNotFound() // a folder, not a file
     let p = e
     if (!(e instanceof Problem)) {
-      if (e.statusCode === 413 || e.code === 'FST_REQ_FILE_TOO_LARGE') p = new Problem(413, 'too_large', 'This file is too large. 15 MB is the most.')
+      if (e.statusCode === 413 && req.url.startsWith('/api/shop/')) p = new Problem(413, 'too_large', 'This is too much for one order.')
+      else if (e.statusCode === 413 || e.code === 'FST_REQ_FILE_TOO_LARGE') p = new Problem(413, 'too_large', 'This file is too large. 15 MB is the most.')
       else if (e.statusCode === 415) p = new Problem(415, 'wrong_type', 'The request has the wrong type.')
       else if (e.statusCode >= 400 && e.statusCode < 500) p = new Problem(e.statusCode, 'invalid', 'The request could not be read.')
       else { req.log.error(e); p = new Problem(500, 'broken', 'Something went wrong on our side. Nothing was saved. Try again in a moment.') }
@@ -56,7 +58,9 @@ export async function buildApp({ dir, dist = join(root, 'dist'), owner = {}, sec
   })
 
   app.get('/healthz', async (req, reply) => { db.prepare('SELECT 1').get(); return reply.header('cache-control', 'no-store').send({ ok: true }) })
-  await app.register(api, { prefix: '/api/admin', shop, dir, sessions: sessions(db, { secure, trustCf }), tries: tries(), changed: store.forget })
+  const devices = sessions(db, { secure, trustCf })
+  await app.register(api, { prefix: '/api/admin', shop, dir, sessions: devices, tries: tries(), changed: store.forget })
+  await app.register(shopApi, { prefix: '/api/shop', shop, sessions: devices, trustCf, changed: store.forget })
 
   const lost = await pages(app, { store })
   app.setNotFoundHandler((req, reply) => (/^\/(api|admin|photos)\//.test(req.url) || !['GET', 'HEAD'].includes(req.method) ? reply.code(404).send({ error: { code: 'not_found', message: 'There is nothing at this address.' } }) : lost(req, reply)))

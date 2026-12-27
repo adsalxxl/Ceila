@@ -36,22 +36,21 @@ export async function firstOwner(db, { username, password }, log) {
 // Tries at a password, in a window of 15 minutes: 8 per device that has signed in before, and that is all that counts for it. Everybody
 // else has 8 per address and 1000 together. Those 1000 need 125 addresses at once to use up, and are at most 35 million guesses a
 // year: nothing against 10 characters that are not a common password. In memory: a restart forgives.
+// The same counting guards the public calls, with other numbers: server/public.js.
 const WINDOW = 15 * 60e3, EACH = 8, ALL = 1000
-export function tries() {
+export function tries({ span = WINDOW, each = EACH, all = ALL, says = (minutes) => `Too many tries. Wait ${minutes} minutes and try again.` } = {}) {
   const seen = new Map()
   const live = (k) => { const e = seen.get(k); if (e && e.until <= Date.now()) { seen.delete(k); return null } return e }
+  /** Seconds to wait, 0 when there is room. */
+  const wait = (names) => Math.max(0, ...names.map((k) => { const e = live(k); return e && e.n >= (k === '*' ? all : each) ? Math.ceil((e.until - Date.now()) / 1000) : 0 }))
   return {
+    wait,
     /** Counted before the password is looked at, so that many tries at once are counted too. names: see countedAs. */
     take(names) {
       if (seen.size > 5000) for (const k of [...seen.keys()]) live(k)
-      for (const k of names) {
-        const e = live(k)
-        if (e && e.n >= (k === '*' ? ALL : EACH)) {
-          const wait = Math.ceil((e.until - Date.now()) / 1000)
-          throw new Problem(429, 'too_many', `Too many tries. Wait ${Math.ceil(wait / 60)} minutes and try again.`, { retryAfter: wait })
-        }
-      }
-      for (const k of names) { const e = live(k); if (e) e.n++; else seen.set(k, { n: 1, until: Date.now() + WINDOW }) }
+      const seconds = wait(names)
+      if (seconds) throw new Problem(429, 'too_many', says(Math.ceil(seconds / 60)), { retryAfter: seconds })
+      for (const k of names) { const e = live(k); if (e) e.n++; else seen.set(k, { n: 1, until: Date.now() + span }) }
     },
     forgive(names) { for (const k of names) if (k !== '*') seen.delete(k); else if (seen.has(k)) seen.get(k).n-- },
   }
