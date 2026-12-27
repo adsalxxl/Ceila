@@ -346,7 +346,7 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
   const watch = new ResizeObserver(resize)
   watch.observe(frame)
   if (frame !== el) watch.observe(el)
-  const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake() }, { rootMargin: '80px' })
+  const seen = new IntersectionObserver((seen) => { visible = seen.at(-1).isIntersecting; if (visible) wake() }, { rootMargin: '80px' })
   seen.observe(frame)
 
   // Pointer. The page scrolls on every upright swipe (touch-action), a clear sideways pull or a tap is for the strand.

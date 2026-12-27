@@ -229,7 +229,7 @@ export function mountStrand(root) {
 
   const keys = ['pearl-white', 'glass-cherry', 'glass-blush', 'spacer-gold'].flatMap((k) => [...Array(8).keys()].map((i) => lookOf(k, i)))
   const ready = Promise.all([...new Set(keys)].flatMap((k) => [picture(srcOf(k)).ready, picture(shadowOf(k)).ready])).then(() => W && place(0))
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake() }, { rootMargin: '120px' }).observe(view)
+  new IntersectionObserver((seen) => { visible = seen.at(-1).isIntersecting; if (visible) wake() }, { rootMargin: '120px' }).observe(view)
   new ResizeObserver(measure).observe(view)
   measure()
   return { ready, turn, show, probe: () => ({ pos, goal, here, W, step, unit, busy: !!raf, places: places.map((p) => ({ ...p })), swing: swing.map((s) => s.a) }) }

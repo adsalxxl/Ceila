@@ -1,4 +1,4 @@
-// Checks shop, product, customiser, bag, search and the lost page at six sizes, in under a minute.
+// Checks shop, product, customiser, bag, search and the lost page at six sizes, in about a minute.
 // Then what the owner can do to the store: tags, sold out, contact, shipping, Arabic and mixed words, and shops of 0, 1 and 60 products (scripts/shops.mjs).
 //   node scripts/check-pages.mjs [http://localhost:8080] [--out DIR] [--only 390x844,1440x900]
 // Fails on: sideways scroll, script errors, missing pictures (except photographs still to come), a crooked grid, text out of
@@ -262,7 +262,7 @@ async function busy({ page, width, go, expect, bag, sums, shown, shot, at, fail 
   await go('busy', '/?probe', 'home')
   await page.waitForFunction(() => window.__hero?.strand)
   const strand = () => page.evaluate(() => window.__hero.strand.probe())
-  const still = async () => { await page.waitForTimeout(60); await page.waitForFunction(() => { const p = window.__hero.strand.probe(); return p.pos === p.goal }, null, { timeout: 12000 }) }
+  const still = async () => { await page.waitForTimeout(60); await page.waitForFunction(() => { const p = window.__hero.strand.probe(); return p.pos === p.goal }, null, { timeout: 12000 }).catch(async () => { const { pos, goal, busy } = await strand(); throw Error(`the strand does not come to rest: ${JSON.stringify({ pos, goal, busy })}`) }) }
   const middle = async () => { const at = await page.evaluate(() => { document.querySelector('[data-charms]').scrollIntoView({ block: 'center', behavior: 'instant' }); const b = document.querySelector('[data-view]').getBoundingClientRect(); return { x: Math.round(b.left + b.width / 2), y: Math.round(Math.min(innerHeight - 60, Math.max(110, b.top + 180))) } }); await page.waitForTimeout(200); return at }
   const m = await middle(); await still(); await look(); await shot('busy-strand')
   expect(await page.locator('[data-charms] li h3').count() === 6, 'not six pieces on the strand')
@@ -323,8 +323,8 @@ async function arabic({ page, go, expect, bag, shot, fail }) {
 }
 const run = async (size, what, steps) => { const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium', args: ['--no-sandbox'] }); await what(b, size, steps); await b.close() }
 // Two turns, so that the machine keeps up with what moves
-await Promise.all(SIZES.flatMap((s) => [run(s, check), ...(shops.busy ? [run(s, checkOwner, busy)] : [])]))
-if (shops.dressed) await Promise.all(SIZES.flatMap((s) => [owner, arabic].map((steps) => run(s, checkOwner, steps))))
+await Promise.all(SIZES.flatMap((s) => [run(s, check), ...(shops.dressed ? [run(s, checkOwner, arabic)] : [])]))
+if (shops.dressed) await Promise.all(SIZES.flatMap((s) => [owner, busy].map((steps) => run(s, checkOwner, steps))))
 await Promise.all(servers.map((s) => s.close()))
 console.log(failures.length ? failures.join('\n') : 'all well')
 console.log(`${SIZES.length} sizes, ${failures.length} failures. Pictures: ${outDir}`)
