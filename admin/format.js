@@ -1,5 +1,6 @@
 // Prices, phone numbers, social names: how the owner writes them and how they are shown.
 import { T } from './texts.js'
+import { cents, withSale as saleOf } from './shared/prices.js'
 
 const WESTERN = { '٠': 0, '١': 1, '٢': 2, '٣': 3, '٤': 4, '٥': 5, '٦': 6, '٧': 7, '٨': 8, '٩': 9, '۰': 0, '۱': 1, '۲': 2, '۳': 3, '۴': 4, '۵': 5, '۶': 6, '۷': 7, '۸': 8, '۹': 9 }
 /** Arabic digits and signs to those of prices and phone numbers, one for one. */
@@ -23,7 +24,7 @@ export const writePrice = (n) => (n === null || n === undefined ? '' : Number.is
 /** A whole number of things, "" or null: not said. NaN: this is no number. */
 export function readCount(text) { const s = digits(text).trim(); return s === '' ? null : /^\d{1,5}$/.test(s) ? Number(s) : NaN }
 /** What a product costs with a sale of { kind, value }. */
-export const withSale = (price, sale) => (!sale || price === null ? price : sale.kind === 'percent' ? Math.round(Math.round(price * 100) * (100 - sale.value) / 100) / 100 : sale.value)
+export const withSale = (price, sale) => (!sale || price === null ? price : saleOf(cents(price), { ...sale, value: sale.kind === 'percent' ? sale.value : cents(sale.value) }) / 100)
 /** For wa.me: only digits. A number written without its country gets the one of the shop. */
 export function chatNumber(phone, own = '') {
   let s = digits(phone || '').replace(/[^\d+]/g, '').replace(/^00/, '+')

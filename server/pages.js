@@ -1,11 +1,12 @@
 // The store: pages written on request from the database and kept in memory until the owner saves something, or another process does
-// (a deploy where two run side by side, set-password).
+// (a deploy where two run side by side, set-password), or a new day begins in the shop: sales and news end by themselves.
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fill } from '../src/lib/catalogue.js'
 import { about } from '../site/layout.js'
 import { pageAt } from '../site/pages.js'
+import { HOME } from './shop.js'
 
 const versionOf = (text) => createHash('sha256').update(text).digest('base64url').slice(0, 16)
 
@@ -18,18 +19,21 @@ function files(dist) {
 
 export function store(shop, dist) {
   const built = files(dist)
-  let data, script, version, pages
+  let data, script, version, pages, day
 
   function read() {
-    const { contact, social, shipping, currency } = shop.settings()
+    const { contact, social, shipping, currency, orders } = shop.settings()
     // Of categories and tags only what a visible product uses: the name of something hidden may still be a secret.
     const goods = shop.visible(), used = (list, uses) => list.filter(({ id }) => goods.some((p) => uses(p, id))).map(({ id, name }) => ({ id, name }))
+    const { featured, ready } = shop.home(), slugs = (ids, most) => ids.map((id) => goods.find((p) => p.id === id)?.slug).filter(Boolean).slice(0, most)
     data = {
-      currency, shipping, prices: shop.prices(), products: goods.map(({ categoryId, ...p }) => ({ ...p, kind: categoryId })),
+      today: day, currency, shipping, orders, news: shop.runningNews(), featured: slugs(featured, HOME.featured), ready: slugs(ready, HOME.ready), prices: shop.prices(),
+      // How many there are and where they lie is the owner's business: the store only learns when few are left.
+      products: goods.map(({ categoryId, stock, keptIn, low, ...p }) => ({ ...p, kind: categoryId, soldOut: p.out, sale: p.onSale ? p.sale : null, left: p.out ? null : shop.fewLeft(stock) })),
       categories: used(shop.categories(), (p, id) => p.categoryId === id), tags: used(shop.tags(), (p, id) => p.tagIds.includes(id)),
     }
     // The browser gets what it uses. "<" is written so that no text can end the script early.
-    const products = data.products.map((p) => ({ slug: p.slug, name: p.name, kind: p.kind, price: p.price, text: p.text, handmade: p.handmade, customisable: p.customisable, soldOut: p.soldOut, tagIds: p.tagIds, photos: p.photos.slice(0, 1) }))
+    const products = data.products.map((p) => ({ slug: p.slug, name: p.name, kind: p.kind, price: p.price, now: p.now, onSale: p.onSale, sale: p.sale, out: p.out, left: p.left, text: p.text, handmade: p.handmade, customisable: p.customisable, soldOut: p.soldOut, tagIds: p.tagIds, photos: p.photos.slice(0, 1) }))
     script = `window.CEILA=${JSON.stringify({ ...data, products }).replace(/</g, '\\u003c')}`
     version = versionOf(script)
     pages = new Map()
@@ -38,8 +42,8 @@ export function store(shop, dist) {
   let owner = null, seen
   /** Reads the database when nothing is kept, or what is kept has become old. */
   function current() {
-    const at = shop.changedOutside()
-    if (at !== seen) { owner = null; seen = at }
+    const at = shop.changedOutside(), today = shop.today()
+    if (at !== seen || today !== day) { owner = null; seen = at; day = today }
     return owner ??= read()
   }
 

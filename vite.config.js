@@ -26,6 +26,7 @@ const SHARED = {
   'sale.css': 'src/styles/sale.css',
   'news.js': 'src/lib/news.js',
   'news.css': 'src/styles/news.css',
+  'prices.js': 'src/lib/prices.js',
   'hanken.woff2': 'node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2',
   'hanken-ext.woff2': 'node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-ext-wght-normal.woff2',
   'arabic.woff2': 'node_modules/@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2',
