@@ -36,7 +36,7 @@
 /* Many categories of her own: a second line where there is room for it, never on a phone */
 @media (min-width: 1180px) { .filters, .filters-in { align-items: start; } .kinds { flex: 0 1 auto; flex-wrap: wrap; } }
 /* Small laptops: a little closer together, so that the last box is not cut */
-@media (min-width: 1100px) and (max-width: 1279.9px) {
+@media (min-width: 1100px) and (max-width: 1359.9px) {
   .filters { font-size: 1rem; }
   .filters-in, .kinds { gap: 0 0.65rem; }
   .only { gap: 0 0.7rem; }

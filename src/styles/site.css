@@ -251,6 +251,7 @@ dialog .qty { background: var(--petal); }
 .search-price { display: block; font-variant-numeric: tabular-nums; }
 .search-list { --mat: 0.55rem; }
 .search-list .ptag { margin-block: 0.3rem 0.15rem; }
+.search-list .ptag b { display: inline; font-weight: 600; }
 .bag-line { --mat: 0.6rem; }
 @media (min-width: 24rem) { .bag-price .ptag.is-long .ptag-paper { flex-direction: row; align-items: baseline; } }
 .bag-line.is-gone .shot { opacity: 0.55; }

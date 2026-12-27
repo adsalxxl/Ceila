@@ -33,6 +33,7 @@
 .hand { display: grid; gap: 1.5rem var(--gap); }
 .hand-text { display: grid; gap: 0.9rem; justify-items: start; align-content: start; }
 .hand-lily { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+.hand-lily .shot { block-size: 100%; min-block-size: 11rem; aspect-ratio: auto; }
 .hand-info { display: flex; flex-direction: column; }
 .hand-lily .item-name { padding: 0.6rem 0.4rem 0; font-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem); }
 .hand .item-text { font-size: 1rem; }

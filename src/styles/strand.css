@@ -59,7 +59,6 @@
   .strand[data-n='2'] .pend-row .item-add.btn { min-inline-size: 0; }
 }
 @media (max-width: 379.9px) {
-  .pend .ptag.is-large .ptag-paper { flex-direction: column; align-items: flex-start; line-height: 1.22; }
   .is-strung[data-n='2'] .pend-text { padding-inline: 0.25rem; }
   .strand[data-n='2'] .pend-row .item-add.btn { padding-inline: 0.9rem; }
 }

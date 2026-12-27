@@ -34,6 +34,9 @@
 .ptag.is-large .ptag-thread { inset-block-start: calc(50% - var(--tu) * 1.22); inset-inline-start: 0; inline-size: calc(var(--tu) * 4.58); aspect-ratio: 300 / 153; background-image: url('/studio/sale/loop.webp'); }
 .ptag.is-large .ptag-was { font-size: 1.0625rem; }
 
+/* On a small phone its two prices always lie one above the other, so that the paper stays close to them */
+@media (max-width: 389.9px) { .ptag.is-large .ptag-paper { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; line-height: 1.22; } }
+
 /* It swings once when it comes into view (src/lib/shell.js adds the class), then it hangs still. */
 @media (prefers-reduced-motion: no-preference) {
   .ptag.is-swinging .ptag-paper { animation: tag-swing 1.9s cubic-bezier(0.36, 0, 0.4, 1) both; }
