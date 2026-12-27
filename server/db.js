@@ -64,10 +64,14 @@ export function openDb(dir) {
 
 /** A whole copy in backups/, under its name only once it is complete. */
 export function backup(db, dir, name) {
-  const file = join(dir, 'backups', `${name}.db`), part = `${file}.part`
-  rmSync(part, { force: true })
-  db.prepare('VACUUM INTO ?').run(part)
-  renameSync(part, file)
+  const folder = join(dir, 'backups'), file = join(folder, `${name}.db`), part = `${file}.part`
+  // Half a copy, of now or of a day when the program was cut off, only takes up room.
+  const clear = () => { for (const f of readdirSync(folder)) if (f.endsWith('.part')) rmSync(join(folder, f), { force: true }) }
+  clear()
+  try {
+    db.prepare('VACUUM INTO ?').run(part)
+    renameSync(part, file)
+  } finally { clear() }
 }
 
 const KEEP = 14

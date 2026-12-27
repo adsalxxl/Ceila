@@ -25,9 +25,9 @@ export async function buildApp({ dir, dist = join(root, 'dist'), owner = {}, sec
   await firstOwner(db, owner, app.log)
   const shop = openShop(db, dir), store = openStore(shop, dist)
 
-  // Backups and clearing up: looked at every hour.
+  // Looked at every hour. Clearing up comes first: it may make the room the backup needs. Neither stops the other.
   const housekeeping = async () => {
-    try { nightlyBackup(db, dir); await shop.tidy() } catch (e) { app.log.error(e) }
+    for (const job of [shop.tidy, () => nightlyBackup(db, dir)]) try { await job() } catch (e) { app.log.error(e) }
   }
   await housekeeping()
   const clock = setInterval(housekeeping, 3600e3).unref()
