@@ -25,8 +25,11 @@ const save = () => {
 }
 export const keyOf = (l) => l.slug || l.design
 export const priceOfLine = (l) => (l.slug ? bySlug[l.slug].price : priceOf(decode(l.design)))
-export const bagCount = () => lines.reduce((n, l) => n + l.qty, 0)
-export const bagTotal = () => lines.reduce((n, l) => n + l.qty * priceOfLine(l), 0)
+/** Sold out since she put it in: it stays in sight, but is not counted. */
+export const soldOut = (l) => !!bySlug[l.slug]?.soldOut
+const counted = () => lines.filter((l) => !soldOut(l))
+export const bagCount = () => counted().reduce((n, l) => n + l.qty, 0)
+export const bagTotal = () => counted().reduce((n, l) => n + l.qty * priceOfLine(l), 0)
 export function addLine(line) {
   const had = lines.find((l) => keyOf(l) === keyOf(line))
   if (had) { had.qty = Math.min(MAX_QTY, had.qty + (line.qty || 1)); if (line.pic) had.pic = line.pic }

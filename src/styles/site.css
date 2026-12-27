@@ -189,3 +189,22 @@ dialog .qty { background: var(--petal); }
   .drawer, .search { transition: translate 0.35s var(--ease); }
   @starting-style { .drawer[open] { translate: 100% 0; } [dir='rtl'] .drawer[open] { translate: -100% 0; } .search[open] { translate: 0 -100%; } }
 }
+
+/* Words of the owner: whatever she writes stays in its place */
+.item-name, .item-text, .buy h1, .buy-text, .facts dd, .bag-text a, .search-list b, .foot-reach, .hint { overflow-wrap: break-word; min-inline-size: 0; }
+.item-add:disabled { pointer-events: none; }
+.gone { display: inline-block; font-size: var(--t-small); font-weight: 500; line-height: 1.5rem; color: var(--berry); }
+.search-list .gone { display: block; }
+.bag-line.is-gone .shot { opacity: 0.55; }
+.bag-line.is-gone .bag-text span { text-decoration: line-through; opacity: 0.8; }
+.bag-sum { display: flex; justify-content: space-between; margin-block-end: 0.35rem; font-variant-numeric: tabular-nums; }
+.bag-end .bag-total + .hint { margin-block-start: 0.4rem; }
+
+/* How to reach the shop */
+.foot-reach { display: grid; justify-items: start; font-style: normal; white-space: pre-line; }
+.foot-reach a { display: inline-flex; align-items: center; min-block-size: 2.75rem; min-inline-size: 2.75rem; max-inline-size: 100%; overflow-wrap: anywhere; text-decoration: none; }
+.foot-reach a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.35em; }
+.foot-reach span { padding-block: 0.4rem; }
+.foot .foot-social { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0; margin-inline-start: -0.6rem; }
+.foot-social a { justify-content: center; border-radius: 50%; color: var(--berry); }
+.foot-social a:hover { color: var(--cherry); }

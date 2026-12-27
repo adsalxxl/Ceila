@@ -31,6 +31,8 @@
   .filters .select::after { inset-inline-end: calc(var(--edge) + 0.2rem); }
   .only { margin-inline-start: 0.25rem; }
 }
+/* Many categories of her own: a second line where there is room for it, never on a phone */
+@media (min-width: 1180px) { .has-many .kinds { flex: 1 1 0; flex-wrap: wrap; } }
 /* Small laptops: a little closer together, so that the last box is not cut */
 @media (min-width: 1100px) and (max-width: 1279.9px) {
   .filters { font-size: 1rem; }
