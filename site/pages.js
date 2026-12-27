@@ -50,7 +50,7 @@ const charmStrand = (list) => (list.length ? `<section class="strand" data-charm
   <h2 id="strand-title">${T.home.featured.title}</h2>
   <div class="strand-view" data-view>
     <ul class="strand-list">${list.map((p, i) => `<li class="pend${i ? '' : ' is-here'}" data-slug="${p.slug}">
-      <a class="pend-hang" href="/product/${p.slug}/" tabindex="-1" aria-hidden="true" draggable="false"><span class="pend-photo">${img(p.photos[0], '', { sizes: '(min-width: 900px) 240px, 190px' }).replace('<img', '<img draggable="false"')}</span><span class="pend-frame"></span>${satin(p, sash)}</a>
+      <a class="pend-hang" href="/product/${p.slug}/" tabindex="-1" aria-hidden="true" draggable="false"><span class="pend-photo">${img(p.photos[0], '', { sizes: '(min-width: 900px) 240px, 190px' }).replace('<img', '<img draggable="false"') || `<span class="pend-initial">${esc([...p.name.trim()][0] || '')}</span>`}</span><span class="pend-frame"></span>${satin(p, sash)}</a>
       <div class="pend-text"><h3${auto(p.name)}><a href="/product/${p.slug}/">${esc(p.name)}</a></h3>${p.brief ? `<p${auto(p.brief)}>${unbroken(p.brief)}</p>` : ''}<div class="pend-row"><span class="item-price">${price(p, { large: true })}</span>${buy(p)}</div></div>
     </li>`).join('')}</ul>
   </div>${list.length > 2 ? `
