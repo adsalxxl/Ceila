@@ -205,6 +205,7 @@ dialog .qty { background: var(--petal); }
 .foot-reach a { display: inline-flex; align-items: center; min-block-size: 2.75rem; min-inline-size: 2.75rem; max-inline-size: 100%; overflow-wrap: anywhere; text-decoration: none; }
 .foot-reach a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.35em; }
 .foot-reach span { padding-block: 0.4rem; }
-.foot .foot-social { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0; margin-inline-start: -0.6rem; }
+.foot .foot-social { display: flex; flex-wrap: wrap; margin: 0; margin-inline-start: -0.6rem; }
 .foot-social a { justify-content: center; border-radius: 50%; color: var(--berry); }
 .foot-social a:hover { color: var(--cherry); }
+@media (max-width: 699.9px) { .foot ul:empty { display: none; } }

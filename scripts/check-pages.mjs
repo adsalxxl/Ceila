@@ -1,22 +1,25 @@
 // Checks shop, product, customiser, bag, search and the lost page at six sizes, in under a minute.
-//   node scripts/check-pages.mjs [http://localhost:5173] [--out DIR] [--only 390x844,1440x900]
+// Then what the owner can do to the store: tags, sold out, contact, shipping, and shops of 0, 1 and 60 products (scripts/shops.mjs).
+//   node scripts/check-pages.mjs [http://localhost:8080] [--out DIR] [--only 390x844,1440x900]
 // Fails on: sideways scroll, script errors, missing pictures (except photographs still to come), a crooked grid, text out of
 // its box, targets under 44 px, a buy column or a customiser that does not fit the window, a strand cut off, a wrong price.
 import { mkdirSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 
 const args = process.argv.slice(2)
 const opt = (name) => { const i = args.indexOf(name); return i < 0 ? null : args.splice(i, 2)[1] }
 const outDir = opt('--out') || mkdtempSync(join(tmpdir(), 'pages-')), only = opt('--only')
-let base = args.find((a) => a.startsWith('http')), server
+let base = args.find((a) => a.startsWith('http')), servers = []
+// Without an address: a server of its own, and four more shops the owner could have made (with an address only the first part runs).
+let shops = {}
 if (!base) {
-  process.env.NODE_ENV = 'development'
-  const { createServer } = await import('vite')
-  server = await createServer({ root: resolve(import.meta.dirname, '..'), server: { port: 0 }, logLevel: 'error' })
-  await server.listen()
-  base = server.resolvedUrls.local[0].replace(/\/$/, '')
+  const { serve } = await import('./serve.mjs'), { SHOPS } = await import('./shops.mjs')
+  const [first, ...others] = await Promise.all([serve(), ...Object.values(SHOPS).map((s) => serve(s))])
+  servers = [first, ...others]
+  base = first.base
+  shops = Object.fromEntries(Object.keys(SHOPS).map((k, i) => [k, others[i].base]))
 }
 mkdirSync(outDir, { recursive: true })
 const SIZES = ['320x568', '390x844', '820x1180', '844x390', '1440x900', '1920x1080'].filter((s) => !only || only.split(',').includes(s))
@@ -138,8 +141,72 @@ async function check(browser, size) {
   } catch (e) { fail(`stopped: ${e.message.split('\n')[0]}`) }
   await page.close()
 }
-await Promise.all(SIZES.map(async (s) => { const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium', args: ['--no-sandbox'] }); await check(b, s); await b.close() }))
-await server?.close()
+/** The shops of scripts/shops.mjs */
+async function checkOwner(browser, size) {
+  const [width, height] = size.split('x').map(Number)
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 1000 }), page = await context.newPage()
+  let where = ''
+  const fail = (t) => failures.push(`${size}  ${where}  ${t}`), expect = (ok, text) => { if (!ok) fail(text) }
+  page.on('pageerror', (e) => fail(`script error: ${e.message}`))
+  page.on('console', (m) => { if (m.type() === 'error') fail(`console: ${m.text()} ${m.location().url || ''}`) })
+  const go = async (shop, path, name = path) => {
+    where = `${shop} ${name}`
+    await page.goto(shops[shop] + path); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(350)
+    for (const w of [...await page.evaluate(common), ...await page.evaluate(grid, '.goods')]) fail(w)
+    await page.screenshot({ path: join(outDir, `${size}-${shop}-${name.replace(/\W+/g, '') || 'home'}.png`), fullPage: true })
+  }
+  const shown = () => page.locator('[data-shelf] .item:visible').count()
+  const bag = async () => { await page.locator('[data-open=bag]').click(); await page.waitForTimeout(450); for (const w of await page.evaluate(common)) fail(w) }
+  const sums = async () => (await page.locator('.bag-end > div p').allInnerTexts()).map((t) => t.replace(/\s+/g, ' '))
+  try {
+    // Tags, sold out, contact
+    await go('dressed', '/shop/', 'shop')
+    expect(await page.evaluate(() => new Set([...document.querySelectorAll('.filters fieldset, .filters .select')].map((e) => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2))).size === 1), 'the filters are not on one line')
+    expect(await page.locator('.item-add:disabled').count() === 2, 'two pieces should be sold out')
+    await page.selectOption('[name=tag]', { label: 'Gift' })
+    expect(await shown() === 3 && /[?&]tag=\d+/.test(page.url()), 'the tag does not filter')
+    await page.locator('.kind', { hasText: 'Necklaces' }).click()
+    expect(await shown() === 1, 'tag and category do not work together')
+    await page.locator('[data-open=search]').click(); await page.fill('#q', 'gift')
+    expect(await page.locator('.search-list li').count() === 3, 'search does not find the tag')
+    await page.keyboard.press('Escape')
+    await go('dressed', '/product/cherry-bag-charm/', 'tagged')
+    await page.locator('.buy-tags a', { hasText: 'Gift' }).click(); await page.waitForTimeout(350)
+    expect(await shown() === 3, 'the tag of a product does not lead to its pieces')
+    const foot = page.locator('.foot')
+    expect(await foot.locator('.foot-reach > *').count() === 5 && await foot.locator('.foot-social a').count() === 8, 'contact or social links are missing')
+    await go('dressed', '/product/heart-necklace/', 'soldout')
+    expect(await page.locator('[data-add]').isDisabled() && await page.locator('.buy .gone').isVisible(), 'sold out is not marked')
+    // A bag from before: one line is fine, one sold out, one gone, one hidden, one broken
+    await page.evaluate(() => localStorage.setItem('ceila.bag', JSON.stringify([{ slug: 'cherry-bag-charm', qty: 2 }, { slug: 'heart-necklace', qty: 1 }, { slug: 'never-there', qty: 1 }, { slug: 'cherry-mug', qty: 1 }, 5])))
+    await go('dressed', '/shop/', 'bagged'); where = 'dressed bag'
+    await bag()
+    expect(await page.locator('.bag-line').count() === 2 && await page.locator('.bag-line.is-gone').count() === 1, 'the old bag is not put in order')
+    expect((await sums()).join('|') === 'Goods $48|Shipping $4.50|Total $52.50|Two to four days', `the sums say ${await sums()}`)
+    await page.screenshot({ path: join(outDir, `${size}-dressed-bag.png`) })
+    await page.locator('.bag-line.is-gone [data-do=remove]').click()
+    expect(await page.locator('.bag-line').count() === 1, 'a sold-out line cannot be taken out')
+    // A dearer pearl is dearer in the customiser at once
+    await go('dressed', '/make/?base=necklace', 'make')
+    expect(await page.textContent('[data-total]') === '$75', `the necklace costs ${await page.textContent('[data-total]')}`)
+
+    // Nothing, one, many
+    for (const path of ['/', '/shop/']) await go('empty', path)
+    expect(await page.locator('.own').isVisible() && !await page.locator('.empty').isVisible() && !await page.locator('.filters').isVisible(), 'the empty shop is not in order')
+    for (const path of ['/', '/shop/', '/product/piece-14/']) await go('single', path)
+    expect(await page.locator('.gallery .shot').count() === 1 && await page.locator('.also').count() === 1, 'the only product is not in order')
+    for (const path of ['/', '/shop/', '/product/cherry-bag-charm/']) await go('many', path)
+    where = 'many shop'
+    await page.goto(`${shops.many}/shop/`)
+    expect(await shown() === 60, `${await shown()} of 60 products`)
+    if (width < 1180) expect(await page.evaluate(() => document.querySelector('.filters').offsetHeight < 64), 'the filters take more than one line')
+  } catch (e) { fail(`stopped: ${e.message.split('\n')[0]}`) }
+  await context.close()
+}
+const run = async (size, what) => { const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium', args: ['--no-sandbox'] }); await what(b, size); await b.close() }
+await Promise.all(SIZES.map((s) => run(s, check)))
+if (shops.dressed) await Promise.all(SIZES.map((s) => run(s, checkOwner)))
+await Promise.all(servers.map((s) => s.close()))
 console.log(failures.length ? failures.join('\n') : 'all well')
 console.log(`${SIZES.length} sizes, ${failures.length} failures. Pictures: ${outDir}`)
 process.exit(failures.length ? 1 : 0)

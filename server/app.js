@@ -42,6 +42,7 @@ export async function buildApp({ dir, dist = join(root, 'dist'), owner = {}, sec
   app.addHook('onRequest', async (req, reply) => { reply.headers({ 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin' }) })
 
   app.setErrorHandler((e, req, reply) => {
+    if (e.statusCode === 403 && !(e instanceof Problem)) return reply.callNotFound() // a folder, not a file
     let p = e
     if (!(e instanceof Problem)) {
       if (e.statusCode === 413 || e.code === 'FST_REQ_FILE_TOO_LARGE') p = new Problem(413, 'too_large', 'This file is too large. 15 MB is the most.')

@@ -61,3 +61,4 @@
 }
 .own .own-text p { font-size: 1.0625rem; }
 @media (max-width: 559.9px) { .own .btn { padding-inline: 1.1rem; } }
+.filters[hidden] ~ .goods { margin-block-start: 1.25rem; }

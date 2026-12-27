@@ -18,11 +18,15 @@
 }
 @media (min-width: 700px) and (max-width: 1099.9px) { .has-lead .item:nth-child(6) { display: grid; } }
 
-/* Fewer than five: the lead is as tall as the one row beside it; all alone it needs a shape of its own. */
+/* Few: the lead is as tall as the one row beside it; all alone it needs a shape of its own. */
 @media (min-width: 700px) {
-  .has-lead:is([data-n='1'], [data-n='2'], [data-n='3']) .item:first-child { grid-row: span 4; }
-  .has-lead:is([data-n='1'], [data-n='2'], [data-n='3']) .item:first-child .card-top { grid-row: span 1; }
+  .has-lead:is([data-n='1'], [data-n='2']) .item:first-child { grid-row: span 4; }
+  .has-lead:is([data-n='1'], [data-n='2']) .item:first-child .card-top { grid-row: span 1; }
   .has-lead[data-n='1'] .item:first-child .shot { aspect-ratio: 5 / 4; }
+}
+@media (min-width: 1100px) {
+  .has-lead[data-n='3'] .item:first-child { grid-row: span 4; }
+  .has-lead[data-n='3'] .item:first-child .card-top { grid-row: span 1; }
 }
 
 /* Made by hand */
