@@ -13,6 +13,7 @@ import { seed } from './seed.js'
 import { shop as openShop } from './shop.js'
 
 const root = resolve(import.meta.dirname, '..')
+const KEEP = 'public, max-age=31536000, immutable'
 const ADMIN_POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
 
 export async function buildApp({ dir, dist = join(root, 'dist'), owner = {}, secure = false, trustCf = false, log = false }) {
@@ -57,10 +58,10 @@ export async function buildApp({ dir, dist = join(root, 'dist'), owner = {}, sec
 
   await app.register(statics, {
     root: join(dir, 'photos'), prefix: '/photos/', index: false, cacheControl: false,
-    setHeaders: (res) => res.setHeader('cache-control', 'public, max-age=31536000, immutable'),
+    setHeaders: (reply) => reply.header('cache-control', KEEP),
   })
   const adminHeaders = { 'cache-control': 'no-store', 'content-security-policy': ADMIN_POLICY, 'x-robots-tag': 'noindex', 'x-frame-options': 'DENY', 'referrer-policy': 'same-origin' }
-  const adminFiles = { decorateReply: false, cacheControl: false, setHeaders: (res) => { for (const [k, v] of Object.entries(adminHeaders)) res.setHeader(k, v) } }
+  const adminFiles = { decorateReply: false, cacheControl: false, setHeaders: (reply) => reply.headers(adminHeaders) }
   await app.register(statics, { ...adminFiles, root: join(root, 'admin'), prefix: '/admin/' })
   await app.register(statics, { ...adminFiles, root: join(dist, 'admin-shared'), prefix: '/admin/shared/', index: false })
   app.get('/admin', async (req, reply) => reply.redirect('/admin/', 301))
