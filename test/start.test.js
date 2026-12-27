@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
-import { onVolume } from '../server/step-down.js'
+import { onVolume, stepDown } from '../server/step-down.js'
 import { LOGIN, bad, is, open } from './help.js'
 
 const server = resolve(import.meta.dirname, '../server')
@@ -36,4 +36,13 @@ test('set-password, also after a restore: a new password, every device is signed
   db.close()
   bad(await s.signIn(), 401, 'wrong_login')
   is((await s.signIn({ ...LOGIN, password: 'another-good-1' })).status, 200)
+})
+
+test('giving up root: a link in the data folder is changed itself, not what it points to', (t) => {
+  const dir = folder(t), { uid, gid } = { uid: process.getuid(), gid: process.getgid() }
+  symlinkSync(join(dir, 'nothing here'), join(dir, 'link')) // following it would fail
+  t.mock.method(process, 'getuid', () => 0)
+  const calls = ['setgroups', 'setgid', 'setuid'].map((f) => t.mock.method(process, f, () => {}))
+  stepDown(dir, uid, gid)
+  for (const c of calls) is(c.mock.callCount(), 1)
 })
