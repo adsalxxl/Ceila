@@ -4,11 +4,11 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "NODE_ENV=development vite",
+    "dev": "vite build --watch & NODE_ENV=development node --watch server/index.js",
     "build": "vite build",
     "serve": "vite build && NODE_ENV=development node server/index.js",
     "set-password": "node server/set-password.js",
-    "test": "node --test test/"
+    "test": "vite build --logLevel error && node --test 'test/*.test.js'"
   },
   "devDependencies": {
     "@fontsource-variable/hanken-grotesk": "^6.0.0",

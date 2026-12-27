@@ -1,0 +1,37 @@
+import { cpSync, mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { buildApp } from '../server/app.js'
+
+export const LOGIN = { username: 'owner', password: 'only-for-tests-1' }
+const HOST = 'shop.test'
+const temp = () => mkdtempSync(join(tmpdir(), 'ceila-test-'))
+
+// The first stock is laid in once, every test gets a copy of that folder.
+const stocked = temp()
+await (await buildApp({ dir: stocked, owner: LOGIN })).close()
+process.on('exit', () => rmSync(stocked, { recursive: true, force: true }))
+const newDir = () => { const dir = temp(); cpSync(stocked, dir, { recursive: true }); return dir }
+
+/** A shop of its own in a temporary folder, and an owner who is signed in: call(method, path, body) -> { status, body, headers }. */
+export async function open(t, { dir = newDir(), ...more } = {}) {
+  const app = await buildApp({ dir, owner: LOGIN, ...more })
+  const shop = { app, dir, cookie: '' }
+  shop.raw = async (method, url, { body, headers = {} } = {}) => {
+    const write = method !== 'GET'
+    const r = await app.inject({ method, url, payload: body, headers: { host: HOST, ...(write ? { origin: `http://${HOST}`, 'content-type': 'application/json' } : {}), cookie: shop.cookie, ...headers } })
+    return { status: r.statusCode, headers: r.headers, text: r.body, body: /json/.test(r.headers['content-type']) && r.body ? r.json() : null }
+  }
+  shop.call = (method, path, body, more) => shop.raw(method, `/api/admin${path}`, { body: body === undefined ? undefined : JSON.stringify(body), ...more })
+  shop.signIn = async (login = LOGIN, more) => { const r = await shop.call('POST', '/session', login, more); if (r.status === 200) shop.cookie = r.headers['set-cookie'].split(';')[0]; return r }
+  shop.upload = (buffer, { name = 'photo', file = 'a.jpg', type = 'image/jpeg' } = {}) => {
+    const mark = 'xxtestxx'
+    return shop.call('POST', '/photos', undefined, { body: Buffer.concat([Buffer.from(`--${mark}\r\nContent-Disposition: form-data; name="${name}"; filename="${file}"\r\nContent-Type: ${type}\r\n\r\n`), buffer, Buffer.from(`\r\n--${mark}--\r\n`)]), headers: { 'content-type': `multipart/form-data; boundary=${mark}` } })
+  }
+  shop.page = async (path) => (await shop.raw('GET', path)).text
+  let closed = false
+  shop.close = async () => { if (!closed) { closed = true; await app.close() } }
+  t.after(async () => { await shop.close(); rmSync(dir, { recursive: true, force: true }) })
+  await shop.signIn()
+  return shop
+}
