@@ -98,7 +98,7 @@ Settings      { contact: { email, phone, whatsapp, address, hours },
 | Address | File |
 |---|---|
 | `/admin/shared/tokens.css` | `src/styles/tokens.css` |
-| `/admin/shared/wordmark.js` | `src/lib/wordmark.js` |
+| `/admin/shared/wordmark.js`, `words.js` | `src/lib/wordmark.js`, `src/lib/words.js` |
 | `/admin/shared/hanken.woff2`, `hanken-ext.woff2` | `@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2`, `...-latin-ext-wght-normal.woff2` |
 | `/admin/shared/serif.woff2` | `@fontsource/dm-serif-display/files/dm-serif-display-latin-400-normal.woff2` |
 | `/admin/shared/arabic.woff2` | Vazirmatn, all weights. `tokens.css` names it `'Vazirmatn Variable'` in `--text` |

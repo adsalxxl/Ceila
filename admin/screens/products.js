@@ -3,7 +3,8 @@ import { h, fill, icon, wide } from '../dom.js'
 import { T } from '../texts.js'
 import { api, shop, load, keep } from '../api.js'
 import { toast, failed, ask, menu, choose, empty, sortable } from '../ui.js'
-import { money, plain } from '../format.js'
+import { money } from '../format.js'
+import { fold } from '../shared/words.js'
 import { go } from '../main.js'
 
 const P = T.products
@@ -129,8 +130,8 @@ export async function productsScreen() {
     if (key) el.querySelector(key)?.focus({ preventScroll: true })
   }
   function paint() {
-    const all = shop.products, words = plain(view.q).split(/\s+/).filter(Boolean)
-    const shown = ordering ? all : all.filter((p) => (!view.category || p.categoryId === view.category) && (!view.tag || p.tagIds.map(String).includes(view.tag)) && words.every((w) => plain(p.name).includes(w)))
+    const all = shop.products, words = fold(view.q).split(/\s+/).filter(Boolean)
+    const shown = ordering ? all : all.filter((p) => (!view.category || p.categoryId === view.category) && (!view.tag || p.tagIds.map(String).includes(view.tag)) && words.every((w) => fold(p.name).includes(w)))
     fill(list, shown.map(row))
     count.textContent = shown.length === all.length ? P.count(all.length) : P.found(shown.length, all.length)
     count.hidden = !all.length

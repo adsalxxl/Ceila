@@ -3,7 +3,7 @@ import { h, fill, icon, uid } from '../dom.js'
 import { T } from '../texts.js'
 import { api, shop, load } from '../api.js'
 import { toast, failed, ask, menu, sortable } from '../ui.js'
-import { plain } from '../format.js'
+import { same } from '../format.js'
 import { showOnly } from './products.js'
 
 const G = T.tags
@@ -22,7 +22,7 @@ export async function tagsScreen() {
       e.preventDefault()
       const name = input.value.trim()
       if (!name) { say(G.need); return input.focus() }
-      if (shop[kind].some((t) => plain(t.name) === plain(name))) { say(G.exists(name)); return input.select() }
+      if (shop[kind].some((t) => same(t.name, name))) { say(G.exists(name)); return input.select() }
       try { await api('POST', `/${kind}`, { name }); await load(kind); input.value = ''; paint(kind); toast(G.added(name)); input.focus() } catch (x) { say(x.code === 'offline' ? T.errors.offlineAction : x.fields?.name || x.message) }
     } }, h('label', { for: id }, label), h('div', { class: 'adder-line' }, input, h('button', { class: 'btn is-soft', type: 'submit' }, icon('plus', 20), T.common.add)), wrong)
   }
@@ -47,7 +47,7 @@ export async function tagsScreen() {
       const name = input.value.trim()
       if (!name) return say(G.need)
       if (name === t.name) return stop()
-      if (shop[kind].some((x) => x !== t && plain(x.name) === plain(name))) return say(G.exists(name))
+      if (shop[kind].some((x) => x !== t && same(x.name, name))) return say(G.exists(name))
       try { await api('PATCH', `/${kind}/${t.id}`, { name }); await load(kind); stop(); toast(G.renamed(name)) } catch (x) { say(x.code === 'offline' ? T.errors.offline : x.fields?.name || x.message) }
     } }, input, h('div', { class: 'renamer-do' }, h('button', { class: 'btn', type: 'submit' }, T.common.save), h('button', { class: 'btn is-quiet', type: 'button', onclick: stop }, T.common.cancel)), wrong)
   }

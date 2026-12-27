@@ -18,5 +18,7 @@
 .stage .beads img:nth-child(3n + 2) { rotate: -4deg; }
 .stage .beads img:nth-child(3n) { rotate: 3deg; translate: 0 3%; }
 .stage .item-text.has-beads { display: flex; align-items: center; padding-block-start: 0.4rem; }
+.stage [dir='auto'] { text-align: start; }
+.stage [data-rtl] { line-height: 1.55; letter-spacing: 0; }
 /* Not filled in yet */
 .stage .is-ghost { opacity: 0.5; }

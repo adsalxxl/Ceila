@@ -1,5 +1,5 @@
 // The frame: where one is, the way around, signing in.
-import { h, fill, icon, filled, uid } from './dom.js'
+import { h, fill, icon, filled } from './dom.js'
 import { T } from './texts.js'
 import { api, shop, load, onSignedOut, drafts } from './api.js'
 import { openDialog, field, skeleton, empty, storeLink, ask, clearToast } from './ui.js'

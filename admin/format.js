@@ -57,7 +57,5 @@ export function socialLink(net, text) {
   try { show = decodeURI(show) } catch { /* shown as it is */ }
   return { url, show }
 }
-/** For finding: small letters, no accents, no short vowels or tatweel, and the letters that people write either way as one. */
-export const plain = (s) => digits(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u0640\u200c-\u200f]/g, '').replace(/ٱ/g, 'ا').replace(/[ىی]/g, 'ي').replace(/ة/g, 'ه').replace(/ک/g, 'ك')
 /** For "is there already": the same name in any case. */
 export const same = (a, b) => a.trim().normalize('NFKC').toLowerCase() === b.trim().normalize('NFKC').toLowerCase()

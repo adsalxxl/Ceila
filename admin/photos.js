@@ -67,7 +67,7 @@ export function photoField({ photos = [], onChange }) {
   const settle = () => { if (!all.some((o) => o.state === 'wait' || o.state === 'send')) { for (const f of waiting) f(); waiting.clear() } }
   const changed = () => { paint(); onChange(); settle() }
 
-  function say(list) { fill(wrong, list.length && [icon('alert', 18), h('span', {}, list.map((t) => h('span', { class: 'line', dir: 'auto' }, t)))]) }
+  function say(list) { fill(wrong, list.length > 0 && [icon('alert', 18), h('span', {}, list.map((t) => h('span', { class: 'line', dir: 'auto' }, t)))]) }
   async function take(files) {
     const notes = []
     const room = MOST - all.length

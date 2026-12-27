@@ -1,5 +1,5 @@
 // The owner writes in any script; the site around her words stays English and left to right.
-const RTL = /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u
+export const RTL = /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u
 
 /** For the tag around her words: they find their own direction, and Arabic gets room for its marks (see [data-rtl] in site.css). */
 export const auto = (text) => ` dir="auto"${RTL.test(text) ? ' data-rtl' : ''}`

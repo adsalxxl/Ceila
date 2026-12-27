@@ -3,7 +3,8 @@ import { h, fill, icon, uid } from '../dom.js'
 import { T } from '../texts.js'
 import { api, shop, load, keep, drafts } from '../api.js'
 import { toast, field, tick, choose, saveBar, showErrors, openDialog } from '../ui.js'
-import { money, readPrice, writePrice, sign, signFirst, plain, same } from '../format.js'
+import { money, readPrice, writePrice, sign, signFirst, same } from '../format.js'
+import { fold } from '../shared/words.js'
 import { photoField } from '../photos.js'
 import { card } from '../card.js'
 import { setGuard, goBack, redraw } from '../main.js'
@@ -33,10 +34,10 @@ function tagField(chosen, onChange) {
   })
   input.addEventListener('input', () => { if (/[,،]/.test(input.value)) { const parts = input.value.split(/[,،]/); const rest = parts.pop(); parts.forEach(put); input.value = rest } paint(); onChange() })
   function paint() {
-    const q = plain(input.value.trim()), free = shop.tags.filter((t) => !has.some((x) => x.id === t.id || same(x.name, t.name)))
+    const q = fold(input.value.trim()), free = shop.tags.filter((t) => !has.some((x) => x.id === t.id || same(x.name, t.name)))
     fill(chips, has.map((x) => h('li', {}, h('button', { class: 'chip is-on', type: 'button', 'aria-label': P.removeTag(x.name), onclick: () => off(x) }, h('span', { dir: 'auto' }, x.name), icon('close', 16)))))
     chips.hidden = !has.length
-    const fits = q ? free.filter((t) => plain(t.name).includes(q)) : [...free].sort((a, b) => b.count - a.count)
+    const fits = q ? free.filter((t) => fold(t.name).includes(q)) : [...free].sort((a, b) => b.count - a.count)
     const exact = q && (known(input.value) || has.some((x) => same(x.name, input.value)))
     fill(offers, q && !exact && h('button', { class: 'chip is-new', type: 'button', onclick: () => { put(input.value); input.focus({ preventScroll: true }) } }, icon('plus', 16), h('span', { dir: 'auto' }, shop.tags.length ? P.addNewTag(input.value.trim()) : P.addTag(input.value.trim()))),
       fits.slice(0, 12).map((t) => h('button', { class: 'chip', type: 'button', onclick: () => put(t.name) }, icon('plus', 16), h('span', { dir: 'auto' }, t.name))))
