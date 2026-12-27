@@ -69,7 +69,7 @@ export async function productScreen({ id }) {
   /* The fields */
   const photos = photoField({ photos: p.photos, onChange: () => changed() })
   const name = field({ label: P.name, value: p.name, max: 80, autocomplete: 'off', autocapitalize: 'sentences', enterkeyhint: 'next' })
-  const price = field({ label: P.price, value: writePrice(p.price), inputmode: 'decimal', autocomplete: 'off', enterkeyhint: 'next', cls: 'is-price', ...(signFirst() ? { before: sign() } : { after: sign() }) })
+  const price = field({ label: P.price, value: writePrice(p.price), latin: true, inputmode: 'decimal', autocomplete: 'off', enterkeyhint: 'next', cls: 'is-price', ...(signFirst() ? { before: sign() } : { after: sign() }) })
   const category = choose({ label: P.category, options: [], onchange: async () => {
     if (category.select.value === '+') { const c = await newCategory(); categories(c || lastCategory) }
     lastCategory = category.select.value; category.error(''); strands(); changed()

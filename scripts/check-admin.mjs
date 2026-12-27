@@ -1,5 +1,5 @@
-// Runs the shop the way its owner does, against the real server, on a phone and on a computer. Two halves per size, each with a
-// server, a folder and browsers of its own, all four at the same time: under a minute.
+// Runs the shop the way its owner does, against the real server, on a phone and on a computer. Three parts per size, each with a
+// server, a folder and browsers of its own, all at the same time: under a minute.
 //   node scripts/check-admin.mjs [--only 390x844] [--out DIR] [--no-build]
 // Pictures of what went wrong are in the folder it names at the end.
 import { execFileSync, spawn } from 'node:child_process'
@@ -18,7 +18,7 @@ mkdirSync(out, { recursive: true })
 if (!args.includes('--no-build') || !existsSync(join(root, 'dist'))) execFileSync('npm', ['run', 'build'], { cwd: root, stdio: 'ignore' })
 
 const SIZES = [['390x844', true], ['1440x900', false]].filter(([s]) => !only || only === s)
-const started = Date.now(), wrong = [], HALVES = ['products', 'shop']
+const started = Date.now(), wrong = [], HALVES = ['products', 'shop', 'arabic']
 const freePort = () => new Promise((r) => { const s = createServer().listen(0, () => { const { port } = s.address(); s.close(() => r(port)) }) })
 
 // Photos: one of 12 MP as a phone writes it (lying, with the note "turn me"), a PNG, an iPhone HEIC in name and first bytes, a text.
@@ -34,8 +34,8 @@ const FILES = {
 function LOOKS(card) {
   const pick = (s, keys) => { const e = s ? card.querySelector(s) : card, c = e && getComputedStyle(e); return c && Object.fromEntries(keys.map((k) => [k, c[k]])) }
   return {
-    card: pick('', ['backgroundColor', 'borderTopColor', 'borderTopWidth', 'boxShadow']), name: pick('.item-name', ['fontFamily', 'fontSize', 'lineHeight', 'color', 'fontWeight']),
-    text: pick('.item-text', ['fontSize', 'lineHeight', 'color']), price: pick('.item-price', ['fontSize', 'fontWeight', 'color']),
+    card: pick('', ['backgroundColor', 'borderTopColor', 'borderTopWidth', 'boxShadow']), name: pick('.item-name', ['fontFamily', 'fontSize', 'lineHeight', 'color', 'fontWeight', 'direction', 'textAlign']),
+    text: pick('.item-text', ['fontSize', 'lineHeight', 'color', 'direction', 'textAlign']), price: pick('.item-price', ['fontSize', 'fontWeight', 'color']),
     add: pick('.item-add', ['backgroundColor', 'color', 'fontWeight', 'minHeight', 'borderTopLeftRadius']), shot: pick('.shot', ['aspectRatio', 'backgroundImage']),
   }
 }
@@ -232,11 +232,50 @@ async function run(size, phone, half) {
       await store(url); await yes(await shop.getByRole('link', { name: 'For a friend' }).first().isVisible(), 'the new name is on the store')
       await press('Delete For a friend'); await text('It comes off 1 product.'); await answer('Delete tag'); await said('is deleted')
       await store(url); await is(await shop.getByText('For a friend').count(), 0, 'the tag is gone from the store')
-      await press('Delete Earrings'); await text('still has products'); await answer('Cancel')
-      await is(await page.getByRole('button', { name: 'Delete Necklaces' }).count(), 0, 'a category of the strands cannot be deleted')
-      await label('New category').fill('Rings'); await label('New category').press('Enter'); await said('is added'); await press('Move Rings up'); await press('Delete Rings'); await answer('Delete category'); await said('is deleted')
+      const cat = async (name, what) => { if (!phone) return press(what.startsWith('Move') ? `Move ${name} ${what.slice(5)}` : `${what} ${name}`); await press(`More for ${name}`); await $('dialog.menu').getByText(what, { exact: true }).click() }
+      await cat('Earrings', 'Delete'); await text('still has products'); await answer('Cancel')
+      if (phone) await press('More for Necklaces')
+      await is(await page.getByRole('button', { name: phone ? 'Delete' : 'Delete Necklaces', exact: true }).count(), 0, 'a category of the strands cannot be deleted'); if (phone) await press('Close', $('dialog.menu'))
+      await label('New category').fill('Rings'); await label('New category').press('Enter'); await said('is added'); await cat('Rings', 'Move up'); await cat('Rings', 'Delete'); await answer('Delete category'); await said('is deleted')
     })
 
+    } else if (half === 'arabic') {
+    const way = (l) => l.evaluate((e) => getComputedStyle(e).direction)
+    await part('Arabic tag and category', async () => {
+      await place('Tags'); await label('New category').fill('خواتم'); await is(await way(label('New category')), 'rtl', 'the field turns round'); await label('New category').press('Enter'); await said('“خواتم” is added')
+      await label('New tag').fill('هدية'); await label('New tag').press('Enter'); await said('“هدية” is added'); await label('New tag').fill('هدية'); await label('New tag').press('Enter'); await text('is there already'); await sound()
+      await is(await page.locator('.wrong bdi').first().textContent(), 'هدية', 'the name stands by itself in the sentence')
+    })
+    await part('a product all in Arabic', async () => {
+      await open('#/products/new'); await label('Name').waitFor(); await is(await way(label('Name')), 'ltr', 'empty field')
+      await label('Name').pressSequentially('قِلادة لؤلؤ'); await is([await way(label('Name')), await label('Name').evaluate((e) => e.selectionStart === e.value.length)], ['rtl', true], 'writes from the right, cursor at the end')
+      await label('Price').pressSequentially('٢٤٫٥'); await is([await label('Price').inputValue(), await way(label('Price'))], ['24.5', 'ltr'], 'digits become 0 to 9')
+      await label('Category').selectOption({ label: 'خواتم' }); await label('Tags').pressSequentially('صيف، هد'); await page.locator('.offers').getByText('هدية').click()
+      await is(await $('.chips .chip').allTextContents(), ['صيف', 'هدية'], 'tags: a new one by the Arabic comma, one that was there')
+      await label('A few words for the card').fill('حبات لؤلؤ مع شريط من الحرير'); await is(await $('.left').textContent(), '63 left', 'counter'); await label('Description').fill('قلادة من حبات اللؤلؤ.\nطولها ٤٥ سم.')
+      await $('input[type=file][multiple]').setInputFiles([FILES.second]); await $('.tile-state').waitFor({ state: 'detached' }); await sound()
+      if (phone) await press('Preview')
+      await page.evaluate(() => document.fonts.ready); const mine = await $('.stage .card').evaluate(LOOKS)
+      if (phone) await press('Close', page.locator('dialog.show-card'))
+      await save(); await said('It is on the store'); await store(await $('#toasts a').getAttribute('href')); await is([(await shop.locator('h1').textContent()).trim(), await way(shop.locator('h1'))], ['قِلادة لؤلؤ', 'rtl'], 'its page')
+      await store(); const card = shop.locator('.goods .item').first(), theirs = await card.evaluate(LOOKS)
+      await is(await card.locator('.item-price').textContent(), '$24.50', 'price'); if (!phone) await is(mine, theirs, 'the preview looks like the card of the store')
+    })
+    await part('finding and mixed', async () => {
+      const find = async (q) => { await label('Find by name').fill(q); return $('.row').count() }
+      for (const q of ['قلاده', 'لولو', 'قلادة', 'قـلادة']) await is(await find(q), 1, `found by ${q}`)
+      await is(await find('سوار'), 0, 'not found by another word'); await label('Find by name').fill('')
+      await open('#/products/new'); await label('Name').fill('Bracelet سوار ٢٠٢٦ gold'); await label('Price').fill('۱۲'); await label('Category').selectOption({ label: 'Bracelets' }); await save(); await said('It is on the store')
+      await is(await names().then((l) => l.slice(0, 2)), ['Bracelet سوار ٢٠٢٦ gold', 'قِلادة لؤلؤ'], 'both in the list')
+      await act('قِلادة', 'Delete'); await text('Delete “قِلادة لؤلؤ”?'); await is([await way($('dialog.ask h2')), await $('dialog.ask h2 bdi').textContent()], ['ltr', 'قِلادة لؤلؤ'], 'the question stays English'); await answer('Delete product'); await said('is deleted')
+      await is(await way($('#toasts p')), 'ltr', 'the message stays English'); await press('Undo'); await said('is back')
+    })
+    await part('Arabic in the shop details', async () => {
+      await place('Shop details'); await label('WhatsApp').pressSequentially('+٩٦٣ ٩٩٩ ٠١٠ ٠١٩'); await is(await label('WhatsApp').inputValue(), '+963 999 010 019', 'phone digits'); await label('Opening hours').fill('السبت إلى الخميس، ١٠ - ١٨')
+      await page.getByText('One price for every order').click(); await label('Price of shipping').pressSequentially('٥'); await label('A line about shipping').fill('يصل خلال ٣ أيام'); await save(); await said('The store shows it now'); await sound()
+      await store('/'); const foot = shop.locator('.foot'); await yes(await foot.getByText('السبت إلى الخميس').first().isVisible() && await foot.locator('a[href="https://wa.me/963999010019"]').isVisible(), 'in the footer')
+      await is(await way($('.bag .bag-note dd')), 'rtl', 'the line in the bag'); await is(await page.locator('.bag').textContent().then((t) => t.includes('$5')), true, 'five')
+    })
     } else {
     await part('contact and social links', async () => {
       await place('Shop details'); await label('Email').waitFor(); await sound()

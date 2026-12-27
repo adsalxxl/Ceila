@@ -55,7 +55,7 @@ export async function productsScreen() {
   }
   const orderBtn = h('button', { class: 'tool', type: 'button', onclick: () => setOrdering(true) }, icon('order', 20), h('span', {}, P.order))
   const addBtn = h('a', { class: 'btn add-btn', href: '#/products/new' }, icon('plus', 22), P.add)
-  const tools = h('div', { class: 'tools' }, h('div', { class: 'search-box' }, icon('search', 20), search), byCategory.el, byTag.el, orderBtn)
+  const tools = h('div', { class: 'tools' }, h('div', { class: 'search-box' }, icon('search', 20), search), byCategory.el, byTag.el)
   const orderHead = h('div', { class: 'order-head', hidden: true }, h('p', {}, P.orderText), h('button', { class: 'btn', type: 'button', onclick: () => setOrdering(false) }, P.orderDone))
   const heads = h('div', { class: 'heads', 'aria-hidden': 'true' }, h('span', {}, T.product.name), h('span', {}, P.category), h('span', {}, T.product.price), h('span', {}, P.onStore), h('span', {}, P.soldOut))
   const title = h('h1', {}, P.title)
@@ -135,7 +135,7 @@ export async function productsScreen() {
     count.textContent = shown.length === all.length ? P.count(all.length) : P.found(shown.length, all.length)
     count.hidden = !all.length
     tools.hidden = ordering || !all.length; heads.hidden = ordering || !shown.length || !wide(); orderHead.hidden = !ordering
-    orderBtn.hidden = all.length < 2
+    orderBtn.hidden = ordering || all.length < 2
     addBtn.hidden = ordering || !all.length
     title.textContent = ordering ? P.orderTitle : P.title
     fill(none, all.length ? !shown.length && empty({ title: P.noMatch, text: P.noMatchText, action: h('button', { class: 'btn is-quiet', type: 'button', onclick: () => { view.q = view.category = view.tag = search.value = ''; filters(); paint() } }, P.reset) })
@@ -153,7 +153,7 @@ export async function productsScreen() {
   filters(); paint()
   if (had) { const was = JSON.stringify([shop.products, shop.categories, shop.tags]); fresh.then(() => { if (!ordering && node.isConnected && JSON.stringify([shop.products, shop.categories, shop.tags]) !== was) { filters(); paint() } }).catch(() => {}) }
   const seen = view.fresh; setTimeout(() => { if (view.fresh === seen) view.fresh = null }, 2500)
-  const node = h('div', { class: 'list-screen' }, h('div', { class: 'head-line' }, title, count, addBtn), orderHead, tools, heads, list, none)
+  const node = h('div', { class: 'list-screen' }, h('div', { class: 'head-line' }, title, count, orderBtn, addBtn), orderHead, tools, heads, list, none)
   const media = matchMedia('(min-width: 900px)'), onMedia = () => paint(); media.addEventListener('change', onMedia)
   return { title: P.title, node, scroll: view.scroll, leave: () => { view.scroll = scrollAt; media.removeEventListener('change', onMedia); removeEventListener('scroll', onScroll) }, shown: () => { scrollAt = scrollY; addEventListener('scroll', onScroll, { passive: true }) } }
 }

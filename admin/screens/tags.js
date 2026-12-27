@@ -2,7 +2,7 @@
 import { h, fill, icon, uid } from '../dom.js'
 import { T } from '../texts.js'
 import { api, shop, load } from '../api.js'
-import { toast, failed, ask, sortable } from '../ui.js'
+import { toast, failed, ask, menu, sortable } from '../ui.js'
 import { plain } from '../format.js'
 import { showOnly } from './products.js'
 
@@ -59,8 +59,24 @@ export async function tagsScreen() {
   const shift = (t, by) => {
     const ids = shop.categories.map((c) => c.id), i = ids.indexOf(t.id)
     ids.splice(i + by, 0, ...ids.splice(i, 1)); saveOrder(ids)
-    const same = lists.categories.querySelector(`[data-id="${t.id}"] [data-by="${by}"]`); (same.disabled ? lists.categories.querySelector(`[data-id="${t.id}"] [data-by="${-by}"]`) : same).focus({ preventScroll: true })
+    const same = lists.categories.querySelector(`[data-id="${t.id}"] [data-by="${by}"]`); (!same.checkVisibility() ? lists.categories.querySelector(`[data-id="${t.id}"] .do-more`) : same.disabled ? lists.categories.querySelector(`[data-id="${t.id}"] [data-by="${-by}"]`) : same).focus({ preventScroll: true })
     live.textContent = T.common.movedTo(t.name, i + by + 1, ids.length)
+  }
+
+  function rename(kind, t) {
+    const was = editing
+    editing = `${kind}-${t.id}`; paint(kind); if (was && !was.startsWith(kind)) paint(kind === 'tags' ? 'categories' : 'tags')
+    const f = lists[kind].querySelector('.renamer input'); f.focus(); f.select()
+  }
+  /** On a phone there is no room for four buttons beside a name. */
+  async function more(t, i, near) {
+    const did = await menu(G.moreFor(t.name), h('div', { class: 'menu-head' }, h('b', { dir: 'auto' }, t.name)), [
+      { id: 'rename', icon: 'pen', text: T.common.rename }, i > 0 && { id: 'up', icon: 'up', text: G.up }, i < shop.categories.length - 1 && { id: 'down', icon: 'down', text: G.down },
+      !t.locked && { id: 'delete', icon: 'bin', text: T.common.delete, danger: true }], near)
+    if (did === 'rename') rename('categories', t)
+    if (did === 'up') shift(t, -1)
+    if (did === 'down') shift(t, 1)
+    if (did === 'delete') remove('categories', t)
   }
 
   function paint(kind) {
@@ -68,11 +84,12 @@ export async function tagsScreen() {
     fill(lists[kind], all.map((t, i) => (editing === `${kind}-${t.id}` ? h('li', { class: 'line is-editing', data: { id: t.id } }, renamer(kind, t))
       : h('li', { class: `line${cat ? ' is-cat' : ''}`, data: { id: t.id } },
         cat && h('span', { class: 'grip' }, icon('grip')),
-        h('span', { class: 'line-text' }, h('b', { dir: 'auto' }, t.name), t.count ? h('button', { class: 'line-count', type: 'button', 'aria-label': G.seeThese(t.count, t.name), onclick: () => showOnly(cat ? { category: t.id } : { tag: String(t.id) }) }, T.common.products(t.count)) : h('span', { class: 'line-count is-none' }, G.none)),
+        h('span', { class: 'line-text' }, h('span', {}, h('b', { dir: 'auto' }, t.name), t.locked && h('span', { class: 'lock' }, icon('lock', 17), h('span', { class: 'sr' }, G.locked))), t.count ? h('button', { class: 'line-count', type: 'button', 'aria-label': G.seeThese(t.count, t.name), onclick: () => showOnly(cat ? { category: t.id } : { tag: String(t.id) }) }, T.common.products(t.count)) : h('span', { class: 'line-count is-none' }, G.none)),
         h('span', { class: 'line-do' },
+          cat && h('button', { class: 'round do-more', type: 'button', 'aria-label': G.moreFor(t.name), 'aria-haspopup': 'dialog', onclick: (e) => more(t, i, e.currentTarget) }, icon('more')),
           cat && h('span', { class: 'updown' }, h('button', { class: 'round', type: 'button', data: { by: -1 }, disabled: !i, 'aria-label': T.common.up(t.name), onclick: () => shift(t, -1) }, icon('up', 22)), h('button', { class: 'round', type: 'button', data: { by: 1 }, disabled: i === all.length - 1, 'aria-label': T.common.down(t.name), onclick: () => shift(t, 1) }, icon('down', 22))),
-          h('button', { class: 'round do-rename', type: 'button', 'aria-label': G.renameThis(t.name), onclick: () => { const was = editing; editing = `${kind}-${t.id}`; paint(kind); if (was && !was.startsWith(kind)) paint(cat ? 'tags' : 'categories'); const f = lists[kind].querySelector('.renamer input'); f.focus(); f.select() } }, icon('pen', 22)),
-          t.locked ? h('span', { class: 'round is-lock' }, icon('lock', 20), h('span', { class: 'sr' }, G.locked)) : h('button', { class: 'round do-delete', type: 'button', 'aria-label': G.deleteThis(t.name), onclick: () => remove(kind, t) }, icon('bin', 22)))))))
+          h('button', { class: 'round do-rename', type: 'button', 'aria-label': G.renameThis(t.name), onclick: () => rename(kind, t) }, icon('pen', 22)),
+          t.locked ? h('span', { class: 'round is-blank', 'aria-hidden': 'true' }) : h('button', { class: 'round do-delete', type: 'button', 'aria-label': G.deleteThis(t.name), onclick: () => remove(kind, t) }, icon('bin', 22)))))))
     if (!cat && !all.length) fill(lists.tags, h('li', { class: 'line-none' }, G.noTags))
   }
   paint('tags'); paint('categories')

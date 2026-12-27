@@ -86,7 +86,7 @@ export const T = {
     title: 'Tags and categories', tags: 'Tags', tagsText: 'Small words shoppers can filter by. A product can have as many as you like.', categories: 'Categories', categoriesText: 'Every product is in exactly one. The store shows them in this order.',
     newTag: 'New tag', newCategory: 'New category', noTags: 'No tags yet. Type the first one above, for example Gift.',
     renameLabel: (n) => `New name for ${own(n)}`, renameThis: (n) => `Rename ${own(n)}`, deleteThis: (n) => `Delete ${own(n)}`, none: 'Not used yet', seeThese: (n, name) => `${products(n)}, show ${own(name)}`,
-    need: 'Type a name.', exists: (n) => `“${own(n)}” is there already.`,
+    need: 'Type a name.', moreFor: (n) => `More for ${own(n)}`, up: 'Move up', down: 'Move down', exists: (n) => `“${own(n)}” is there already.`,
     askTag: (n) => `Delete the tag “${own(n)}”?`, askTagText: (n) => (n ? `It comes off ${products(n)}. The ${n === 1 ? 'product stays' : 'products stay'} on the store.` : 'No product uses it.'), askTagYes: 'Delete tag', tagDeleted: (n) => `Tag “${own(n)}” is deleted`,
     askCategory: (n) => `Delete the category “${own(n)}”?`, askCategoryText: 'No product uses it.', askCategoryYes: 'Delete category', categoryDeleted: (n) => `Category “${own(n)}” is deleted`,
     inUse: (n) => `“${own(n)}” still has products`, inUseText: (n) => `${products(n)} ${n === 1 ? 'is' : 'are'} in it. Give ${n === 1 ? 'it' : 'them'} another category first, then delete this one.`, inUseShow: 'Show these products',
@@ -95,13 +95,13 @@ export const T = {
 
   shop: {
     title: 'Shop details', contact: 'Contact', contactText: 'Shown at the bottom of every page. Leave out what you do not want to show.',
-    email: 'Email', phone: 'Phone', phoneHint: 'With the country code, for example +1 555 010 0199', whatsapp: 'WhatsApp', whatsappHint: 'With the country code. Shoppers tap it to write to you.', address: 'Address', hours: 'Opening hours', hoursHint: 'For example: Monday to Friday, 10 to 18',
+    email: 'Email', phone: 'Phone', phoneHint: 'With the country code, for example +1 555 010 0199', whatsapp: 'WhatsApp', whatsappHint: 'With the country code. Shoppers tap it to write to you.', address: 'Address', hours: 'Opening hours', hoursHint: 'For example: Monday to Friday, 10 to 18',
     social: 'Social links', socialText: 'Type your @name or paste the address of your page. Then tap the link to test it.', test: (n) => `Test the ${own(n)} link`,
     networks: { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', snapchat: 'Snapchat', pinterest: 'Pinterest', youtube: 'YouTube', x: 'X', telegram: 'Telegram' }, socialWrong: (n) => `This is not a ${own(n)} name or address. Try your @name.`,
     shipping: 'Shipping', fixed: 'One price for every order', free: 'Free', open: 'Not decided yet', shippingPrice: 'Price of shipping', needShipping: 'Write what shipping costs, for example 5.', note: 'A line about shipping', noteHint: 'Optional, shown in the bag. For example: Sent within 3 days.',
     bag: 'How the bag will look', goods: 'Goods', shippingRow: 'Shipping', total: 'Total', freeRow: 'Free', openRow: 'Shipping is added later.',
     currency: 'Currency', currencyText: 'Only the sign changes. Your prices keep their numbers.', currencyCommon: 'Often used', currencyAll: 'All currencies',
-    emailWrong: 'This does not look like an email address.', phoneWrong: 'Write the number with its country code, for example +1 555 010 0199.', saved: 'Saved. The store shows it now.',
+    emailWrong: 'This does not look like an email address.', phoneWrong: 'Write the number with its country code, for example +1 555 010 0199.', saved: 'Saved. The store shows it now.',
   },
 
   beads: {

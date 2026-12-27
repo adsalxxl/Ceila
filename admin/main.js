@@ -52,7 +52,7 @@ function signInForm(onDone, { user = '', again = false } = {}) {
 function signInPage() {
   const { form, focus } = signInForm(start)
   document.title = T.title(T.signIn.title)
-  fill(app, h('main', { class: 'sign', id: 'content' }, h('a', { class: 'sign-logo', href: '/', 'aria-label': T.nav.store }, logo()), h('h1', {}, T.signIn.title), form, storeLink()))
+  fill(app, h('main', { class: 'sign', id: 'content' }, h('span', { class: 'sign-logo' }, logo()), h('h1', {}, T.signIn.title), form, storeLink()))
   focus()
 }
 onSignedOut(() => openDialog('sheet again', (close) => {
