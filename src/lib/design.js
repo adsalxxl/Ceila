@@ -137,6 +137,7 @@ export const heroStart = () => withName(hero, HERO_NAME).design
 export const fromProduct = (slug) => {
   const kind = bySlug[slug]?.kind
   if (slug === 'pearl-cherry-necklace') return { base: 'necklace', metal: 'gold', pieces: read('pearl*13 cherry pearl*13') }
+  if (slug === 'name-bracelet') return { base: 'bracelet', metal: 'gold', pieces: read('pearl*8 small-pearl*2 pearl*8') }
   return baseOf(kind) ? starter(kind) : null
 }
 
