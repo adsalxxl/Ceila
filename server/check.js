@@ -92,13 +92,15 @@ const phone = (v) => {
   if (s && (!/^\+[\d\s().-]+$/.test(s) || digits.length < 7 || digits.length > 15)) throw 'Write the number with its country code, like +44 20 7946 0000.'
   return s
 }
+// Pinterest's own addresses per country, from the certificate of www.pinterest.com and where they lead, 2026-12-27.
+const PINTEREST = 'at be ca ch cl co de dk ec es fr hu id ie in it jp kr mx nl nz pe ph pt ru se th tw uk vn co.at co.in co.kr co.nz co.uk com.au com.bo com.ec com.mx com.pe com.py com.uy com.vn'
 // name: how the address of an account is made from its name. hosts: which addresses belong to the network.
 const NETWORKS = {
   instagram: { label: 'Instagram', name: (n) => `https://www.instagram.com/${n}`, hosts: ['instagram.com', 'instagr.am'] },
   facebook: { label: 'Facebook', name: (n) => `https://www.facebook.com/${n}`, hosts: ['facebook.com', 'fb.com', 'fb.me', 'm.me'] },
   tiktok: { label: 'TikTok', name: (n) => `https://www.tiktok.com/@${n}`, hosts: ['tiktok.com'] },
   snapchat: { label: 'Snapchat', name: (n) => `https://www.snapchat.com/add/${n}`, hosts: ['snapchat.com'] },
-  pinterest: { label: 'Pinterest', name: (n) => `https://www.pinterest.com/${n}`, hosts: ['pinterest.com', 'pin.it'] },
+  pinterest: { label: 'Pinterest', name: (n) => `https://www.pinterest.com/${n}`, hosts: ['pinterest.com', 'pin.it', ...PINTEREST.split(' ').map((c) => `pinterest.${c}`)] },
   youtube: { label: 'YouTube', name: (n) => `https://www.youtube.com/@${n}`, hosts: ['youtube.com', 'youtu.be'] },
   x: { label: 'X', name: (n) => `https://x.com/${n}`, hosts: ['x.com', 'twitter.com'] },
   telegram: { label: 'Telegram', name: (n) => `https://t.me/${n}`, hosts: ['t.me', 'telegram.me'] },
@@ -114,8 +116,7 @@ const social = (network, v) => {
   }
   const url = URL.parse(/^https?:\/\//i.test(s) ? s : `https://${s}`)
   const host = url?.hostname.replace(/^www\./, '')
-  // Pinterest has an address per country: pinterest.de, pinterest.co.uk
-  const ours = host && (hosts.some((h) => host === h || host.endsWith(`.${h}`)) || (network === 'pinterest' && /^([a-z]{2}\.)?pinterest(\.[a-z]{2,3}){1,2}$/.test(host)))
+  const ours = host && hosts.some((h) => host === h || host.endsWith(`.${h}`))
   if (!ours || url.username || url.port || url.pathname === '/') throw ours ? help : `This is not an address on ${label}. ${help}`
   url.protocol = 'https:'
   return url.href

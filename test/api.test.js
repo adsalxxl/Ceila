@@ -139,6 +139,10 @@ test('settings and bead prices', async (t) => {
     ['shipping.price', { shipping: { price: -1 } }], ['shipping.price', { shipping: { price: '5' } }], ['currency', { currency: 'XXZ' }],
   ]) bad(await s.call('PATCH', '/settings', body), 400, 'invalid', field)
 
+  const pin = (host) => s.call('PATCH', '/settings', { social: { pinterest: `https://${host}/ceila` } })
+  for (const host of ['www.pinterest.com', 'pinterest.de', 'www.pinterest.co.uk', 'de.pinterest.com', 'pinterest.com.au', 'pin.it']) is((await pin(host)).body.social.pinterest, `https://${host}/ceila`)
+  for (const host of ['pinterest.xyz', 'pinterest.co.com', 'pinterest.evil.com', 'pinterest.app', 'uk.pinterest.top', 'notpinterest.com', 'pinterest.de.evil.test']) bad(await pin(host), 400, 'invalid', 'social.pinterest')
+
   const beads = (await s.call('PATCH', '/beads', { bases: { necklace: 25 }, pieces: { pearl: 1.25 } })).body
   is(beads.bases.find((b) => b.id === 'necklace').price, 25); is(beads.pieces.find((b) => b.id === 'pearl').price, 1.25); is(beads.pieces.find((b) => b.id === 'glass').price, 1)
   bad(await s.call('PATCH', '/beads', { pieces: { pearl: -1, nix: 1 } }), 400, 'invalid', 'pieces.nix')

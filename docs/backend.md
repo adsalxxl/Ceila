@@ -89,6 +89,7 @@ Settings      { contact: { email, phone, whatsapp, address, hours },
 - `social.*` accepts a full address, `@name` or `name`, and is stored as a full https address of that network. Empty: not shown.
   Names become `www.instagram.com/<name>`, `www.facebook.com/<name>`, `www.tiktok.com/@<name>`, `www.snapchat.com/add/<name>`,
   `www.pinterest.com/<name>`, `www.youtube.com/@<name>`, `x.com/<name>`, `t.me/<name>`. An address of another site is refused.
+  Pinterest's country addresses (`pinterest.de`, `pinterest.co.uk`, ...) are listed one by one in `server/check.js`.
 - `phone`, `whatsapp`: international form, spaces allowed; the store makes `tel:` and `https://wa.me/` links.
 - `shipping.price` 0 means free shipping. `null` means not decided: the bag says that shipping is added later.
 - `currency`: ISO code. Changing it changes the sign, not the numbers.
