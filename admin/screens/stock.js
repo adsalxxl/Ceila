@@ -20,8 +20,10 @@ const state = (r) => (r.stock === null ? (r.out ? 'out' : '') : r.stock <= 0 ? '
 const markOf = (r) => { const s = state(r); return s && h('span', { class: `mark is-${s}` }, s === 'low' ? S.low : r.stock < 0 ? S.missing(-r.stock) : S.out) }
 
 export async function stockScreen({ query }) {
-  if (query.get('tab')) showStock({ tab: query.get('tab') === 'parts' ? 'parts' : 'products', only: query.get('only') || '' })
   let all = await api('GET', '/stock')
+  // From an order or from Numbers: to the side where there is something to see.
+  const want = query.get('only') || '', tab = query.get('tab')
+  if (want || tab) showStock({ tab: tab || (all.products.some((r) => state(r) === want) ? 'products' : 'parts'), only: want })
   const live = h('p', { class: 'sr', role: 'status' }), list = h('div', { class: 'stock-list' })
   const find = (r) => (isPart(r) ? all.parts : all.products).find((x) => x.id === r.id)
   const put = (r, now) => { const l = isPart(r) ? all.parts : all.products, i = l.findIndex((x) => x.id === r.id); if (i >= 0) l[i] = { ...l[i], ...now } }

@@ -82,14 +82,14 @@ export async function orderScreen({ id }) {
       o.note && h('div', { class: 'who-says' }, h('h3', {}, O.says), h('p', { dir: 'auto' }, o.note)))
     const open = ['new', 'making'].includes(o.state), short = open ? o.short || [] : []
     fill(what, h('h2', {}, open && !own ? O.pieces : O.piecesSold),
-      short.length > 0 && h('div', { class: 'note is-short' }, h('div', {}, h('b', {}, icon('alert', 20), O.short), h('ul', {}, short.map((p) => h('li', {}, h('span', { dir: 'auto' }, [partName(p), p.colourName].filter(Boolean).join(', ')), h('span', {}, O.missing(p.count)))))), h('a', { class: 'link', href: '#/stock' }, O.stock)),
+      short.length > 0 && h('div', { class: 'note is-short' }, h('div', {}, h('b', {}, icon('alert', 20), O.short), h('ul', {}, short.map((p) => h('li', {}, h('span', { dir: 'auto' }, [partName(p), p.colourName].filter(Boolean).join(', ')), h('span', {}, O.missing(p.count)))))), h('a', { class: 'link', href: '#/stock?tab=parts&only=out' }, O.stock)),
       h('ul', { class: 'order-lines' }, o.lines.map((l) => piece(l, living.has(l.productId)))))
     const line = (a, b, cls) => h('div', { class: cls }, h('dt', {}, a), h('dd', {}, b))
     const code = o.coupon?.code || o.coupon
     const paid = tick({ label: O.paid, checked: o.paid, onchange: () => { const p = paid.input.checked; change({ paid: p }, p ? O.isPaid : O.isUnpaid, { paid: !p }) } })
     const plain = !code && o.shipping === null && own
     fill(cost, h('h2', {}, O.money), h('dl', { class: 'bag' }, !plain && line(O.goods, money(o.goods)), code && line(O.coupon(code), o.off ? `−${money(o.off)}` : O.free), !plain && line(O.shipping, o.shipping === null || o.shipping === undefined ? O.openShipping : o.shipping === 0 ? O.free : money(o.shipping)), line(O.total, money(o.total), 'is-total')), !off && paid.el)
-    fill(past, h('summary', {}, h('span', { class: 'more-title' }, O.history), icon('down', 22)), h('ol', { class: 'past' }, (o.history || []).map((x) => h('li', {}, h('span', {}, T.orderPast[x.what] || x.what), h('span', { class: 'hint' }, whenText(x.at))))))
+    fill(past, h('summary', {}, h('span', { class: 'more-title' }, O.history), icon('down', 22)), h('ol', { class: 'past' }, (o.history || []).map((x) => h('li', {}, h('span', {}, x.what), h('span', { class: 'hint' }, whenText(x.at))))))
     const next = off ? null : O.next[o.state], dots = h('button', { class: 'btn is-quiet bar-more', type: 'button', 'aria-label': O.menu, 'aria-haspopup': 'dialog', onclick: () => more(dots) }, icon('more'))
     fill(bar, h('div', { class: 'save-do' }, dots, next ? h('button', { class: 'btn', type: 'button', onclick: () => to(STEPS[i + 1]) }, icon(i === 0 ? 'spark' : i === 1 ? 'out' : 'check', 20), next) : off ? h('button', { class: 'btn is-soft', type: 'button', onclick: () => to('new') }, O.again) : h('p', { class: 'bar-done' }, icon('check', 22), O.isDone)))
   }

@@ -56,7 +56,7 @@ export async function couponScreen({ id }) {
   const c = isNew ? { code: '', kind: 'percent', value: null, least: null, from: null, until: null, times: null, on: true } : got.coupons.find((x) => String(x.id) === id)
   if (!c) throw Object.assign(new Error(), { code: 'not_found', status: 404 })
   const price = () => (signFirst() ? { before: sign() } : { after: sign() })
-  const code = field({ label: C.code, hint: C.codeHint, value: c.code, max: 30, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', cls: 'is-code' })
+  const code = field({ label: C.code, hint: C.codeHint, value: c.code, max: 24, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', cls: 'is-code' })
   code.input.addEventListener('input', () => { const { selectionStart: a } = code.input, v = code.value.toUpperCase().replace(/\s/g, ''); if (v !== code.value) { code.value = v; code.input.setSelectionRange(a, a) } })
   const make = h('button', { class: 'tool', type: 'button', onclick: () => { code.value = made(); code.error(''); form.changed() } }, icon('spark', 20), C.make)
   code.input.after(make); code.el.classList.add('has-make')
@@ -82,7 +82,7 @@ export async function couponScreen({ id }) {
       fill(says, whole ? [v.code && [h('b', { dir: 'auto' }, v.code), ': '], couponWords({ ...v, least: v.least || 0, times: v.times || 0 }), '.'] : C.saysLater)
     },
     check: (raw) => { const v = values(raw), w = {}
-      if (!v.code) w.code = C.needCode; else if (v.code.length < 3) w.code = C.shortCode
+      if (!v.code) w.code = C.needCode; else if (!/^[A-Z0-9_-]{3,24}$/.test(v.code)) w.code = C.shortCode
       if (v.kind === 'percent' && !(v.value >= 1 && v.value <= 100)) w.value = C.needPercent
       if (v.kind === 'amount' && !v.value) w.value = C.needAmount
       if (raw.least.trim() && v.least === null) w.least = C.needAmount

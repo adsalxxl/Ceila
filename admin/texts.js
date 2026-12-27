@@ -143,8 +143,6 @@ export const T = {
     note: 'Note for yourself', noteHint: 'Only you see it. It is saved by itself.', noteSaved: 'Saved', noteWaits: 'Not saved yet. It is kept on this device.', history: 'What happened',
   },
 
-  orderPast: { new: 'Order came in', written: 'Written down', making: 'Started making', sent: 'Sent', done: 'Done', cancelled: 'Cancelled', paid: 'Paid', unpaid: 'Marked as not paid', details: 'Details removed' },
-
   sold: {
     title: 'Write down a sale', text: 'For what you sold at a market, by message or to a friend. It counts in your numbers and comes out of Stock.', product: 'What did you sell?', choose: 'Choose a product', another: 'Add another', other: 'Something that is not in the shop', otherName: 'What was it?', change: 'Choose something else', qty: (n) => `How many: ${own(n)}`, howMany: 'How many', price: 'Price for one', priceOf: (n) => `Price for one: ${own(n)}`, remove: (n) => `Take ${own(n)} out`, day: 'When', otherDay: 'Another day', theDay: 'Which day?', name: 'Who bought it?', nameHint: 'Leave it empty if you like.', phone: 'Phone', note: 'Note for yourself', more: 'Name, phone and note', paid: 'It is paid', total: 'Together', go: 'Write it down', done: 'It is written down', see: 'See it', need: 'Choose what you sold.', needName: 'Write what it was.', needPrice: 'Write a price, for example 24.50.', future: 'This day has not come yet.', needDay: 'Choose a day.',
   },
@@ -164,7 +162,7 @@ export const T = {
     code: 'Code', codeHint: 'Short and easy to type. Capitals or small letters make no difference.', make: 'Make one up', kind: 'What it takes off', kinds: { percent: 'Percentage', amount: 'Amount', shipping: 'Free shipping' }, limits: 'Limits, if you want any',
     leastLabel: 'Only for orders of at least', leastHint: 'Leave it empty for every order.', fromLabel: 'First day', untilLabel: 'Last day', timesLabel: 'How often it can be used', timesHint: 'All shoppers together. Leave it empty for no limit.', on: 'Shoppers can use it', onHint: 'You can switch it off and on at any time.',
     off: (x) => `${x} off`, freeShipping: 'Free shipping', least: (p) => ` orders of ${p} or more`, leastFree: (p) => ` for orders of ${p} or more`, from: (d) => `from ${d}`, until: (d) => `until ${d}`, times: (n) => (n === 1 ? 'for one order only' : `for the first ${n} orders`), saysLater: 'What it does is said here in one sentence.', go: 'Make the coupon',
-    needCode: 'Type a code, or have one made up.', shortCode: 'Use at least 3 letters or numbers.', needPercent: 'Write a number from 1 to 100.', needAmount: 'Write an amount, for example 5.', order: 'The last day comes before the first one.',
+    needCode: 'Type a code, or have one made up.', shortCode: 'Use 3 to 24 letters or numbers, without spaces.', needPercent: 'Write a number from 1 to 100.', needAmount: 'Write an amount, for example 5.', order: 'The last day comes before the first one.',
   },
 
   news: {
@@ -181,8 +179,8 @@ export const T = {
     title: 'Numbers', which: 'Which time', days: { 7: '7 days', 30: '30 days', 90: '90 days', 365: 'A year' }, in: (d) => `in ${span(d)}`, more: (x, d) => `${x} more than ${before(d)}`, less: (x, d) => `${x} less than ${before(d)}`, same: (d) => `the same as ${before(d)}`, noneBefore: (d) => `nothing in ${before(d)}`, wasBefore: (x, d) => `It was ${x} in ${before(d)}.`, noSales: 'Nothing sold yet.',
     none: 'Nothing to count yet', noneText: 'As soon as somebody visits your store or buys something, you see it here. Sales you write down count too.',
     orders: (n) => (n === 1 ? 'order' : 'orders'), visits: (n) => (n === 1 ? 'visit' : 'visits'), average: 'for an order, on average', chart: 'Sales over time. Use the arrow keys to go from one to the next.', asList: 'Show as a list', table: ['When', 'Orders', 'Sales'], week: (a, b) => `${a} to ${b}`, bestOf: (when, d) => `${when}, the best ${d > 90 ? 'month' : d > 30 ? 'week' : 'day'}`,
-    best: 'Sold most often', sold: (n) => `${n} sold`, custom: 'Pieces made to order', customText: (n, sum) => `${plural(n, 'order', 'orders')}, ${sum} together.`, names: 'Names on them', times: (n) => `${n} times`, asked: 'Beads and charms on them', looked: 'Looked at, but not bought', lookedText: 'A better photo, another price or a sale may help.', soldOnly: (n) => `only ${n} sold`, noneSold: 'none sold', looks: (n) => `${n} looks`,
-    coupons: 'Coupons used', givenAway: (x) => `${x} taken off`, stock: 'Running low', out: (n) => `${plural(n, 'product is', 'products are')} sold out`, low: (n) => `${plural(n, 'product is', 'products are')} nearly gone`, foot: 'Cancelled orders are not counted, and neither are your own visits.',
+    best: 'Sold most often', sold: (n) => `${n} sold`, custom: 'Pieces made to order', customText: (n, sum) => `${plural(n, 'order', 'orders')}, ${sum} together.`, names: (n) => `${n} of them with a name on it.`, asked: 'Beads and charms on them', looked: 'Looked at, but not bought', lookedText: 'A better photo, another price or a sale may help.', soldOnly: (n) => `only ${n} sold`, noneSold: 'none sold', looks: (n) => `${n} looks`,
+    coupons: 'Coupons used', givenAway: (x) => `${x} taken off`, stock: 'Running low', out: (n) => `${plural(n, 'product is', 'products are')} sold out`, low: (n) => `${plural(n, 'thing is', 'things are')} nearly gone`, foot: 'Cancelled orders are not counted, and neither are your own visits.',
   },
 
   home: {

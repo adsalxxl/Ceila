@@ -87,6 +87,7 @@ export async function newsItemScreen({ id }) {
   const [got, coupons] = await Promise.all([isNew ? null : api('GET', '/news'), api('GET', '/coupons'), load('settings', 'products', 'categories')])
   const n = isNew ? { kind: 'bar', title: '', text: '', button: null, coupon: '', photo: null, from: null, until: null, on: true, look: 'cherry' } : got.news.find((x) => String(x.id) === id)
   if (!n) throw Object.assign(new Error(), { code: 'not_found', status: 404 })
+  if (n.kind === 'bar' && n.title) Object.assign(n, { text: [n.title, n.text].filter(Boolean).join('. '), title: '' }) // one line is one text
   const kind = h('div', { class: 'kinds', role: 'group', 'aria-label': N.kind }); let kindNow = n.kind
   const paintKind = () => fill(kind, ['bar', 'popup'].map((k) => h('button', { class: 'kind', type: 'button', 'aria-pressed': k === kindNow, onclick: () => { kindNow = k; paintKind(); kind.querySelector('[aria-pressed=true]').focus({ preventScroll: true }); form.changed() } }, h('i', { class: `mini is-${k}` }), h('span', {}, h('b', {}, N.kinds[k]), h('small', {}, N.kindText[k])))))
   paintKind()
@@ -124,7 +125,7 @@ export async function newsItemScreen({ id }) {
     },
     check: (raw) => { const v = values(raw), w = {}
       if (photo.busy()) w.photoId = T.product.waitPhotos
-      if (v.kind === 'popup' ? !v.title && !v.text : !v.text) w[v.kind === 'popup' ? 'title' : 'text'] = N.need
+      if (v.kind === 'popup' ? !v.title : !v.text) w[v.kind === 'popup' ? 'title' : 'text'] = N.need
       if (raw.to === 'own' && !/^(https:\/\/[^\s.]+\.\S+|\/\S*)$/.test(raw.own.trim())) w['button.link'] = N.wrongAddress
       if (v.from && v.until && v.until < v.from) w.until = T.coupons.order
       return w },

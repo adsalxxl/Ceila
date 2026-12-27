@@ -73,17 +73,16 @@ export async function numbersScreen() {
   const part = (title, text, ...kids) => h('section', {}, h('h2', {}, title), text && h('p', { class: 'lead' }, text), kids)
   function paint() {
     drawing?.stop(); drawing = null
-    const { sales, orders, visits, custom } = g, stock = g.stock || {}, low = Array.isArray(stock.low) ? stock.low : [], out = Array.isArray(stock.out) ? stock.out : []
-    const nLow = Array.isArray(stock.low) ? low.length : stock.low || 0, nOut = Array.isArray(stock.out) ? out.length : stock.out || 0
+    const { sales, orders, visits, custom } = g, { low: nLow, out: nOut } = g.stock
     if (!sales.now && !sales.before && !orders.now && !orders.before && !visits.now && !visits.before) return fill(body, empty({ title: N.none, text: N.noneText, action: h('a', { class: 'btn is-quiet', href: '#/orders/new' }, icon('pen', 20), T.orders.write) }))
     if (sales.now) drawing = chart(sales.byDay, days)
-    const names = (custom?.names || []).map((x) => (typeof x === 'string' ? { name: x, count: 1 } : x)), most = Math.max(1, ...g.best.map((b) => b.qty)), mostPiece = Math.max(1, ...(custom?.pieces || []).map((b) => b.count))
+    const most = Math.max(1, ...g.best.map((b) => b.qty)), mostPiece = Math.max(1, ...(custom?.pieces || []).map((b) => b.count))
     const learn = [
       g.best.length > 0 && part(N.best, '', rows(g.best.map((b) => [photoOf(b), goods(b), money(b.sum), N.sold(b.qty), b.qty / most]))),
-      custom?.orders > 0 && part(N.custom, N.customText(custom.orders, money(custom.sum)), names.length > 0 && [h('h3', {}, N.names), h('ul', { class: 'names' }, names.map((x) => h('li', {}, h('bdi', {}, x.name), x.count > 1 && h('small', {}, N.times(x.count)))))], custom.pieces.length > 0 && [h('h3', {}, N.asked), rows(custom.pieces.map((p) => [partPicture(p), h('span', {}, p.name), p.colourName, String(p.count), p.count / mostPiece]))]),
+      custom?.orders > 0 && part(N.custom, [N.customText(custom.orders, money(custom.sum)), custom.names > 0 && N.names(custom.names)].filter(Boolean).join(' '), custom.pieces.length > 0 && [h('h3', {}, N.asked), rows(custom.pieces.map((p) => [partPicture(p), h('span', {}, p.name), p.colourName, String(p.count), p.count / mostPiece]))]),
       g.looked.length > 0 && part(N.looked, N.lookedText, rows(g.looked.map((p) => [photoOf(p), goods(p), p.sold ? N.soldOnly(p.sold) : N.noneSold, N.looks(p.views)]))),
       g.coupons.length > 0 && part(N.coupons, '', rows(g.coupons.map((c) => [null, h('b', { class: 'code' }, c.code), N.givenAway(money(c.off)), T.coupons.used(c.used)]))),
-      nLow + nOut > 0 && part(N.stock, '', h('ul', { class: 'num-links' }, nOut > 0 && h('li', {}, h('a', { href: '#/stock?tab=products&only=out' }, N.out(nOut), icon('next', 18))), nLow > 0 && h('li', {}, h('a', { href: '#/stock?tab=products&only=low' }, N.low(nLow), icon('next', 18))))),
+      nLow + nOut > 0 && part(N.stock, '', h('ul', { class: 'num-links' }, nOut > 0 && h('li', {}, h('a', { href: '#/stock?only=out' }, N.out(nOut), icon('next', 18))), nLow > 0 && h('li', {}, h('a', { href: '#/stock?only=low' }, N.low(nLow), icon('next', 18))))),
     ].filter(Boolean)
     fill(body, h('div', { class: 'num-first' },
       h('div', { class: 'num-say' }, h('p', { class: 'num-hero' }, h('b', {}, whole(sales.now)), ' ', N.in(days)), h('p', { class: 'num-than' }, sales.now ? compared(sales.now, sales.before, whole) : sales.before ? N.wasBefore(whole(sales.before), days) : N.noSales)),
