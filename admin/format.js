@@ -1,0 +1,59 @@
+// Prices, phone numbers, social names: how the owner writes them and how they are shown.
+import { T } from './texts.js'
+
+const WESTERN = { '٠': 0, '١': 1, '٢': 2, '٣': 3, '٤': 4, '٥': 5, '٦': 6, '٧': 7, '٨': 8, '٩': 9, '۰': 0, '۱': 1, '۲': 2, '۳': 3, '۴': 4, '۵': 5, '۶': 6, '۷': 7, '۸': 8, '۹': 9 }
+export const digits = (s) => String(s).replace(/[٠-٩۰-۹]/g, (c) => WESTERN[c])
+
+/** "24,50", "$ 24.5", "٢٤٫٥", "1,250.00" to a number; null when it is not a price. */
+export function readPrice(text) {
+  let s = digits(text).replace(/[\s\u00a0\u200e\u200f'’]/g, '').replace(/٫/g, '.').replace(/٬/g, '').replace(/^[^\d.,-]+|[^\d.,]+$/g, '')
+  if (!s) return null
+  const comma = s.lastIndexOf(','), dot = s.lastIndexOf('.')
+  // The last sign with one or two digits behind it is the decimal sign, every other one groups thousands.
+  const at = Math.max(comma, dot), tail = s.length - at - 1
+  if (at >= 0 && tail <= 2) s = s.slice(0, at).replace(/[.,]/g, '') + '.' + s.slice(at + 1)
+  else s = s.replace(/[.,](?=\d{3}(\D|$))/g, '')
+  if (!/^\d+(\.\d{0,2})?$|^\.\d{1,2}$/.test(s)) return null
+  const n = Number(s)
+  return n <= 1e6 ? n : null
+}
+export const writePrice = (n) => (n === null || n === undefined ? '' : Number.isInteger(n) ? String(n) : n.toFixed(2))
+
+let currency = 'USD'
+export const useCurrency = (c) => { if (c) currency = c }
+export const currencyNow = () => currency
+const cache = {}
+function formatter(c, whole) {
+  const k = c + whole
+  if (!cache[k]) {
+    try { cache[k] = new Intl.NumberFormat(T.locale, { style: 'currency', currency: c, ...(whole ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }) } catch { cache[k] = new Intl.NumberFormat(T.locale) }
+  }
+  return cache[k]
+}
+export const money = (n, c = currency) => formatter(c, Number.isInteger(n)).format(n)
+export const sign = (c = currency) => formatter(c, true).formatToParts(0).find((p) => p.type === 'currency')?.value || c
+export const signFirst = (c = currency) => formatter(c, true).formatToParts(0).findIndex((p) => p.type === 'currency') === 0
+
+const HOSTS = {
+  instagram: ['instagram.com', 'www.instagram.com/'], facebook: ['facebook.com|fb.com|fb.me', 'www.facebook.com/'], tiktok: ['tiktok.com', 'www.tiktok.com/@'], snapchat: ['snapchat.com', 'www.snapchat.com/add/'],
+  pinterest: ['pinterest.[a-z.]+|pin.it', 'www.pinterest.com/'], youtube: ['youtube.com|youtu.be', 'www.youtube.com/@'], x: ['x.com|twitter.com', 'x.com/'], telegram: ['t.me|telegram.me', 't.me/'],
+}
+/** The address behind "@name", "name" or a pasted link: { url, show } or null when it does not belong to that network. */
+export function socialLink(net, text) {
+  const s = text.trim(), [hosts, base] = HOSTS[net]
+  if (!s) return null
+  let url
+  if (/^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/|$|\?)/i.test(s) && (s.includes('/') || new RegExp(`(^|\\.)(${hosts})$`, 'i').test(s))) {
+    try { url = new URL(/^https?:/i.test(s) ? s.replace(/^http:/i, 'https:') : 'https://' + s) } catch { return null }
+    if (!new RegExp(`(^|\\.)(${hosts})$`, 'i').test(url.hostname) || url.pathname.length < 2) return null
+    url = url.href
+  } else {
+    const name = s.replace(/^@+/, '')
+    if (!/^[\p{L}\p{N}._-]{1,100}$/u.test(name)) return null
+    url = 'https://' + base + encodeURI(name)
+  }
+  let show = url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')
+  try { show = decodeURI(show) } catch { /* shown as it is */ }
+  return { url, show }
+}
+export const plain = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')

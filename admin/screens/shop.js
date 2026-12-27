@@ -1,0 +1,85 @@
+// Shop details: contact, social links, shipping, currency.
+import { h, fill, icon } from '../dom.js'
+import { T } from '../texts.js'
+import { api, shop, load } from '../api.js'
+import { field, tick, choose } from '../ui.js'
+import { savedForm, part } from '../form.js'
+import { money, readPrice, writePrice, sign, signFirst, socialLink, useCurrency, digits } from '../format.js'
+
+const S = T.shop
+const NETS = Object.keys(S.networks)
+const COMMON = ['USD', 'EUR', 'GBP', 'SYP', 'TRY', 'AED', 'SAR', 'QAR', 'KWD', 'JOD', 'LBP', 'EGP']
+const names = new Intl.DisplayNames([T.lang], { type: 'currency' })
+const option = (c) => { let n = c; try { n = names.of(c) } catch { /* the code will do */ } return [c, `${n} (${c})`] }
+
+export async function shopScreen() {
+  await load('settings')
+  const F = {}
+  const c = (k, more = {}) => (F[`contact.${k}`] = field({ label: S[k], hint: S[`${k}Hint`], max: 300, ...more }))
+  c('email', { type: 'email', inputmode: 'email', autocomplete: 'off', autocapitalize: 'none', dir: 'ltr' }); c('phone', { type: 'tel', inputmode: 'tel', autocomplete: 'off', dir: 'ltr' }); c('whatsapp', { type: 'tel', inputmode: 'tel', autocomplete: 'off', dir: 'ltr' })
+  c('address', { rows: 2 }); c('hours', { rows: 2 })
+
+  const tests = {}
+  for (const n of NETS) {
+    const f = F[`social.${n}`] = field({ label: S.networks[n], placeholder: '@name', autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', inputmode: 'url', dir: 'ltr', cls: 'is-social' })
+    tests[n] = h('p', { class: 'social-test' }); f.el.append(tests[n])
+  }
+  const paintLinks = () => { for (const n of NETS) { const l = socialLink(n, F[`social.${n}`].value); fill(tests[n], l && h('a', { class: 'link', href: l.url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${S.test(S.networks[n])} ${T.common.newTab}` }, h('span', { dir: 'ltr' }, l.show), icon('out', 16))) } }
+
+  const mode = Object.fromEntries(['fixed', 'free', 'open'].map((m) => [m, tick({ type: 'radio', name: 'shipping', value: m, label: S[m] })]))
+  const cost = F['shipping.price'] = field({ label: S.shippingPrice, inputmode: 'decimal', autocomplete: 'off', cls: 'is-price', before: ' ', after: ' ' })
+  const [before, after] = cost.el.querySelectorAll('.affix-sign')
+  const note = F['shipping.note'] = field({ label: S.note, hint: S.noteHint, max: 160, autocomplete: 'off' })
+  const bag = h('dl', { class: 'bag' })
+  const currency = F.currency = choose({ label: S.currency, options: [] })
+  const all = (Intl.supportedValuesOf?.('currency') || []).map(option).sort((a, b) => a[1].localeCompare(b[1]))
+  const modeNow = () => Object.keys(mode).find((m) => mode[m].input.checked)
+
+  const read = () => ({ ...Object.fromEntries(Object.entries(F).map(([k, f]) => [k, (f.select || f.input).value.trim()])), mode: modeNow(), 'shipping.price': modeNow() === 'fixed' ? cost.value.trim() : '' })
+  /** From the shop, or from what was typed before (null: from the shop). */
+  function write(v) {
+    const s = shop.settings
+    v ||= { ...Object.fromEntries(['email', 'phone', 'whatsapp', 'address', 'hours'].map((k) => [`contact.${k}`, s.contact[k] || ''])), ...Object.fromEntries(NETS.map((n) => [`social.${n}`, s.social[n] || ''])), 'shipping.price': s.shipping.price ? writePrice(s.shipping.price) : '', 'shipping.note': s.shipping.note || '', currency: s.currency, mode: s.shipping.price === null || s.shipping.price === undefined ? 'open' : s.shipping.price === 0 ? 'free' : 'fixed' }
+    const common = COMMON.includes(s.currency) ? COMMON : [s.currency, ...COMMON]
+    currency.set([{ group: S.currencyCommon, options: common.map(option) }, { group: S.currencyAll, options: all.filter(([k]) => !common.includes(k)) }], v.currency)
+    for (const [k, f] of Object.entries(F)) if (k !== 'currency') f.value = v[k] ?? ''
+    for (const m of Object.keys(mode)) mode[m].input.checked = m === v.mode
+  }
+  const goods = () => shop.products?.find((p) => !p.hidden)?.price || 24
+  function paint() {
+    paintLinks()
+    const m = modeNow(), cur = currency.select.value, n = m === 'fixed' ? readPrice(cost.value) : m === 'free' ? 0 : null, g = goods()
+    cost.el.hidden = m !== 'fixed'
+    before.textContent = signFirst(cur) ? sign(cur) : ''; after.textContent = signFirst(cur) ? '' : sign(cur); before.hidden = !before.textContent; after.hidden = !after.textContent
+    const line = (a, b, cls) => h('div', { class: cls }, h('dt', {}, a), h('dd', {}, b))
+    fill(bag, line(S.goods, money(g, cur)), line(S.shippingRow, m === 'free' ? S.freeRow : n === null ? (m === 'open' ? S.openRow : money(0, cur)) : money(n, cur)), note.value.trim() && h('div', { class: 'bag-note' }, h('dt', { class: 'sr' }, S.note), h('dd', { dir: 'auto' }, note.value.trim())), line(S.total, money(g + (n || 0), cur), 'is-total'))
+  }
+  write(null)
+
+  const form = savedForm({
+    key: 'shop', cls: 'parts', fields: F, read, write, onChange: paint, said: S.saved,
+    body: [h('h1', { tabindex: '-1' }, S.title),
+      part(S.contact, S.contactText, ['email', 'phone', 'whatsapp', 'address', 'hours'].map((k) => F[`contact.${k}`].el)),
+      part(S.social, S.socialText, NETS.map((n) => F[`social.${n}`].el)),
+      part(S.shipping, '', h('fieldset', { class: 'ticks' }, h('legend', { class: 'sr' }, S.shipping), mode.fixed.el, cost.el, mode.free.el, mode.open.el), note.el, h('figure', { class: 'bag-box' }, h('figcaption', {}, S.bag), bag)),
+      part(S.currency, S.currencyText, currency.el)],
+    check(v) {
+      const wrong = {}
+      if (v['contact.email'] && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v['contact.email'])) wrong['contact.email'] = S.emailWrong
+      for (const k of ['phone', 'whatsapp']) { const t = digits(v[`contact.${k}`]); if (t && (!/^(\+|00)[\d\s()./-]+$/.test(t) || t.replace(/\D/g, '').length < 7)) wrong[`contact.${k}`] = S.phoneWrong }
+      for (const n of NETS) if (v[`social.${n}`] && !socialLink(n, v[`social.${n}`])) wrong[`social.${n}`] = S.socialWrong(S.networks[n])
+      if (v.mode === 'fixed' && !readPrice(v['shipping.price'])) wrong['shipping.price'] = S.needShipping
+      return wrong
+    },
+    async send(v) {
+      const tel = (t) => digits(t).replace(/^00/, '+')
+      shop.settings = await api('PATCH', '/settings', {
+        contact: { email: v['contact.email'], phone: tel(v['contact.phone']), whatsapp: tel(v['contact.whatsapp']), address: v['contact.address'], hours: v['contact.hours'] },
+        social: Object.fromEntries(NETS.map((n) => [n, v[`social.${n}`] ? socialLink(n, v[`social.${n}`]).url : ''])),
+        shipping: { price: v.mode === 'fixed' ? readPrice(v['shipping.price']) : v.mode === 'free' ? 0 : null, note: v['shipping.note'] }, currency: v.currency,
+      })
+      useCurrency(shop.settings.currency)
+    },
+  })
+  return { title: S.title, node: form.el, leave: form.leave }
+}
