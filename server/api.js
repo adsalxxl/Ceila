@@ -24,7 +24,7 @@ export async function api(app, { shop, dir, sessions, tries, trustCf, changed })
     if (!req.user && !req.routeOptions.config.open) throw new Problem(401, 'signed_out', 'Please sign in again.')
   })
   // Whatever was saved is on the store before the owner gets her answer.
-  app.addHook('onSend', async (req) => { if (req.method !== 'GET' && req.method !== 'HEAD') changed() })
+  app.addHook('onSend', async (req, reply) => { if (req.method !== 'GET' && req.method !== 'HEAD' && reply.statusCode < 400) changed() })
 
   const open = { config: { open: true } }
   app.get('/session', open, async (req) => ({ signedIn: !!req.user, user: req.user }))
