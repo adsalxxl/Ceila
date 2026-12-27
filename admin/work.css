@@ -66,6 +66,8 @@
 .stage-off { padding: 0.75rem 1rem; border-radius: var(--r); background: var(--tint); }
 .order-side { display: grid; gap: 1.75rem; align-content: start; }
 .order-side > section { min-inline-size: 0; }
+/* In one column the pieces come right after the customer; money, note and history follow. */
+@media screen and (max-width: 999.9px) { .order-side { display: contents; } .order-what { order: 1; } .order-cost, .order-note, .order-past { order: 2; } .order > .save-bar { order: 3; } }
 .who-phone { font-size: 1.1875rem; font-variant-numeric: tabular-nums; margin-block-end: 0.6rem; }
 .who-do { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; max-inline-size: 24rem; }
 .who-address { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-block-start: 0.75rem; }
@@ -339,7 +341,7 @@ html:has(.choose-bar:not([hidden])) .toasts { inset-block-end: calc(var(--bar) +
 }
 @media (min-width: 900px) {
   .badge { position: static; margin-inline-start: auto; }
-  .nav li a:has(.badge:not([hidden])) { grid-template-columns: auto 1fr auto; justify-content: stretch; text-align: start; }
+  .nav li a:has(.badge:not([hidden])) { grid-template-columns: auto 1fr auto; justify-content: stretch; justify-items: start; }
   .list-screen .rows > .row:is(.is-order, .is-stock, .is-coupon, .is-news, .is-choosing) { gap: 0.2rem 1.25rem; }
   .list-screen .rows > .row.is-order { grid-template-columns: 3.6rem minmax(12rem, 1fr) minmax(8rem, 16rem) 8rem; grid-template-areas: 'pic text state end'; max-inline-size: 68rem; }
   .is-order .row-text, .is-order .row-state { align-self: center; }

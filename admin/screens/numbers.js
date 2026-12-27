@@ -76,11 +76,13 @@ export async function numbersScreen() {
     const { sales, orders, visits, custom } = g, { low: nLow, out: nOut } = g.stock
     if (!sales.now && !sales.before && !orders.now && !orders.before && !visits.now && !visits.before) return fill(body, empty({ title: N.none, text: N.noneText, action: h('a', { class: 'btn is-quiet', href: '#/orders/new' }, icon('pen', 20), T.orders.write) }))
     if (sales.now) drawing = chart(sales.byDay, days)
+    // What sells well is looked at a lot too: it has no place among the pieces nobody buys
+    const sells = new Set(g.best.map((b) => b.productId)), looked = g.looked.filter((p) => !sells.has(p.productId))
     const most = Math.max(1, ...g.best.map((b) => b.qty)), mostPiece = Math.max(1, ...(custom?.pieces || []).map((b) => b.count))
     const learn = [
       g.best.length > 0 && part(N.best, '', rows(g.best.map((b) => [photoOf(b), goods(b), money(b.sum), N.sold(b.qty), b.qty / most]))),
       custom?.orders > 0 && part(N.custom, [N.customText(custom.orders, money(custom.sum)), custom.names > 0 && N.names(custom.names)].filter(Boolean).join(' '), custom.pieces.length > 0 && [h('h3', {}, N.asked), rows(custom.pieces.map((p) => [partPicture(p), h('span', {}, p.name), p.colourName, String(p.count), p.count / mostPiece]))]),
-      g.looked.length > 0 && part(N.looked, N.lookedText, rows(g.looked.map((p) => [photoOf(p), goods(p), p.sold ? N.soldOnly(p.sold) : N.noneSold, N.looks(p.views)]))),
+      looked.length > 0 && part(N.looked, N.lookedText, rows(looked.map((p) => [photoOf(p), goods(p), p.sold ? N.soldOnly(p.sold) : N.noneSold, N.looks(p.views)]))),
       g.coupons.length > 0 && part(N.coupons, '', rows(g.coupons.map((c) => [null, h('b', { class: 'code' }, c.code), N.givenAway(money(c.off)), T.coupons.used(c.used)]))),
       nLow + nOut > 0 && part(N.stock, '', h('ul', { class: 'num-links' }, nOut > 0 && h('li', {}, h('a', { href: '#/stock?only=out' }, N.out(nOut), icon('next', 18))), nLow > 0 && h('li', {}, h('a', { href: '#/stock?only=low' }, N.low(nLow), icon('next', 18))))),
     ].filter(Boolean)

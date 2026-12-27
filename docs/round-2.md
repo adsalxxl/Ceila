@@ -135,3 +135,12 @@ Everything new is made of things from the worktable: satin ribbon, thread, jewel
   no letters, no name on it. Below it "Ready to go as they are" stays as it is.
 - **Bar**: one line of satin at the very top, closes and stays closed until its text changes. **Popup**: a card like a gift card on the table, once per visitor, after
   a few seconds, never over the bag, the order form or /make/, never on top of another; closes with Esc, the cross and beside it.
+
+## The admin's part, as built
+
+- Files: `admin/screens/{orders,order,sold,stock,coupons,news,home,numbers}.js`; `admin/{sale,pick,strand,when}.js`; all new styles, also for paper, in `admin/work.css`.
+- Previews take the store's own code: `vite.config.js` (SHARED) hands ribbons, price tags, news and the drawing of strands to `/admin/shared/`. Nothing of it is copied.
+- The preview of news stands in a frame of the same address without scripts, so the admin's Content-Security-Policy has `frame-src 'self'`. Browsers write "Blocked script execution"
+  into the console there; that is meant to be, and the checks leave it out.
+- Numbers: "Looked at, but not bought" leaves out what is in "Sold most often".
+- `scripts/check-work.mjs` does the owner's work on every new screen, then looks at all screens at 320, 390, 820 and 1440 in a busy, an Arabic and an empty shop. It runs beside `check-admin.mjs --no-build`.

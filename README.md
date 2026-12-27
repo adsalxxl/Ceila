@@ -62,7 +62,7 @@ volume, then runs as `node`.
 | Charm strand of the home page | `src/lib/charm-strand.js` |
 | The strand: curves, order, canvas | `src/necklace/` |
 | Pictures | `public/studio`: `sprites` (beads, letters, charms, clip, cord, chain), `props`, `products` (photographs, 4:5), `sale` (satin, paper tag, gold frame); made by `scripts/studio/` (Blender) |
-| Checks | `npm test`, `node scripts/check-hero.mjs`, `node scripts/check-pages.mjs`, `node scripts/check-admin.mjs` |
+| Checks | `npm test`, `node scripts/check-hero.mjs`, `node scripts/check-pages.mjs`, `node scripts/check-admin.mjs`, `node scripts/check-work.mjs` |
 
 ## Placeholder until the shop owner decides
 
