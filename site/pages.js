@@ -99,7 +99,7 @@ function shop() {
     styles: ['shop'],
     body: `<section class="shop">
   <div class="shop-top"><h1>${T.shop.title}</h1><p class="count" role="status" data-count>${T.shop.count(products.length)}</p></div>
-  <form class="filters${list.length > 8 ? ' has-many' : ''}" data-filters${products.length ? '' : ' hidden'}>
+  <form class="filters" data-filters${products.length ? '' : ' hidden'}>
     <div class="filters-in">
       <fieldset class="kinds"><legend class="sr">${T.shop.kindLabel}</legend>${list.map((c, i) => `<label class="kind"><input type="radio" name="kind" value="${c.id}"${i ? '' : ' checked'}><span${auto(c.name)}>${esc(c.name)}</span></label>`).join('')}</fieldset>${used.length ? `
       <span class="select select-tag"><select name="tag" aria-label="${T.shop.tag}"><option value="">${T.shop.anyTag}</option>${used.map((t) => `<option value="${t.id}"${auto(t.name)}>${esc(t.name)}</option>`).join('')}</select></span>` : ''}

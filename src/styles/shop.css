@@ -23,16 +23,18 @@
 .select { position: relative; display: block; flex: none; }
 .select select { appearance: none; min-block-size: 2.75rem; padding-inline: 0 1.4rem; border: 0; background: none; cursor: pointer; field-sizing: content; }
 .select select:focus-visible { outline-offset: 0; }
+.select-tag select { max-inline-size: 11rem; text-overflow: ellipsis; }
 .select::after { content: ''; position: absolute; inset-block-start: calc(50% - 0.35rem); inset-inline-end: 0.2rem; inline-size: 0.45rem; block-size: 0.45rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none; }
 @media (max-width: 1179.9px) {
   .filters { padding-inline: 0; gap: 0; }
   .filters-in { overflow-x: auto; scrollbar-width: none; padding-inline: var(--edge); scroll-padding-inline: var(--edge); }
   .filters .select { padding-inline: 1rem var(--edge); background: var(--petal); box-shadow: -14px 0 12px -4px var(--petal); }
-  .filters .select::after { inset-inline-end: calc(var(--edge) + 0.2rem); }
+  .filters .select-tag select { max-inline-size: 11rem; text-overflow: ellipsis; }
+.select::after { inset-inline-end: calc(var(--edge) + 0.2rem); }
   .only { margin-inline-start: 0.25rem; }
 }
 /* Many categories of her own: a second line where there is room for it, never on a phone */
-@media (min-width: 1180px) { .has-many .kinds { flex: 1 1 0; flex-wrap: wrap; } }
+@media (min-width: 1180px) { .filters, .filters-in { align-items: start; } .kinds { flex: 0 1 auto; flex-wrap: wrap; } }
 /* Small laptops: a little closer together, so that the last box is not cut */
 @media (min-width: 1100px) and (max-width: 1279.9px) {
   .filters { font-size: 1rem; }

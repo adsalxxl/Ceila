@@ -1,5 +1,5 @@
 // Checks shop, product, customiser, bag, search and the lost page at six sizes, in under a minute.
-// Then what the owner can do to the store: tags, sold out, contact, shipping, and shops of 0, 1 and 60 products (scripts/shops.mjs).
+// Then what the owner can do to the store: tags, sold out, contact, shipping, Arabic and mixed words, and shops of 0, 1 and 60 products (scripts/shops.mjs).
 //   node scripts/check-pages.mjs [http://localhost:8080] [--out DIR] [--only 390x844,1440x900]
 // Fails on: sideways scroll, script errors, missing pictures (except photographs still to come), a crooked grid, text out of
 // its box, targets under 44 px, a buy column or a customiser that does not fit the window, a strand cut off, a wrong price.
@@ -12,7 +12,7 @@ const args = process.argv.slice(2)
 const opt = (name) => { const i = args.indexOf(name); return i < 0 ? null : args.splice(i, 2)[1] }
 const outDir = opt('--out') || mkdtempSync(join(tmpdir(), 'pages-')), only = opt('--only')
 let base = args.find((a) => a.startsWith('http')), servers = []
-// Without an address: a server of its own, and four more shops the owner could have made (with an address only the first part runs).
+// Without an address: a server of its own, and more shops the owner could have made (with an address only the first part runs).
 let shops = {}
 if (!base) {
   const { serve } = await import('./serve.mjs'), { SHOPS } = await import('./shops.mjs')
@@ -37,6 +37,8 @@ const common = () => {
     if (b.height < 43.5 || b.width < 43.5) wrong.push(`small target ${Math.round(b.width)}x${Math.round(b.height)}: ${(e.getAttribute('aria-label') || e.textContent || e.name).trim().slice(0, 30)}`)
   }
   for (const e of document.querySelectorAll('h1, h2, .btn, .item-name, .item-row, .opt span, .kind4 b, .tabs button, .pay')) if (e.checkVisibility({ visibilityProperty: true }) && !e.closest('.sr') && getComputedStyle(e).position !== 'absolute' && e.scrollWidth > e.clientWidth + 1 && e.clientWidth) wrong.push(`text out of its box: ${e.textContent.trim().slice(0, 40)}`)
+  const sort = document.querySelector('.filters > .select')?.getBoundingClientRect()
+  if (sort?.width && W >= 1180) for (const e of document.querySelectorAll('.filters-in label, .filters-in .select')) if (e.getBoundingClientRect().right > sort.left) wrong.push(`filter lies under the sorting: ${e.textContent.trim().slice(0, 20)}`)
   return [...new Set(wrong)]
 }
 // The grid: columns on one left edge, everything in a row on one line, one ratio, even gaps
@@ -138,11 +140,12 @@ async function check(browser, size) {
     expect(await page.evaluate(() => window.__make.design.pieces.length) === at.n, 'undo does not work')
     await go('lost', '/nothing-here/'); list(await page.evaluate(common)); await shot('lost')
     await go('home', '/'); list(await page.evaluate(common)); list(await page.evaluate(grid, '.goods'))
+    expect(!await page.evaluate(() => performance.getEntriesByType('resource').some((r) => /amiri|vazirmatn/.test(r.name))), 'Arabic letters are loaded without need')
   } catch (e) { fail(`stopped: ${e.message.split('\n')[0]}`) }
   await page.close()
 }
-/** The shops of scripts/shops.mjs */
-async function checkOwner(browser, size) {
+/** The shops of scripts/shops.mjs; steps: what is done with them. */
+async function checkOwner(browser, size, steps) {
   const [width, height] = size.split('x').map(Number)
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 1000 }), page = await context.newPage()
   let where = ''
@@ -158,54 +161,77 @@ async function checkOwner(browser, size) {
   const shown = () => page.locator('[data-shelf] .item:visible').count()
   const bag = async () => { await page.locator('[data-open=bag]').click(); await page.waitForTimeout(450); for (const w of await page.evaluate(common)) fail(w) }
   const sums = async () => (await page.locator('.bag-end > div p').allInnerTexts()).map((t) => t.replace(/\s+/g, ' '))
-  try {
-    // Tags, sold out, contact
-    await go('dressed', '/shop/', 'shop')
-    expect(await page.evaluate(() => new Set([...document.querySelectorAll('.filters fieldset, .filters .select')].map((e) => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2))).size === 1), 'the filters are not on one line')
-    expect(await page.locator('.item-add:disabled').count() === 2, 'two pieces should be sold out')
-    await page.selectOption('[name=tag]', { label: 'Gift' })
-    expect(await shown() === 3 && /[?&]tag=\d+/.test(page.url()), 'the tag does not filter')
-    await page.locator('.kind', { hasText: 'Necklaces' }).click()
-    expect(await shown() === 1, 'tag and category do not work together')
-    await page.locator('[data-open=search]').click(); await page.fill('#q', 'gift')
-    expect(await page.locator('.search-list li').count() === 3, 'search does not find the tag')
-    await page.keyboard.press('Escape')
-    await go('dressed', '/product/cherry-bag-charm/', 'tagged')
-    await page.locator('.buy-tags a', { hasText: 'Gift' }).click(); await page.waitForTimeout(350)
-    expect(await shown() === 3, 'the tag of a product does not lead to its pieces')
-    const foot = page.locator('.foot')
-    expect(await foot.locator('.foot-reach > *').count() === 5 && await foot.locator('.foot-social a').count() === 8, 'contact or social links are missing')
-    await go('dressed', '/product/heart-necklace/', 'soldout')
-    expect(await page.locator('[data-add]').isDisabled() && await page.locator('.buy .gone').isVisible(), 'sold out is not marked')
-    // A bag from before: one line is fine, one sold out, one gone, one hidden, one broken
-    await page.evaluate(() => localStorage.setItem('ceila.bag', JSON.stringify([{ slug: 'cherry-bag-charm', qty: 2 }, { slug: 'heart-necklace', qty: 1 }, { slug: 'never-there', qty: 1 }, { slug: 'cherry-mug', qty: 1 }, 5])))
-    await go('dressed', '/shop/', 'bagged'); where = 'dressed bag'
-    await bag()
-    expect(await page.locator('.bag-line').count() === 2 && await page.locator('.bag-line.is-gone').count() === 1, 'the old bag is not put in order')
-    expect((await sums()).join('|') === 'Goods $48|Shipping $4.50|Total $52.50|Two to four days', `the sums say ${await sums()}`)
-    await page.screenshot({ path: join(outDir, `${size}-dressed-bag.png`) })
-    await page.locator('.bag-line.is-gone [data-do=remove]').click()
-    expect(await page.locator('.bag-line').count() === 1, 'a sold-out line cannot be taken out')
-    // A dearer pearl is dearer in the customiser at once
-    await go('dressed', '/make/?base=necklace', 'make')
-    expect(await page.textContent('[data-total]') === '$75', `the necklace costs ${await page.textContent('[data-total]')}`)
-
-    // Nothing, one, many
-    for (const path of ['/', '/shop/']) await go('empty', path)
-    expect(await page.locator('.own').isVisible() && !await page.locator('.empty').isVisible() && !await page.locator('.filters').isVisible(), 'the empty shop is not in order')
-    for (const path of ['/', '/shop/', '/product/piece-14/']) await go('single', path)
-    expect(await page.locator('.gallery .shot').count() === 1 && await page.locator('.also').count() === 1, 'the only product is not in order')
-    for (const path of ['/', '/shop/', '/product/cherry-bag-charm/']) await go('many', path)
-    where = 'many shop'
-    await page.goto(`${shops.many}/shop/`)
-    expect(await shown() === 60, `${await shown()} of 60 products`)
-    if (width < 1180) expect(await page.evaluate(() => document.querySelector('.filters').offsetHeight < 64), 'the filters take more than one line')
-  } catch (e) { fail(`stopped: ${e.message.split('\n')[0]}`) }
+  try { await steps({ page, width, go, expect, bag, sums, shown, fail, shot: (n) => page.screenshot({ path: join(outDir, `${size}-${n}.png`) }), at: (w) => { where = w } }) } catch (e) { fail(`stopped: ${e.message.split('\n')[0]}`) }
   await context.close()
 }
-const run = async (size, what) => { const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium', args: ['--no-sandbox'] }); await what(b, size); await b.close() }
+async function owner({ page, width, go, expect, bag, sums, shown, shot, at }) {
+  // Tags, sold out, contact
+  await go('dressed', '/shop/', 'shop')
+  expect(await page.evaluate(() => new Set([...document.querySelectorAll('.filters fieldset, .filters .select')].map((e) => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2))).size === 1), 'the filters are not on one line')
+  expect(await page.locator('.item-add:disabled').count() === 2, 'two pieces should be sold out')
+  await page.selectOption('[name=tag]', { label: 'Gift' })
+  expect(await shown() === 3 && /[?&]tag=\d+/.test(page.url()), 'the tag does not filter')
+  await page.locator('.kind', { hasText: 'Necklaces' }).click()
+  expect(await shown() === 1, 'tag and category do not work together')
+  await page.locator('[data-open=search]').click(); await page.fill('#q', 'gift')
+  expect(await page.locator('.search-list li').count() === 3, 'search does not find the tag')
+  await page.keyboard.press('Escape')
+  await go('dressed', '/product/cherry-bag-charm/', 'tagged')
+  await page.locator('.buy-tags a', { hasText: 'Gift' }).click(); await page.waitForTimeout(350)
+  expect(await shown() === 3, 'the tag of a product does not lead to its pieces')
+  const foot = page.locator('.foot')
+  expect(await foot.locator('.foot-reach > *').count() === 5 && await foot.locator('.foot-social a').count() === 8, 'contact or social links are missing')
+  await go('dressed', '/product/heart-necklace/', 'soldout')
+  expect(await page.locator('[data-add]').isDisabled() && await page.locator('.buy .gone').isVisible(), 'sold out is not marked')
+  // A bag from before: one line is fine, one sold out, one gone, one hidden, one broken
+  await page.evaluate(() => localStorage.setItem('ceila.bag', JSON.stringify([{ slug: 'cherry-bag-charm', qty: 2 }, { slug: 'heart-necklace', qty: 1 }, { slug: 'never-there', qty: 1 }, { slug: 'cherry-mug', qty: 1 }, 5])))
+  await go('dressed', '/shop/', 'bagged'); at('dressed bag')
+  await bag()
+  expect(await page.locator('.bag-line').count() === 2 && await page.locator('.bag-line.is-gone').count() === 1, 'the old bag is not put in order')
+  expect((await sums()).join('|') === 'Goods $48|Shipping $4.50|Total $52.50|Two to four days', `the sums say ${await sums()}`)
+  await shot('dressed-bag')
+  await page.locator('.bag-line.is-gone [data-do=remove]').click()
+  expect(await page.locator('.bag-line').count() === 1, 'a sold-out line cannot be taken out')
+  // A dearer pearl is dearer in the customiser at once
+  await go('dressed', '/make/?base=necklace', 'make')
+  expect(await page.textContent('[data-total]') === '$75', `the necklace costs ${await page.textContent('[data-total]')}`)
+
+  // Nothing, one, many
+  for (const path of ['/', '/shop/']) await go('empty', path)
+  expect(await page.locator('.own').isVisible() && !await page.locator('.empty').isVisible() && !await page.locator('.filters').isVisible(), 'the empty shop is not in order')
+  for (const path of ['/', '/shop/', '/product/piece-14/']) await go('single', path)
+  expect(await page.locator('.gallery .shot').count() === 1 && await page.locator('.also').count() === 1, 'the only product is not in order')
+  for (const path of ['/', '/shop/', '/product/cherry-bag-charm/']) await go('many', path)
+  at('many shop')
+  await page.goto(`${shops.many}/shop/`)
+  expect(await shown() === 60, `${await shown()} of 60 products`)
+  if (width < 1180) expect(await page.evaluate(() => document.querySelector('.filters').offsetHeight < 64), 'the filters take more than one line')
+}
+async function arabic({ page, go, expect, bag, shot, fail }) {
+  // Arabic and mixed words: her words turn, the card and the price do not; the letters have their own faces, and room
+  const faces = () => [...document.fonts].filter((f) => /Amiri|Vazir/.test(f.family) && f.status === 'loaded').length === 2
+  for (const [path, name] of [['/', 'home'], ['/shop/', 'shop'], ['/product/cherry-bag-charm/', 'product'], ['/product/heart-necklace/', 'mixed'], ['/product/name-bracelet/', 'yours']]) {
+    await go('arabic', path, name)
+    expect(await page.waitForFunction(faces, null, { timeout: 5000 }).catch(() => null), 'the Arabic letters are not loaded')
+    for (const w of await page.evaluate(() => {
+      const wrong = []
+      for (const e of document.querySelectorAll('[data-rtl]')) { const s = getComputedStyle(e); if (e.checkVisibility() && parseFloat(s.lineHeight) < 1.5 * parseFloat(s.fontSize)) wrong.push(`no room for the marks: ${e.textContent.slice(0, 20)}`) }
+      const seen = (i) => i.checkVisibility(), at = (i, c) => Math.round(i.querySelector(c).getBoundingClientRect().left - i.getBoundingClientRect().left)
+      for (const g of document.querySelectorAll('.goods:not(.has-lead)')) if (new Set([...g.querySelectorAll('.item')].filter(seen).map((i) => at(i, '.item-price'))).size > 1) wrong.push('the prices do not stand on one edge')
+      return wrong
+    })) fail(w)
+  }
+  await go('arabic', '/shop/', 'shop')
+  await page.locator('[data-open=search]').click()
+  for (const [q, n] of [['زجاجيه', 1], ['سِوار', 1], ['هديه', 2], ['اساور', 1], ['פפיון', 1]]) { await page.fill('#q', q); expect(await page.locator('.search-list li').count() === n, `search "${q}" finds ${await page.locator('.search-list li').count()}, not ${n}`) }
+  await page.fill('#q', 'قلب'); await page.waitForTimeout(400); await shot('arabic-search')
+  await page.keyboard.press('Escape')
+  await page.evaluate(() => localStorage.setItem('ceila.bag', JSON.stringify([{ slug: 'cherry-bag-charm', qty: 1 }, { slug: 'heart-necklace', qty: 2 }])))
+  await go('arabic', '/shop/', 'bagged'); await bag(); await shot('arabic-bag')
+}
+const run = async (size, what, steps) => { const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium', args: ['--no-sandbox'] }); await what(b, size, steps); await b.close() }
 await Promise.all(SIZES.map((s) => run(s, check)))
-if (shops.dressed) await Promise.all(SIZES.map((s) => run(s, checkOwner)))
+if (shops.dressed) await Promise.all(SIZES.flatMap((s) => [owner, arabic].map((steps) => run(s, checkOwner, steps))))
 await Promise.all(servers.map((s) => s.close()))
 console.log(failures.length ? failures.join('\n') : 'all well')
 console.log(`${SIZES.length} sizes, ${failures.length} failures. Pictures: ${outDir}`)
