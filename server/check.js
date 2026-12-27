@@ -27,7 +27,7 @@ const text = (v, max, { lines = false } = {}) => {
   if ([...s].length > max) throw `This is too long: ${[...s].length} characters, ${max} at most.`
   return s
 }
-const needed = (v, max) => text(v, max) || (() => { throw 'Give it a name.' })()
+const needed = (v, max) => { const s = text(v, max); if (!/[\p{L}\p{N}\p{P}\p{S}]/u.test(s)) throw 'Give it a name.'; return s }
 const flag = (v) => { if (typeof v !== 'boolean') throw 'This is either on or off.'; return v }
 /** Decimal in, hundredths out. */
 const money = (v, { zero = true } = {}) => {

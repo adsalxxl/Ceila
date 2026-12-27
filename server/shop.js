@@ -5,7 +5,8 @@ import { drop, duplicate } from './photos.js'
 import { BASES, PIECES, setPrices } from '../src/lib/pieces.js'
 import { fromProduct, priceOf } from '../src/lib/design.js'
 
-export const keyOf = (name) => name.normalize('NFKC').toLowerCase()
+/** Equal names: any case, however the letters were put together, whatever invisible signs are in between. */
+export const keyOf = (name) => name.normalize('NFKC').replace(/[\u200b-\u200f\u00ad\ufeff]/g, '').toLowerCase()
 const slugOf = (name) => name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 60).replace(/^-+|-+$/g, '')
 const COLUMNS = { name: 'name', categoryId: 'category_id', price: 'price', brief: 'brief', text: 'text', made: 'made', fits: 'fits', handmade: 'handmade', customisable: 'customisable', soldOut: 'sold_out', hidden: 'hidden', onHome: 'on_home' }
 const strand = (categoryId) => BASES.some((b) => b.id === categoryId)

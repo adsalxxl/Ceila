@@ -23,6 +23,8 @@ const SHARED = {
   'wordmark.js': 'src/lib/wordmark.js',
   'hanken.woff2': 'node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2',
   'hanken-ext.woff2': 'node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-ext-wght-normal.woff2',
+  'arabic.woff2': 'node_modules/@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2',
+  'arabic-serif.woff2': 'node_modules/@fontsource/amiri/files/amiri-arabic-700-normal.woff2',
   'serif.woff2': 'node_modules/@fontsource/dm-serif-display/files/dm-serif-display-latin-400-normal.woff2',
 }
 const shared = {
