@@ -4,7 +4,7 @@
 import { T } from '../texts.js'
 import { bySlug, shipping, money, focus, orders } from './catalogue.js'
 import { baseOf, decode, nameOf } from './design.js'
-import { onBag, keyOf, priceOfLine, wasOfLine, soldOut, bagCount, setQty, checkBag, sendOrder, MAX_QTY } from './store.js'
+import { onBag, keyOf, priceOfLine, wasOfLine, soldOut, hear, bagCount, setQty, checkBag, sendOrder, MAX_QTY } from './store.js'
 import { flatStrand } from './flat.js'
 import { auto, apart } from './words.js'
 import { priceTag } from './sale.js'
@@ -113,6 +113,7 @@ function take(q, tell = true) {
   quote = q
   if (tell && news.length) notes = [...new Set([...notes, ...news])].slice(-4)
   mute = true
+  hear(q)
   for (const [key, qty] of fewer) setQty(key, qty)
   mute = false
   of = signature()

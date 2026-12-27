@@ -25,5 +25,5 @@ export const popup = (n) => `<div class="gift-card is-${n.look === 'blush' ? 'bl
   <button class="gift-close" type="button" data-close aria-label="${WORDS.close}">${CROSS}</button>
   ${n.photo ? `<img class="gift-photo" src="${esc(n.photo.url)}" width="${n.photo.width}" height="${n.photo.height}" alt="" loading="lazy" decoding="async" data-x="${n.photo.x ?? 50}" data-y="${n.photo.y ?? 50}">` : ''}
   <span class="gift-band" aria-hidden="true"></span>
-  <div class="gift-text">${n.title ? `<h2 class="gift-title" id="gift-title"${auto(n.title)}>${esc(n.title)}</h2>` : ''}${n.text ? `<p${auto(n.text)}>${esc(n.text)}</p>` : ''}${code(n)}${go(n, 'btn gift-go')}</div>
+  <div class="gift-text" tabindex="-1" autofocus>${n.title ? `<h2 class="gift-title" id="gift-title"${auto(n.title)}>${esc(n.title)}</h2>` : ''}${n.text ? `<p${auto(n.text)}>${esc(n.text)}</p>` : ''}${code(n)}${go(n, 'btn gift-go')}</div>
 </div>`

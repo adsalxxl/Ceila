@@ -35,7 +35,13 @@ export const todayFor = (slug, price) => {
   return sale ? withSale(cents(price), sale.kind === 'price' ? { ...sale, value: cents(sale.value) } : sale) / 100 : price
 }
 /** Sold out since she put it in: it stays in sight, but is not counted. */
-export const soldOut = (l) => !!bySlug[l.slug]?.soldOut
+export const soldOut = (l) => heard.get(keyOf(l)) ?? !!bySlug[l.slug]?.soldOut
+/** What the shop has said since this page was made (the lines of a Quote) counts from now on: for the count, the total and the order. */
+const heard = new Map()
+export function hear(quote) {
+  for (const l of quote.lines) heard.set(keyOf(l), l.soldOut)
+  watchers.forEach((fn) => fn(lines, true))
+}
 const counted = () => lines.filter((l) => !soldOut(l))
 export const bagCount = () => counted().reduce((n, l) => n + l.qty, 0)
 export const bagTotal = () => counted().reduce((n, l) => n + l.qty * cents(priceOfLine(l)), 0) / 100
