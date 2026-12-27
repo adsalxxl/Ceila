@@ -50,7 +50,7 @@ Errors: `{ "error": { "code": "invalid", "message": "Plain sentence for the owne
 | POST /products/:id/restore | | `Product`, hidden |
 | PUT /products/order | `{ ids: [..] }` all that are not deleted | 204; 409 `changed` if the list is not the current one |
 | POST /photos | multipart, one file `photo` | 201 `Photo`; not tied to a product until a product is saved with it |
-| GET /categories | | `{ categories: [{ id, name, locked, count }] }` in order |
+| GET /categories | | `{ categories: [{ id, name, locked, count, strandPrice }] }` in order. `strandPrice`: only on locked ones, what a new customisable product of this category costs with today's bead prices |
 | POST /categories | `{ name }` | 201 |
 | PATCH /categories/:id | `{ name }` | the category |
 | DELETE /categories/:id | | 204; 409 `locked` or `category_in_use` |
@@ -74,13 +74,31 @@ Settings      { contact: { email, phone, whatsapp, address, hours },
                 social: { instagram, facebook, tiktok, snapchat, pinterest, youtube, x, telegram },
                 shipping: { price, note }, currency }
 ```
+- `fields` names what is wrong by its path in the body: `name`, `photos`, `social.instagram`, `shipping.price`, `bases.necklace`, `pieces.pearl`.
+- `user` in the session is the user name as text. `count` of tags and categories: products that are not deleted.
+- Restoring gives a product its old place in the order. (The admin's Undo sends `hidden` back as it was with a PATCH.)
+- `x`, `y` of a photo are used as they are for `object-position: x% y%`.
 - Limits: name 80, brief 90, text 1200, made and fits 160, tag and category name 40, 8 photos per product, 15 MB per photo.
 - `photos[0]` is the main one, `photos[1]` appears on hover. JPEG, PNG, WebP, AVIF, GIF (first frame); HEIC answers 415 with a sentence that helps.
 - `social.*` accepts a full address, `@name` or `name`, and is stored as a full https address of that network. Empty: not shown.
+  Names become `www.instagram.com/<name>`, `www.facebook.com/<name>`, `www.tiktok.com/@<name>`, `www.snapchat.com/add/<name>`,
+  `www.pinterest.com/<name>`, `www.youtube.com/@<name>`, `x.com/<name>`, `t.me/<name>`. An address of another site is refused.
 - `phone`, `whatsapp`: international form, spaces allowed; the store makes `tel:` and `https://wa.me/` links.
 - `shipping.price` 0 means free shipping. `null` means not decided: the bag says that shipping is added later.
 - `currency`: ISO code. Changing it changes the sign, not the numbers.
 - `onHome`: shown under "Ready to go as they are" on the home page, in store order, at most 6; the first is the large card.
+
+## Files of the admin
+`/admin` leads to `/admin/`. `/admin/*` serves the folder `admin/` as it is, and four things it shares with the store:
+| Address | File |
+|---|---|
+| `/admin/shared/tokens.css` | `src/styles/tokens.css` |
+| `/admin/shared/hanken.woff2`, `hanken-ext.woff2` | `@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2`, `...-latin-ext-wght-normal.woff2` |
+| `/admin/shared/serif.woff2` | `@fontsource/dm-serif-display/files/dm-serif-display-latin-400-normal.woff2` |
+
+CSP: `default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self'; manifest-src 'self';
+form-action 'self'; base-uri 'none'; frame-ancestors 'none'`. (`blob:` for photos shown while they are being uploaded.)
+Screens are addressed behind a `#` (`/admin/#/products/12`), the server never sees them.
 
 ## Store side
 - Shop: filter by tag beside the categories, only tags in use, `?tag=<id>`; tags on the product page link there. Search finds tags.
