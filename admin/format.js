@@ -49,7 +49,7 @@ export function socialLink(net, text) {
     url = url.href
   } else {
     const name = s.replace(/^@+/, '')
-    if (!/^[\p{L}\p{N}._-]{1,100}$/u.test(name)) return null
+    if (!/^[\w.-]{1,80}$/.test(name)) return null
     url = 'https://' + base + encodeURI(name)
   }
   let show = url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')

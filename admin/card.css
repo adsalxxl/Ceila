@@ -1,0 +1,22 @@
+/* The store's card, for the preview: .shot, .card, .item, .made, .beads of src/styles/site.css at the width of a wide shop.
+   When that changes, this changes: scripts/check-admin.mjs compares the two. */
+.stage { --card-round: 1.1rem; --mat: 0.65rem; }
+.stage .shot { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: calc(var(--card-round) - var(--mat) * 0.75); background: linear-gradient(115deg, #fae3e0, #f6d3d1 60%, #f2c9c8); }
+.stage .shot img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.stage .card { position: relative; inline-size: 100%; max-inline-size: 18.5rem; padding: var(--mat); border-radius: var(--card-round); background: var(--pearl); border: 1.5px solid var(--edge-line); box-shadow: 0.5rem 0.9rem 1.6rem -0.9rem rgb(150 40 66 / 0.34); }
+.stage .card-top { position: relative; }
+.stage .item-name { display: block; padding: 0.95rem 0.45rem 0; font: 400 1.375rem / 1.18 var(--display); color: var(--berry); text-wrap: balance; overflow-wrap: anywhere; }
+.stage .item-text { padding: 0.3rem 0.45rem 0; font-size: 1rem; line-height: 1.4; overflow-wrap: anywhere; }
+.stage .item-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem 0.9rem; flex-wrap: wrap; padding: 0.85rem 0.15rem 0.2rem 0.45rem; }
+.stage .item-price { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stage .item-add.btn { gap: 0.5rem; min-block-size: 2.9rem; padding: 0.4rem 1.15rem; white-space: nowrap; }
+.stage .item-add.is-out { background: var(--blush); color: var(--wine); }
+.stage .made { position: absolute; inset-block-start: 0.6rem; inset-inline-start: 0.6rem; display: inline-flex; align-items: center; gap: 0.35em; padding: 0.2rem 0.7rem 0.2rem 0.5rem; border-radius: 99px; background: var(--pearl); color: var(--leaf); font-size: var(--t-small); font-weight: 500; line-height: 1.5rem; }
+.stage .beads { display: flex; align-items: center; inline-size: 100%; --bead: 2.2rem; }
+.stage .beads img { flex: 0 1 var(--bead); min-inline-size: 0; inline-size: var(--bead); block-size: auto; filter: drop-shadow(0.12rem 0.2rem 0.14rem rgb(130 30 56 / 0.36)); }
+.stage .beads .is-pearl { flex-basis: calc(var(--bead) * 0.56); }
+.stage .beads img:nth-child(3n + 2) { rotate: -4deg; }
+.stage .beads img:nth-child(3n) { rotate: 3deg; translate: 0 3%; }
+.stage .item-text.has-beads { display: flex; align-items: center; padding-block-start: 0.4rem; }
+/* Not filled in yet */
+.stage .is-ghost { opacity: 0.5; }

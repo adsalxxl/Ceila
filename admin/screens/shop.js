@@ -15,7 +15,7 @@ const option = (c) => { let n = c; try { n = names.of(c) } catch { /* the code w
 export async function shopScreen() {
   await load('settings')
   const F = {}
-  const c = (k, more = {}) => (F[`contact.${k}`] = field({ label: S[k], hint: S[`${k}Hint`], max: 300, ...more }))
+  const c = (k, more = {}) => (F[`contact.${k}`] = field({ label: S[k], hint: S[`${k}Hint`], max: 200, ...more }))
   c('email', { type: 'email', inputmode: 'email', autocomplete: 'off', autocapitalize: 'none', dir: 'ltr' }); c('phone', { type: 'tel', inputmode: 'tel', autocomplete: 'off', dir: 'ltr' }); c('whatsapp', { type: 'tel', inputmode: 'tel', autocomplete: 'off', dir: 'ltr' })
   c('address', { rows: 2 }); c('hours', { rows: 2 })
 

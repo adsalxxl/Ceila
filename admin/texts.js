@@ -113,5 +113,5 @@ export const T = {
 
   more: { title: 'More', beads: 'Bead prices', beadsText: 'For “Make yours” and pieces with a name', deleted: 'Deleted products', deletedText: 'Bring something back', account: 'Account', accountText: 'Change your password' },
 
-  account: { title: 'Account', signedInAs: 'Signed in as', password: 'Change password', current: 'Password now', next: 'New password', nextHint: 'At least 10 characters. A short sentence is easy to remember.', go: 'Change password', needCurrent: 'Type the password you use now.', short: 'Use at least 10 characters.', wrong: 'This is not the password you use now.', changed: 'Your password is changed. Other devices are signed out.', out: 'Sign out' },
+  account: { title: 'Account', signedInAs: 'Signed in as', password: 'Change password', current: 'Password now', next: 'New password', nextHint: 'At least 8 characters. A short sentence is easy to remember.', go: 'Change password', needCurrent: 'Type the password you use now.', short: 'Use at least 8 characters.', wrong: 'This is not the password you use now.', changed: 'Your password is changed. Other devices are signed out.', out: 'Sign out' },
 }

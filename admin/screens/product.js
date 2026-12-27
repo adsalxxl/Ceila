@@ -143,7 +143,7 @@ export async function productScreen({ id }) {
     bar.say(''); tags.finish()
     const v = now(), wrong = {}
     if (!v.name) wrong.name = P.needName
-    if (!v.customisable && v.price === null) wrong.price = P.needPrice
+    if (!v.customisable && !v.price) wrong.price = P.needPrice
     if (!v.categoryId) wrong.categoryId = P.needCategory
     if (photos.failed()) { bar.say(P.failedPhotos); photos.el.scrollIntoView({ block: 'center' }); if (!Object.keys(wrong).length) return }
     if (Object.keys(wrong).length) { showErrors(wrong, fields); return bar.say(T.errors.fix(Object.keys(wrong).length)) }

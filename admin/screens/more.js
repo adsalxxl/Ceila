@@ -42,7 +42,7 @@ export async function accountScreen() {
   const form = h('form', { class: 'sign-form', novalidate: true, onsubmit: async (e) => {
     e.preventDefault(); say('')
     if (busy) return
-    const wrong = { ...(current.value ? {} : { current: A.needCurrent }), ...([...next.value].length < 10 ? { next: A.short } : {}) }
+    const wrong = { ...(current.value ? {} : { current: A.needCurrent }), ...([...next.value].length < 8 ? { next: A.short } : {}) }
     showErrors(wrong, F)
     if (Object.keys(wrong).length) return
     busy = true; go.classList.add('is-busy')
