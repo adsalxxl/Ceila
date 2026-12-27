@@ -3,3 +3,4 @@ dist
 .render
 .DS_Store
 *.pid
+.data

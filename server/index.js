@@ -1,0 +1,15 @@
+// Starts the server. Settings come from the environment, see README.md.
+import { join, resolve } from 'node:path'
+import { buildApp } from './app.js'
+import { stepDown } from './step-down.js'
+
+const { env } = process, live = env.NODE_ENV === 'production'
+const dir = resolve(env.DATA_DIR || (live ? '/data' : join(import.meta.dirname, '../.data')))
+stepDown(dir)
+const app = await buildApp({ dir, owner: { username: env.ADMIN_USERNAME, password: env.ADMIN_PASSWORD }, secure: live, trustCf: env.TRUST_CF === '1', log: true })
+for (const s of ['SIGTERM', 'SIGINT']) process.once(s, async () => {
+  setTimeout(() => process.exit(1), 8000).unref() // whoever is still loading had time enough
+  await app.close()
+  process.exit(0)
+})
+console.log(`Ceila is at ${await app.listen({ port: +(env.PORT || (live ? 80 : 8080)), host: '0.0.0.0' })}`)

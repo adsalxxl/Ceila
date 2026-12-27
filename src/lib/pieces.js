@@ -1,7 +1,7 @@
 // Everything that can go on a strand. Plain data: safe to import.
-// Every price is a placeholder until the shop owner sends the real ones (see src/data/products.json).
+// The prices here are only what a new shop starts with: the owner changes them, setPrices() puts hers in place.
 //
-// price     per piece, in the currency of products.json, on top of the price of the base
+// price     per piece, on top of the price of the base
 // colours   the first one is the default; `hex` is only for swatches in the interface
 // For kind 'letter' the design entry also carries `letter`: one of A to Z.
 // Clasps, chains, thread and the ring of a charm belong to the base and follow `design.metal`.
@@ -60,3 +60,8 @@ export const BASES = [
   { id: 'necklace', name: 'Necklace', price: 22, min: 5, max: 44 },
   { id: 'phone-strap', name: 'Phone strap', price: 10, min: 8, max: 28 },
 ]
+
+/** { 'base:necklace': 22, 'piece:pearl': 1 } */
+export function setPrices(prices) {
+  for (const [group, list] of [['base', BASES], ['piece', PIECES]]) for (const x of list) x.price = prices[`${group}:${x.id}`] ?? x.price
+}
