@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 import sharp from 'sharp'
+import { SOUND } from './sound.mjs'
 
 const root = resolve(import.meta.dirname, '..'), args = process.argv.slice(2)
 const opt = (n) => { const i = args.indexOf(n); return i < 0 ? null : args.splice(i, 2)[1] }
@@ -38,19 +39,6 @@ function LOOKS(card) {
     text: pick('.item-text', ['fontSize', 'lineHeight', 'color', 'direction', 'textAlign']), price: pick('.item-price', ['fontSize', 'fontWeight', 'color']),
     add: pick('.item-add', ['backgroundColor', 'color', 'fontWeight', 'minHeight', 'borderTopLeftRadius']), shot: pick('.shot', ['aspectRatio', 'backgroundImage']),
   }
-}
-/** Nothing to scroll sideways, nothing too small for a finger, a name for everything that can be pressed. */
-function SOUND() {
-  const bad = []
-  if (document.documentElement.scrollWidth > innerWidth) bad.push(`sideways scroll ${document.documentElement.scrollWidth}`)
-  for (const e of document.querySelectorAll('a, button, input, select, textarea, summary')) {
-    if (!e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || e.closest('.sr') || e.matches('.sr, .skip') || e.disabled) continue
-    const b = (e.closest('label') || e).getBoundingClientRect(), after = getComputedStyle(e, '::after')
-    const grown = after.position === 'absolute' && (e.matches('.row-name') || parseFloat(after.top) < 0) // the area to press is larger than the words
-    if (b.width && !grown && (b.height < 43.5 || b.width < 43.5)) bad.push(`small target ${Math.round(b.width)}x${Math.round(b.height)}: ${(e.getAttribute('aria-label') || e.textContent || e.name).trim().slice(0, 40)}`)
-    if (!(e.getAttribute('aria-label') || e.textContent.trim() || e.labels?.length)) bad.push(`no name: ${e.outerHTML.slice(0, 80)}`)
-  }
-  return [...new Set(bad)]
 }
 /** With a finger on the phone (touch events through the browser itself), with the mouse on the computer. */
 async function drag(page, phone, from, to, hold = false) {
@@ -100,14 +88,19 @@ async function run(size, phone, half) {
     for (const p of [page, shop]) {
       p.on('pageerror', (e) => fail(`script error: ${e.message}`))
       p.on('dialog', (d) => { fail(`browser pop-up: ${d.message()}`); d.dismiss().catch(() => {}) })
-      p.on('console', (m) => { if (m.type() === 'error' && !/status of 4\d\d|net::ERR_/.test(m.text())) fail(`console: ${m.text()}`) })
+      p.on('console', (m) => { if (m.type() === 'error' && !/status of 4\d\d|net::ERR_|^Blocked script/.test(m.text())) fail(`console: ${m.text()}`) })
     }
     const $ = (s) => page.locator(s), press = (name, within = page) => within.getByRole('button', { name, exact: true }).click()
     const label = (name) => page.getByLabel(name, { exact: true }), text = (t) => page.getByText(t).first().waitFor()
     const said = (t) => page.locator('#toasts', { hasText: t }).waitFor()
     const row = (name) => $('.row').filter({ has: page.locator('.row-name', { hasText: name }) }).first()
     const open = (h) => page.evaluate((x) => { location.hash = x }, h)
-    const place = (name) => page.locator('.nav').getByRole('link', { name, exact: true }).click()
+    // The five places are in the bar of the phone, the others behind More; the computer has all of them at the side.
+    const place = async (name) => {
+      const at = page.locator('.nav').getByRole('link', { name: new RegExp(`^${name}`) })
+      if (await at.isVisible()) return at.click()
+      await page.locator('.nav').getByRole('link', { name: 'More' }).click(); await page.locator('.places').getByRole('link', { name: new RegExp(`^${name}`) }).click()
+    }
     const names = () => page.locator('.rows .row-name').allTextContents()
     const store = (path = '/shop/') => shop.goto(base + path, { waitUntil: 'domcontentloaded' })
     const storeNames = async () => { await store(); return shop.locator('.goods .item-name').allTextContents() }
@@ -205,7 +198,7 @@ async function run(size, phone, half) {
       await act(second, 'Delete'); await answer('Delete product'); await said('is deleted'); await is((await storeNames()).includes(second), false, 'gone from the store')
       await press('Undo'); await said('is back'); await is(await names(), was, 'back at its place'); await is((await storeNames())[1], second, 'back on the store at its place')
       await act(second, 'Delete'); await answer('Delete product'); await said('is deleted')
-      await place('More'); await page.getByRole('link', { name: /Deleted products/ }).click(); await $('.row.is-gone').filter({ hasText: second }).waitFor(); await sound()
+      await place('Deleted products'); await $('.row.is-gone').filter({ hasText: second }).waitFor(); await sound()
       await press(`Bring ${second} back`); await said('hidden for now'); await press('Show on the store'); await said('is on the store')
       await is((await storeNames()).sort(), [...was].sort(), 'brought back')
     })
@@ -225,7 +218,7 @@ async function run(size, phone, half) {
 
     await part('tags and categories', async () => {
       const url = await mine()
-      await place('Tags'); await label('New tag').waitFor(); await sound()
+      await place('Tags and categories'); await label('New tag').waitFor(); await sound()
       await label('New tag').fill('Summer'); await label('New tag').press('Enter'); await said('is added')
       await label('New tag').fill('gift'); await label('New tag').press('Enter'); await text('is there already')
       await press('Rename Gift'); await label('New name for Gift').fill('For a friend'); await label('New name for Gift').press('Enter'); await said('Now called')
@@ -242,7 +235,7 @@ async function run(size, phone, half) {
     } else if (half === 'arabic') {
     const way = (l) => l.evaluate((e) => getComputedStyle(e).direction)
     await part('Arabic tag and category', async () => {
-      await place('Tags'); await label('New category').fill('خواتم'); await is(await way(label('New category')), 'rtl', 'the field turns round'); await label('New category').press('Enter'); await said('“خواتم” is added')
+      await place('Tags and categories'); await label('New category').fill('خواتم'); await is(await way(label('New category')), 'rtl', 'the field turns round'); await label('New category').press('Enter'); await said('“خواتم” is added')
       await label('New tag').fill('هدية'); await label('New tag').press('Enter'); await said('“هدية” is added'); await label('New tag').fill('هدية'); await label('New tag').press('Enter'); await text('is there already'); await sound()
       await is(await page.locator('.wrong bdi').first().textContent(), 'هدية', 'the name stands by itself in the sentence')
     })
@@ -300,7 +293,7 @@ async function run(size, phone, half) {
     })
 
     await part('bead prices', async () => {
-      await place('More'); await page.getByRole('link', { name: /Bead prices/ }).click(); await label('Price of Pearl bead').waitFor(); await sound()
+      await place('Bead prices'); await label('Price of Pearl bead').waitFor(); await sound()
       await label('Price of Pearl bead').fill('abc'); await save(); await text('Write a price, for example 1.50.')
       await label('Price of Pearl bead').fill('2'); await save(); await said('new prices are on the store')
       await store('/product/name-bracelet/'); await is(await shop.locator('.buy-price [data-price]').textContent(), '$47', '16 pearl beads, one more each')

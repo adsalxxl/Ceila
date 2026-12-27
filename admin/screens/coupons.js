@@ -15,7 +15,7 @@ export function couponWords(c) {
   const what = c.kind === 'free-shipping' ? C.freeShipping : C.off(c.kind === 'percent' ? `${c.value}%` : money(c.value))
   return [what + (c.least ? (c.kind === 'free-shipping' ? C.leastFree : C.least)(money(c.least)) : ''), from && C.from(dayText(c.from)), c.until && C.until(dayText(c.until)), c.times && C.times(c.times)].filter(Boolean).join(', ')
 }
-export const runMark = (s) => h('span', { class: `state is-${s}` }, C.states[s])
+export const runMark = (s, words = C.states) => h('span', { class: `state is-${s}` }, words[s])
 const copy = (code) => navigator.clipboard.writeText(code).then(() => toast(C.copied(code)), failed)
 
 export async function couponsScreen() {

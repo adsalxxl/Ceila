@@ -21,7 +21,7 @@ export function columns(byDay, n) {
   return out.map((l) => ({ from: l[0].day, to: l.at(-1).day, orders: l.reduce((a, d) => a + d.orders, 0), sum: cents(l.reduce((a, d) => a + d.sum, 0)) }))
 }
 /** A clean number at or above the highest column: 1, 2, 2.5 or 5 with zeros. */
-export function ceiling(max) { if (max <= 0) return 0; const p = 10 ** Math.floor(Math.log10(max)); return [1, 2, 2.5, 5, 10].map((m) => m * p).find((x) => x >= max - 1e-9) }
+export function ceiling(max) { if (max <= 0) return 0; const p = 10 ** Math.floor(Math.log10(max)); return [1, 2, 3, 4, 5, 6, 8, 10].map((m) => m * p).find((x) => x >= max - 1e-9) }
 
 const SVG = 'http://www.w3.org/2000/svg'
 const s = (tag, a) => { const e = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); return e }

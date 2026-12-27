@@ -137,7 +137,7 @@ export const T = {
     menu: 'More for this order', back: { making: 'Back to New', sent: 'Back to Making', done: 'Back to Sent' }, straight: 'It is done', cancel: 'Cancel the order', askCancel: 'Cancel this order?', askCancelText: 'The pieces go back into Stock. You can take the order up again later.', cancelYes: 'Cancel the order', cancelNo: 'Keep it', again: 'Take it up again', print: 'Print',
     customer: 'Customer', call: 'Call', write: 'Write', writeLabel: 'Write on WhatsApp', hello: (name, n) => `Hello${name ? ` ${name}` : ''}, this is about your order ${n}.`, copyAddress: 'Copy the address', copied: 'Copied', says: 'Their note', noCustomer: 'No name or phone was written down.', noCountry: 'To write on WhatsApp, this number needs its country code.',
     wipe: 'Remove their details', askWipe: 'Remove name, phone and address?', askWipeText: 'The order and its pieces stay, so your numbers stay right. This cannot be taken back.', wipeYes: 'Remove details', wiped: 'The details are removed',
-    pieces: 'What to make', piecesSold: 'What was sold', times: (n) => `${n} of these`, letters: 'Letters', parts: 'Lay these out', larger: 'Look closer', eachOf: (n) => (n > 1 ? `For ${n} pieces together` : ''),
+    pieces: 'What to make', piecesSold: 'What was sold', times: (n) => `${n} of these`, letters: 'Letters', parts: 'Lay these out', larger: 'Look closer', eachOf: (n) => (n > 1 ? `For one of them. You make ${n}.` : ''),
     short: 'Not enough in Stock', shortText: 'Get these before you start.', missing: (n) => `${n} missing`, stock: 'Open Stock',
     money: 'To pay', goods: 'Pieces', coupon: (c) => `Coupon ${c}`, shipping: 'Shipping', free: 'Free', openShipping: 'Not decided', total: 'Total', paid: 'Paid', isPaid: 'Marked as paid', isUnpaid: 'Marked as not paid',
     note: 'Note for yourself', noteHint: 'Only you see it. It is saved by itself.', noteSaved: 'Saved', noteWaits: 'Not saved yet. It is kept on this device.', history: 'What happened',
@@ -167,6 +167,7 @@ export const T = {
 
   news: {
     title: 'News', add: 'New message', newTitle: 'New message', editTitle: 'Change message', none: 'No news yet', noneText: 'Tell shoppers about a sale, a holiday or something new: in a bar at the top of the store, or on a card that comes up once.',
+    states: { runs: 'On the store', waits: 'Not started yet', over: 'Over', off: 'Switched off' },
     now: 'On the store right now', nothing: 'Nothing', behind: 'A newer one is shown instead', always: 'No end', fromDay: (d) => `from ${d}`, untilDay: (d) => `until ${d}`,
     kind: 'Where it appears', kinds: { bar: 'Bar at the top', popup: 'Card that comes up' }, kindText: { bar: 'One line, on every page', popup: 'Once for each visitor, after a few seconds' },
     head: 'Headline', text: 'Text', link: 'Button', noButton: 'No button', toShop: 'To the shop', toSale: 'To everything on sale', toMake: 'To “Make yours”', toOther: 'To another address', address: 'Address', addressHint: 'Starts with https://', button: 'Words on the button', look: 'Have a look',

@@ -16,7 +16,7 @@ export const showOnly = (what) => { Object.assign(view, { q: '', category: '', t
 
 export const categoryName = (id) => shop.categories?.find((c) => c.id === id)?.name || ''
 export const picture = (p, size = 'small') => { const a = p.photos[0], im = a && h('img', { src: a[size], alt: '', loading: 'lazy', decoding: 'async' }); if (im) im.style.objectPosition = `${a.x}% ${a.y}%`; return h('span', { class: `pic${im ? '' : ' is-none'}` }, im || icon('photo', 22)) }
-const priceOf = (p) => { const now = p.onSale ? p.now : p.price, t = p.customisable ? P.from(money(now)) : money(now); return p.onSale ? [h('s', {}, money(p.price)), ' ', t] : t }
+const priceOf = (p) => { return p.onSale ? [p.customisable && `${T.product.fromWord} `, h('s', {}, money(p.price)), ' ', money(p.now)] : p.customisable ? P.from(money(p.price)) : money(p.price) }
 
 /** Deletes after one question, then offers to take it back, to the same place and as it was. */
 export async function removeProduct(p, after) {
