@@ -172,7 +172,7 @@ const SCREENS = [['#/orders', '.list-screen'], ['#/orders/new', '.sold'], ['ORDE
 async function widths(name, t) {
   await t.$('.list-screen').first().waitFor()
   const { orders } = await t.call('GET', '/orders'), { products } = await t.call('GET', '/products')
-  for (const width of [320, 390, 820, 1440]) {
+  for (const width of [320, 390, 820, 940, 1440]) {
     await t.page.setViewportSize({ width, height: 800 })
     for (const [hash, wait] of SCREENS) {
       const to = hash === 'ORDER' ? orders[0] && `#/orders/${orders[0].number}` : hash === 'PRODUCT' ? products[0] && `#/products/${products[0].id}` : hash

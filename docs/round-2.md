@@ -143,4 +143,4 @@ Everything new is made of things from the worktable: satin ribbon, thread, jewel
 - The preview of news stands in a frame of the same address without scripts, so the admin's Content-Security-Policy has `frame-src 'self'`. Browsers write "Blocked script execution"
   into the console there; that is meant to be, and the checks leave it out.
 - Numbers: "Looked at, but not bought" leaves out what is in "Sold most often".
-- `scripts/check-work.mjs` does the owner's work on every new screen, then looks at all screens at 320, 390, 820 and 1440 in a busy, an Arabic and an empty shop. It runs beside `check-admin.mjs --no-build`.
+- `scripts/check-work.mjs` does the owner's work on every new screen, then looks at all screens at 320, 390, 820, 940 and 1440 in a busy, an Arabic and an empty shop. It runs beside `check-admin.mjs --no-build`.
