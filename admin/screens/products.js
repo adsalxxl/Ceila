@@ -6,6 +6,7 @@ import { toast, failed, ask, menu, choose, empty, sortable } from '../ui.js'
 import { money } from '../format.js'
 import { fold } from '../shared/words.js'
 import { go } from '../main.js'
+import { askSale, saleRuns, saleWords } from '../sale.js'
 
 const P = T.products
 const view = { q: '', category: '', tag: '', scroll: 0, fresh: null }
@@ -15,7 +16,7 @@ export const showOnly = (what) => { Object.assign(view, { q: '', category: '', t
 
 export const categoryName = (id) => shop.categories?.find((c) => c.id === id)?.name || ''
 export const picture = (p, size = 'small') => { const a = p.photos[0], im = a && h('img', { src: a[size], alt: '', loading: 'lazy', decoding: 'async' }); if (im) im.style.objectPosition = `${a.x}% ${a.y}%`; return h('span', { class: `pic${im ? '' : ' is-none'}` }, im || icon('photo', 22)) }
-const priceOf = (p) => (p.customisable ? P.from(money(p.price)) : money(p.price))
+const priceOf = (p) => { const now = p.onSale ? p.now : p.price, t = p.customisable ? P.from(money(now)) : money(now); return p.onSale ? [h('s', {}, money(p.price)), ' ', t] : t }
 
 /** Deletes after one question, then offers to take it back, to the same place and as it was. */
 export async function removeProduct(p, after) {
@@ -55,6 +56,7 @@ export async function productsScreen() {
     byTag.el.hidden = !shop.tags.length
   }
   const orderBtn = h('button', { class: 'tool', type: 'button', onclick: () => setOrdering(true) }, icon('order', 20), h('span', {}, P.order))
+  const chooseBtn = h('button', { class: 'tool', type: 'button', onclick: () => setChoosing(true) }, icon('sale', 20), h('span', {}, P.several))
   const addBtn = h('a', { class: 'btn add-btn', href: '#/products/new' }, icon('plus', 22), P.add)
   const tools = h('div', { class: 'tools' }, h('div', { class: 'search-box' }, icon('search', 20), search), byCategory.el, byTag.el)
   const orderHead = h('div', { class: 'order-head', hidden: true }, h('p', {}, P.orderText), h('button', { class: 'btn', type: 'button', onclick: () => setOrdering(false) }, P.orderDone))
@@ -77,11 +79,29 @@ export async function productsScreen() {
   }
   const toTop = (p) => { saveOrder([p.id, ...shop.products.filter((x) => x.id !== p.id).map((x) => x.id)], P.isTop(p.name)); paint() }
 
+  /* Sales: one at a time, or several that were chosen */
+  const saleOne = async (p) => { const sale = await askSale({ title: T.sale.title, head: h('p', { class: 'menu-head' }, picture(p), h('b', { dir: 'auto' }, p.name)), sale: saleRuns(p.sale) ? p.sale : null, price: () => p.price, strand: () => p.customisable }); if (sale) update(p, { sale }, T.sale.isOn) }
+  async function saleMany(end) {
+    const some = shop.products.filter((p) => chosen.has(p.id) && (!end || p.sale))
+    const sale = end ? null : await askSale({ title: T.sale.several(some.length), many: some.length })
+    if (!end && !sale) return
+    const was = some.map((p) => [p.id, p.sale]), put = async (list) => { for (const [id, sale] of list) keep(await api('PATCH', `/products/${id}`, { sale })) }
+    try { await put(some.map((p) => [p.id, sale])); setChoosing(false); toast(end ? T.sale.manyOff(some.length) : T.sale.manyOn(some.length), { label: T.common.undo, action: async () => { try { await put(was); paint(); toast(T.common.undone) } catch (e) { failed(e); paint() } } }) } catch (e) { paint(); failed(e) }
+  }
+  const chosen = new Set()
+  let choosing = false
+  const chosenText = h('p', { role: 'status' }), saleBtn = h('button', { class: 'btn', type: 'button', onclick: () => saleMany(false) }, T.sale.put), endBtn = h('button', { class: 'btn is-quiet', type: 'button', onclick: () => saleMany(true) }, T.sale.end)
+  const chooseBar = h('div', { class: 'choose-bar', hidden: true }, chosenText, h('div', { class: 'choose-do' }, h('button', { class: 'btn is-quiet', type: 'button', onclick: () => setChoosing(false) }, T.common.cancel), endBtn, saleBtn))
+  const paintChosen = () => { const l = shop.products.filter((p) => chosen.has(p.id)); chosenText.textContent = l.length ? P.chosen(l.length) : P.chooseText; saleBtn.disabled = !l.length; endBtn.hidden = !l.some((p) => p.sale) }
+  function setChoosing(on, id) { choosing = on; chosen.clear(); if (id) chosen.add(id); chooseBar.hidden = !on; paint(); paintChosen(); if (!on) chooseBtn.focus({ preventScroll: true }) }
+
   async function more(p, near) {
     const did = await menu(P.menu(p.name), h('div', { class: 'menu-head' }, picture(p), h('b', { dir: 'auto' }, p.name)), [
       { href: `#/products/${p.id}`, icon: 'pen', text: P.edit },
       { id: 'hide', icon: p.hidden ? 'eye' : 'hidden', text: p.hidden ? P.show : P.hide },
       { id: 'sold', icon: p.soldOut ? 'check' : 'sold', text: p.soldOut ? P.markBack : P.markSold },
+      { id: 'sale', icon: 'sale', text: saleRuns(p.sale) ? T.sale.change : T.sale.put },
+      p.sale && { id: 'end', icon: 'close', text: T.sale.end },
       { id: 'copy', icon: 'copy', text: P.copy },
       shop.products[0].id !== p.id && { id: 'top', icon: 'top', text: P.toTop },
       { id: 'order', icon: 'order', text: P.order },
@@ -90,6 +110,8 @@ export async function productsScreen() {
     ], near)
     if (did === 'hide') update(p, { hidden: !p.hidden }, p.hidden ? P.isShown : P.isHidden)
     if (did === 'sold') update(p, { soldOut: !p.soldOut }, p.soldOut ? P.isBack : P.isSold)
+    if (did === 'sale') saleOne(p)
+    if (did === 'end') update(p, { sale: null }, T.sale.isOff)
     if (did === 'top') toTop(p)
     if (did === 'order') setOrdering(true, p.id)
     if (did === 'delete') removeProduct(p, paint)
@@ -108,11 +130,13 @@ export async function productsScreen() {
     count.textContent = T.common.movedTo(p.name, to + 1, ids.length)
   }
   const row = (p, i) => {
-    const marks = [p.hidden && h('span', { class: 'mark is-hidden' }, icon('hidden', 16), P.hidden), p.soldOut && h('span', { class: 'mark is-sold' }, P.soldOut)].filter(Boolean)
+    const marks = [p.hidden && h('span', { class: 'mark is-hidden' }, icon('hidden', 16), P.hidden), (p.soldOut || p.out) && h('span', { class: 'mark is-sold' }, P.soldOut), p.onSale && p.sale && h('span', { class: 'mark is-sale' }, saleWords(p.sale)), !p.out && p.stock > 0 && p.stock <= p.low && h('span', { class: 'mark is-low' }, P.left(p.stock))].filter(Boolean)
     const cls = `row${p.hidden ? ' is-off' : ''}${p.id === view.fresh ? ' is-fresh' : ''}`
     if (ordering) return h('li', { class: cls + ' is-ordering', data: { id: p.id } },
       h('span', { class: 'grip' }, icon('grip')), picture(p), h('span', { class: 'row-text' }, h('b', { dir: 'auto' }, p.name)),
       h('span', { class: 'updown' }, h('button', { class: 'round', type: 'button', data: { by: -1 }, disabled: !i, 'aria-label': T.common.up(p.name), onclick: () => shift(p, -1) }, icon('up')), h('button', { class: 'round', type: 'button', data: { by: 1 }, disabled: i === shop.products.length - 1, 'aria-label': T.common.down(p.name), onclick: () => shift(p, 1) }, icon('down'))))
+    if (choosing) return h('li', { class: cls + ' is-choosing', data: { id: p.id } }, h('button', { class: 'choose-one', type: 'button', role: 'checkbox', 'aria-checked': chosen.has(p.id), 'aria-label': p.name, data: { key: 'one' }, onclick: () => { if (chosen.has(p.id)) chosen.delete(p.id); else chosen.add(p.id); paintOne(p.id); paintChosen() } }, h('span', { class: 'tick-box' }, icon('check', 18))), picture(p),
+      h('span', { class: 'row-text' }, h('b', { dir: 'auto' }, p.name), h('span', { class: 'row-sub' }, marks)), h('span', { class: 'row-price' }, priceOf(p)))
     const btn = h('button', { class: 'round row-more', type: 'button', 'aria-label': P.menu(p.name), 'aria-haspopup': 'dialog', onclick: () => more(shop.products.find((x) => x.id === p.id), btn) }, icon('more'))
     return h('li', { class: cls, data: { id: p.id } },
       picture(p),
@@ -135,16 +159,16 @@ export async function productsScreen() {
     fill(list, shown.map(row))
     count.textContent = shown.length === all.length ? P.count(all.length) : P.found(shown.length, all.length)
     count.hidden = !all.length
-    tools.hidden = ordering || !all.length; heads.hidden = ordering || !shown.length || !wide(); orderHead.hidden = !ordering
-    orderBtn.hidden = ordering || all.length < 2
-    addBtn.hidden = ordering || !all.length
+    tools.hidden = ordering || !all.length; heads.hidden = ordering || choosing || !shown.length || !wide(); orderHead.hidden = !ordering
+    orderBtn.hidden = ordering || choosing || all.length < 2; chooseBtn.hidden = ordering || choosing || all.length < 2
+    addBtn.hidden = ordering || choosing || !all.length
     title.textContent = ordering ? P.orderTitle : P.title
     fill(none, all.length ? !shown.length && empty({ title: P.noMatch, text: P.noMatchText, action: h('button', { class: 'btn is-quiet', type: 'button', onclick: () => { view.q = view.category = view.tag = search.value = ''; filters(); paint() } }, P.reset) })
       : empty({ title: P.none, text: P.noneText, action: h('a', { class: 'btn', href: '#/products/new' }, icon('plus', 22), P.add) }))
     list.hidden = !shown.length
   }
   function setOrdering(on, id) {
-    ordering = on; paint()
+    ordering = on; choosing = false; chooseBar.hidden = true; paint()
     const el = id && list.querySelector(`[data-id="${id}"]`)
     if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('is-fresh') } else scrollTo(0, 0)
     ;(on ? orderHead.querySelector('button') : orderBtn).focus({ preventScroll: true })
@@ -152,9 +176,9 @@ export async function productsScreen() {
   sortable(list, { item: '.is-ordering', handle: '.grip', onDrop: (ids, el) => { saveOrder(ids); paint(); const n = ids.indexOf(el.dataset.id); count.textContent = T.common.movedTo(shop.products[n].name, n + 1, ids.length) } })
 
   filters(); paint()
-  if (had) { const was = JSON.stringify([shop.products, shop.categories, shop.tags]); fresh.then(() => { if (!ordering && node.isConnected && JSON.stringify([shop.products, shop.categories, shop.tags]) !== was) { filters(); paint() } }).catch(() => {}) }
+  if (had) { const was = JSON.stringify([shop.products, shop.categories, shop.tags]); fresh.then(() => { if (!ordering && !choosing && node.isConnected && JSON.stringify([shop.products, shop.categories, shop.tags]) !== was) { filters(); paint() } }).catch(() => {}) }
   const seen = view.fresh; setTimeout(() => { if (view.fresh === seen) view.fresh = null }, 2500)
-  const node = h('div', { class: 'list-screen' }, h('div', { class: 'head-line' }, title, count, orderBtn, addBtn), orderHead, tools, heads, list, none)
+  const node = h('div', { class: 'list-screen' }, h('div', { class: 'head-line' }, title, count, h('span', { class: 'head-tools' }, chooseBtn, orderBtn), addBtn), orderHead, tools, heads, list, none, chooseBar)
   const media = matchMedia('(min-width: 900px)'), onMedia = () => paint(); media.addEventListener('change', onMedia)
   return { title: P.title, node, scroll: view.scroll, leave: () => { view.scroll = scrollAt; media.removeEventListener('change', onMedia); removeEventListener('scroll', onScroll) }, shown: () => { scrollAt = scrollY; addEventListener('scroll', onScroll, { passive: true }) } }
 }

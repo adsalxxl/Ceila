@@ -20,6 +20,22 @@ export function readPrice(text) {
 }
 export const writePrice = (n) => (n === null || n === undefined ? '' : Number.isInteger(n) ? String(n) : n.toFixed(2))
 
+/** A whole number of things, "" or null: not said. NaN: this is no number. */
+export function readCount(text) { const s = digits(text).trim(); return s === '' ? null : /^\d{1,5}$/.test(s) ? Number(s) : NaN }
+/** What a product costs with a sale of { kind, value }. */
+export const withSale = (price, sale) => (!sale || price === null ? price : sale.kind === 'percent' ? Math.round(Math.round(price * 100) * (100 - sale.value) / 100) / 100 : sale.value)
+/** For wa.me: only digits. A number written without its country gets the one of the shop. */
+export function chatNumber(phone, own = '') {
+  let s = digits(phone || '').replace(/[^\d+]/g, '').replace(/^00/, '+')
+  if (!s) return ''
+  if (s[0] !== '+') {
+    const mine = digits(own).replace(/[^\d+]/g, '').replace(/^00/, '+').match(/^\+(1|7|2[07]|3[0-469]|4[013-9]|5[1-8]|6[0-6]|8[1246]|9[0-58]|\d{3})/)
+    if (!mine) return ''
+    s = '+' + mine[1] + s.replace(/^0+/, '')
+  }
+  return s.slice(1)
+}
+
 let currency = 'USD'
 export const useCurrency = (c) => { if (c) currency = c }
 export const currencyNow = () => currency

@@ -3,18 +3,25 @@
 export const [FROM, UNTIL] = ['\u2068', '\u2069']
 const own = (name) => FROM + name + UNTIL
 const plural = (n, one, many) => (n === 1 ? `1 ${one}` : `${n} ${many}`)
+const span = (d) => (d === 365 ? 'a year' : `${d} days`), before = (d) => (d === 365 ? 'the year before' : `the ${d} days before`)
 const products = (n) => plural(n, 'product', 'products')
 
 export const T = {
   locale: 'en-US', // how prices are written, the same as on the store
   title: (page) => `${page}, Ceila`,
 
-  nav: { label: 'Main', products: 'Products', tags: 'Tags', shop: 'Shop details', more: 'More', store: 'See the store', back: 'Back', skip: 'Skip to content' },
+  nav: { label: 'Main', orders: 'Orders', products: 'Products', stock: 'Stock', numbers: 'Numbers', news: 'News', coupons: 'Coupons', home: 'Home page', tags: 'Tags and categories', shop: 'Shop details', beads: 'Bead prices', deleted: 'Deleted products', account: 'Account', more: 'More',
+    onStore: 'On the store', settings: 'Settings', store: 'See the store', back: 'Back', skip: 'Skip to content', newOnes: ' new' },
+
+  when: { today: 'Today', yesterday: 'Yesterday', now: 'Just now', minutes: (n) => `${plural(n, 'minute', 'minutes')} ago`, inside: { 0: 'today', 1: 'yesterday', '-1': 'tomorrow' } },
+
+  pick: { none: 'No product matches.', room: (n) => (n === 1 ? 'There is room for one more.' : `There is room for ${n} more.`) },
 
   common: {
     save: 'Save', saving: 'Saving…', saved: 'Saved', cancel: 'Cancel', close: 'Close', done: 'Done', undo: 'Undo', undone: 'Undone', remove: 'Remove', delete: 'Delete',
     rename: 'Rename', add: 'Add', discard: 'Undo changes', again: 'Try again', loading: 'Loading', newTab: '(opens in a new tab)',
     up: (n) => `Move ${own(n)} up`, down: (n) => `Move ${own(n)} down`, drag: (n) => `Drag ${own(n)} to another place`, movedTo: (n, i, all) => `${own(n)} is now number ${i} of ${all}`,
+    less: (n) => `Less: ${own(n)}`, plus: (n) => `More: ${own(n)}`,
     unsaved: 'You have changes that are not saved yet.', products,
   },
 
@@ -41,7 +48,7 @@ export const T = {
   products: {
     title: 'Products', add: 'Add product', search: 'Find by name', category: 'Category', allCategories: 'All categories', tag: 'Tag', allTags: 'All tags',
     order: 'Change order', orderDone: 'Done', orderTitle: 'Change order', orderText: 'Drag a product to its place, or use the arrows. The store shows them in this order.',
-    first: (n) => `Move ${own(n)} to the top`,
+    several: 'Put several on sale', chooseText: 'Tap the products you want to put on sale.', chosen: (n) => `${products(n)} chosen`, left: (n) => `${n} left`,
     count: products, found: (n, all) => `${n} of ${products(all)}`,
     hidden: 'Hidden', soldOut: 'Sold out', onStore: 'On the store',
     menu: (n) => `More for ${own(n)}`, edit: 'Edit', see: 'See it on the store', hide: 'Hide from the store', show: 'Show on the store', markSold: 'Mark as sold out', markBack: 'Back in stock',
@@ -75,6 +82,7 @@ export const T = {
     onHome: 'On the home page', onHomeHint: 'The home page shows up to 6, in the order of your list.', onHomeFull: '6 products are there already. This one only appears if it comes before one of them in your list.',
     preview: 'Preview', previewTitle: 'How it looks in the shop', previewName: 'Name of the product', previewBrief: 'A few words for the card',
     add: 'Add to bag', make: 'Make it yours', yours: 'yours',
+    stock: 'Stock', notCounted: 'Not counted', leftNow: (n) => (n ? `${n} left` : 'None left'),
     waitPhotos: 'Waiting for the photos…', failedPhotos: 'Some photos were not uploaded. Try them again or remove them, then save.',
     needName: 'Give it a name.', needPrice: 'Write a price, for example 24.50.', needCategory: 'Choose a category.', nameLong: 'This name is too long. 80 letters is the most.',
     added: 'It is on the store', saved: 'Saved', savedHidden: 'Saved. It is hidden, so nobody sees it yet.', see: 'See it',
@@ -94,7 +102,9 @@ export const T = {
   },
 
   shop: {
-    title: 'Shop details', contact: 'Contact', contactText: 'Shown at the bottom of every page. Leave out what you do not want to show.',
+    title: 'Shop details', orders: 'Orders', ordersText: 'Shoppers send you what is in their bag. They pay nothing online: you get in touch with them.', takeOrders: 'Take orders', takeOrdersHint: 'Switched off, the bag says that checkout opens soon.', says: 'What shoppers read about paying and delivery', saysHint: 'Shown above the button “Send order”. Say how you will reach them, how they can pay and how it gets to them.',
+    zone: 'Time zone', zoneText: 'Sales, coupons and news begin and end at midnight here.',
+    contact: 'Contact', contactText: 'Shown at the bottom of every page. Leave out what you do not want to show.',
     email: 'Email', phone: 'Phone', phoneHint: 'With the country code, for example +1 555 010 0199', whatsapp: 'WhatsApp', whatsappHint: 'With the country code. Shoppers tap it to write to you.', address: 'Address', hours: 'Opening hours', hoursHint: 'For example: Monday to Friday, 10 to 18',
     social: 'Social links', socialText: 'Type your @name or paste the address of your page. Then tap the link to test it.', test: (n) => `Test the ${own(n)} link`,
     networks: { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', snapchat: 'Snapchat', pinterest: 'Pinterest', youtube: 'YouTube', x: 'X', telegram: 'Telegram' }, socialWrong: (n) => `This is not a ${own(n)} name or address. Try your @name.`,
@@ -112,7 +122,83 @@ export const T = {
 
   deleted: { title: 'Deleted products', text: 'They stay here for 30 days, then they are gone for good.', none: 'Nothing here', noneText: 'Products you delete wait here for 30 days, in case you want them back.', days: (n) => (n <= 0 ? 'Gone for good today' : `Gone for good in ${plural(n, 'day', 'days')}`), back: 'Bring back', backThis: (n) => `Bring ${own(n)} back`, isBack: (n) => `“${own(n)}” is back, hidden for now`, show: 'Show on the store' },
 
-  more: { title: 'More', beads: 'Bead prices', beadsText: 'For “Make yours” and pieces with a name', deleted: 'Deleted products', deletedText: 'Bring something back', account: 'Account', accountText: 'Change your password' },
+  more: { title: 'More', news: 'A bar or a card with your news', coupons: 'Codes that take something off', home: 'Choose what stands on the first page', tags: 'How shoppers find things', shop: 'Orders, contact, shipping, currency', beads: 'For “Make yours” and pieces with a name', deleted: 'Bring something back', account: 'Change your password' },
+
+  orders: {
+    title: 'Orders', write: 'Write down a sale', find: 'Find a name, phone or piece', all: 'All', states: { new: 'New', making: 'Making', sent: 'Sent', done: 'Done', cancelled: 'Cancelled' }, show: 'Show',
+    pieces: (n) => plural(n, 'piece', 'pieces'), paid: 'Paid', notPaid: 'Not paid yet', short: 'Something is missing', noName: 'No name', elsewhere: 'Sold elsewhere', older: 'Show older orders',
+    closed: 'Shoppers cannot send orders yet', closedText: 'They can fill the bag, but it says that checkout opens soon.', open: 'Open orders', openAsk: 'Open orders now?', openAskText: 'Shoppers can then send you what is in their bag, with name, phone and address. They pay nothing online: you get in touch with them.', openNo: 'Not yet', opened: 'Orders are open', words: 'What shoppers read about it',
+    none: 'No orders yet', noneText: 'When a shopper sends an order, it appears here. You can also write down what you sold elsewhere.', noMatch: 'Nothing found', noMatchText: 'Try another word, or look at all orders.', noneOf: { new: 'No new orders', making: 'Nothing is being made', sent: 'Nothing is on its way', done: 'Nothing is done yet', cancelled: 'Nothing was cancelled' }, reset: 'Show all orders', found: (n) => plural(n, 'order', 'orders'),
+  },
+
+  order: {
+    title: (n) => `Order ${n}`, sale: (n) => `Sale ${n}`, sent: (t) => `Order ${t}`, steps: { new: 'New', making: 'Making', sent: 'Sent', done: 'Done' }, progress: 'How far it is',
+    next: { new: 'Start making', making: 'Sent', sent: 'Done' }, said: { new: 'It is new again', making: 'You are making it now', sent: 'It is on its way', done: 'It is done', cancelled: 'The order is cancelled' }, isDone: 'This order is done.', isCancelled: 'This order is cancelled. The pieces are back in Stock.',
+    menu: 'More for this order', back: { making: 'Back to New', sent: 'Back to Making', done: 'Back to Sent' }, straight: 'It is done', cancel: 'Cancel the order', askCancel: 'Cancel this order?', askCancelText: 'The pieces go back into Stock. You can take the order up again later.', cancelYes: 'Cancel the order', cancelNo: 'Keep it', again: 'Take it up again', print: 'Print',
+    customer: 'Customer', call: 'Call', write: 'Write', writeLabel: 'Write on WhatsApp', hello: (name, n) => `Hello${name ? ` ${name}` : ''}, this is about your order ${n}.`, copyAddress: 'Copy the address', copied: 'Copied', says: 'Their note', noCustomer: 'No name or phone was written down.', noCountry: 'To write on WhatsApp, this number needs its country code.',
+    wipe: 'Remove their details', askWipe: 'Remove name, phone and address?', askWipeText: 'The order and its pieces stay, so your numbers stay right. This cannot be taken back.', wipeYes: 'Remove details', wiped: 'The details are removed',
+    pieces: 'What to make', piecesSold: 'What was sold', times: (n) => `${n} of these`, letters: 'Letters', parts: 'Lay these out', larger: 'Look closer', eachOf: (n) => (n > 1 ? `For ${n} pieces together` : ''),
+    short: 'Not enough in Stock', shortText: 'Get these before you start.', missing: (n) => `${n} missing`, stock: 'Open Stock',
+    money: 'To pay', goods: 'Pieces', coupon: (c) => `Coupon ${c}`, shipping: 'Shipping', free: 'Free', openShipping: 'Not decided', total: 'Total', paid: 'Paid', isPaid: 'Marked as paid', isUnpaid: 'Marked as not paid',
+    note: 'Note for yourself', noteHint: 'Only you see it. It is saved by itself.', noteSaved: 'Saved', noteWaits: 'Not saved yet. It is kept on this device.', history: 'What happened',
+  },
+
+  orderPast: { new: 'Order came in', written: 'Written down', making: 'Started making', sent: 'Sent', done: 'Done', cancelled: 'Cancelled', paid: 'Paid', unpaid: 'Marked as not paid', details: 'Details removed' },
+
+  sold: {
+    title: 'Write down a sale', text: 'For what you sold at a market, by message or to a friend. It counts in your numbers and comes out of Stock.', product: 'What did you sell?', choose: 'Choose a product', another: 'Add another', other: 'Something that is not in the shop', otherName: 'What was it?', change: 'Choose something else', qty: (n) => `How many: ${own(n)}`, howMany: 'How many', price: 'Price for one', priceOf: (n) => `Price for one: ${own(n)}`, remove: (n) => `Take ${own(n)} out`, day: 'When', otherDay: 'Another day', theDay: 'Which day?', name: 'Who bought it?', nameHint: 'Leave it empty if you like.', phone: 'Phone', note: 'Note for yourself', more: 'Name, phone and note', paid: 'It is paid', total: 'Together', go: 'Write it down', done: 'It is written down', see: 'See it', need: 'Choose what you sold.', needName: 'Write what it was.', needPrice: 'Write a price, for example 24.50.', future: 'This day has not come yet.', needDay: 'Choose a day.',
+  },
+
+  sale: {
+    title: 'Put on sale', on: 'On sale', onHint: 'Gets a ribbon and the tag “On sale” in the shop.', how: 'What kind of sale', percent: 'Percentage', price: 'New price', percentOff: 'How much off', newPrice: 'New price', until: 'Last day', untilHint: 'Leave it empty and it runs until you end it.',
+    pay: 'Shoppers pay', insteadOf: (p) => `instead of ${p}`, untilDay: (d) => ` until ${d}`, manyPay: (n, day) => `Shoppers pay ${n}% less for each of them${day}.`, go: 'Put on sale', put: 'Put on sale', change: 'Change the sale', end: 'End the sale', several: (n) => `Put ${products(n)} on sale`,
+    isOn: (n) => `${own(n)} is on sale`, isOff: (n) => `The sale of ${own(n)} has ended`, manyOn: (n) => `${products(n)} ${n === 1 ? 'is' : 'are'} on sale`, manyOff: (n) => `The sale of ${products(n)} has ended`, off: (n) => `${n}% off`, newPriceIs: (p) => `Sale, ${p}`,
+    needPercent: 'Write a number from 1 to 99.', needPrice: 'Write a price, for example 18.', lower: (p) => `This has to be less than ${p}.`, past: 'This day is over already.',
+  },
+
+  coupons: {
+    title: 'Coupons', add: 'New coupon', newTitle: 'New coupon', editTitle: 'Change coupon', none: 'No coupons yet', noneText: 'A coupon is a code you give to people. They type it into their bag and pay less.',
+    states: { runs: 'Works now', waits: 'Not started yet', over: 'Over', 'used-up': 'Used up', off: 'Switched off' }, used: (n) => (n ? `Used ${n === 1 ? 'once' : `${n} times`}` : 'Not used yet'),
+    menu: (c) => `More for ${c}`, edit: 'Change', copy: 'Copy the code', copyThis: (c) => `Copy ${c}`, copied: (c) => `${c} is copied`, switchOff: 'Switch off', switchOn: 'Switch on', isOff: (c) => `${c} is switched off`, isOn: (c) => `${c} is switched on`,
+    ask: (c) => `Delete ${c}?`, askText: 'Nobody can use it any more. Orders that used it stay as they are.', askYes: 'Delete coupon', isDeleted: (c) => `${c} is deleted`, isMade: (c) => `${c} is ready`,
+    code: 'Code', codeHint: 'Short and easy to type. Capitals or small letters make no difference.', make: 'Make one up', kind: 'What it takes off', kinds: { percent: 'Percentage', amount: 'Amount', shipping: 'Free shipping' }, limits: 'Limits, if you want any',
+    leastLabel: 'Only for orders of at least', leastHint: 'Leave it empty for every order.', fromLabel: 'First day', untilLabel: 'Last day', timesLabel: 'How often it can be used', timesHint: 'All shoppers together. Leave it empty for no limit.', on: 'Shoppers can use it', onHint: 'You can switch it off and on at any time.',
+    off: (x) => `${x} off`, freeShipping: 'Free shipping', least: (p) => ` orders of ${p} or more`, leastFree: (p) => ` for orders of ${p} or more`, from: (d) => `from ${d}`, until: (d) => `until ${d}`, times: (n) => (n === 1 ? 'for one order only' : `for the first ${n} orders`), saysLater: 'What it does is said here in one sentence.', go: 'Make the coupon',
+    needCode: 'Type a code, or have one made up.', shortCode: 'Use at least 3 letters or numbers.', needPercent: 'Write a number from 1 to 100.', needAmount: 'Write an amount, for example 5.', order: 'The last day comes before the first one.',
+  },
+
+  news: {
+    title: 'News', add: 'New message', newTitle: 'New message', editTitle: 'Change message', none: 'No news yet', noneText: 'Tell shoppers about a sale, a holiday or something new: in a bar at the top of the store, or on a card that comes up once.',
+    now: 'On the store right now', nothing: 'Nothing', behind: 'A newer one is shown instead', always: 'No end', fromDay: (d) => `from ${d}`, untilDay: (d) => `until ${d}`,
+    kind: 'Where it appears', kinds: { bar: 'Bar at the top', popup: 'Card that comes up' }, kindText: { bar: 'One line, on every page', popup: 'Once for each visitor, after a few seconds' },
+    head: 'Headline', text: 'Text', link: 'Button', noButton: 'No button', toShop: 'To the shop', toSale: 'To everything on sale', toMake: 'To “Make yours”', toOther: 'To another address', address: 'Address', addressHint: 'Starts with https://', button: 'Words on the button', look: 'Have a look',
+    coupon: 'Coupon to show', noCoupon: 'None', picture: 'Picture', addPicture: 'Add a picture', otherPicture: 'Another picture', colour: 'Colour', looks: { cherry: 'Cherry', blush: 'Blush' }, on: 'Show it', onHint: 'You can switch it off and on at any time.',
+    preview: 'How it looks in the store', phone: 'Phone', computer: 'Computer', sample: 'Your text appears here', go: 'Put it on the store', need: 'Write something first.', wrongAddress: 'This is not an address. It starts with https://.',
+    menu: 'More for this message', edit: 'Change', switchOff: 'Switch off', switchOn: 'Switch on', isOff: 'It is off the store', isOn: 'It is switched on', isRunning: 'It is on the store', ask: 'Delete this message?', askText: 'It leaves the store right away.', askYes: 'Delete message', isDeleted: 'The message is deleted',
+  },
+
+  numbers: {
+    title: 'Numbers', which: 'Which time', days: { 7: '7 days', 30: '30 days', 90: '90 days', 365: 'A year' }, in: (d) => `in ${span(d)}`, more: (x, d) => `${x} more than ${before(d)}`, less: (x, d) => `${x} less than ${before(d)}`, same: (d) => `the same as ${before(d)}`, noneBefore: (d) => `nothing in ${before(d)}`, wasBefore: (x, d) => `It was ${x} in ${before(d)}.`, noSales: 'Nothing sold yet.',
+    none: 'Nothing to count yet', noneText: 'As soon as somebody visits your store or buys something, you see it here. Sales you write down count too.',
+    orders: (n) => (n === 1 ? 'order' : 'orders'), visits: (n) => (n === 1 ? 'visit' : 'visits'), average: 'for an order, on average', chart: 'Sales over time. Use the arrow keys to go from one to the next.', asList: 'Show as a list', table: ['When', 'Orders', 'Sales'], week: (a, b) => `${a} to ${b}`, bestOf: (when, d) => `${when}, the best ${d > 90 ? 'month' : d > 30 ? 'week' : 'day'}`,
+    best: 'Sold most often', sold: (n) => `${n} sold`, custom: 'Pieces made to order', customText: (n, sum) => `${plural(n, 'order', 'orders')}, ${sum} together.`, names: 'Names on them', times: (n) => `${n} times`, asked: 'Beads and charms on them', looked: 'Looked at, but not bought', lookedText: 'A better photo, another price or a sale may help.', soldOnly: (n) => `only ${n} sold`, noneSold: 'none sold', looks: (n) => `${n} looks`,
+    coupons: 'Coupons used', givenAway: (x) => `${x} taken off`, stock: 'Running low', out: (n) => `${plural(n, 'product is', 'products are')} sold out`, low: (n) => `${plural(n, 'product is', 'products are')} nearly gone`, foot: 'Cancelled orders are not counted, and neither are your own visits.',
+  },
+
+  home: {
+    title: 'Home page', featured: 'Featured pieces', featuredText: 'They hang on a string of pearls near the top. Drag them into the order you like.', ready: 'Ready to go as they are', readyText: 'The cards further down. The first one is the largest.',
+    add: 'Add pieces', addN: (n) => `Add ${n}`, added: (n) => `${plural(n, 'piece is', 'pieces are')} on the home page`, of: (n, all) => `${n} of ${all}`, saved: 'The home page has the new order', takeOff: 'Take off the home page', takeOffThis: (n) => `Take ${own(n)} off`, isOff: (n) => `${own(n)} is off the home page`,
+    hidden: 'Hidden, so it is not shown', out: 'Sold out', gone: 'Deleted product', empty: { featured: 'Nothing yet, so this part is not on the home page.', ready: 'Nothing yet, so this part is not on the home page.' },
+  },
+
+  stock: {
+    title: 'Stock', products: 'Products', parts: 'Beads and letters', all: 'All', low: 'Low', out: 'Out', missing: (n) => `${n} missing`, count: 'Count', countThis: (n) => `Count ${own(n)}`, notCounted: (n) => `${own(n)}, not counted`,
+    start: 'Tap Count on a product and type how many you have. From then on, orders take them off by themselves.', startParts: 'Count the beads you want to keep an eye on. An order for a piece with a name then takes its beads off by itself.', none: 'Once you have products, you can count them here.',
+    howMany: (n) => `How many: ${own(n)}`, less: (n) => `One less: ${own(n)}`, more: (n) => `One more: ${own(n)}`, change: (n, c) => `${own(n)}: ${c} left. Type another number`, keep: 'Keep this number', nowLeft: (n, c) => (c < 0 ? `${own(n)}: ${-c} missing` : `${own(n)}: ${c} left`), stopped: (n) => `${own(n)} is no longer counted`, wrong: 'Write a whole number, for example 12.',
+    letter: (l) => `Letter ${l}`, colour: 'Colour of the letters', countLetters: 'Count letters', lettersHint: 'Leave a letter empty if you do not count it.', lettersSaved: (n) => `Saved, ${plural(n, 'letter', 'letters')} changed`,
+    left: 'How many are left', leftHint: 'Leave it empty if you do not want to count it.', kept: 'Where it is kept', keptHint: 'For example: Drawer 2, red box', warn: 'Warn me at', why: 'What happened?', whys: { counted: 'Counted', came: 'New ones came', sold: 'Sold', broken: 'Broken or lost', order: 'Order', cancelled: 'Order cancelled', start: 'Counted' },
+    past: 'What came and went', noPast: 'Nothing yet.', older: 'Show older', noLine: 'This could not be loaded right now.', stop: 'Stop counting this',
+  },
 
   account: { title: 'Account', signedInAs: 'Signed in as', password: 'Change password', current: 'Password now', next: 'New password', nextHint: 'At least 8 characters. A short sentence is easy to remember.', go: 'Change password', needCurrent: 'Type the password you use now.', short: 'Use at least 8 characters.', wrong: 'This is not the password you use now.', changed: 'Your password is changed. Other devices are signed out.', out: 'Sign out' },
 }

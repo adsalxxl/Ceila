@@ -98,5 +98,5 @@ export async function tagsScreen() {
   const node = h('div', { class: 'two' }, h('h1', {}, G.title),
     h('section', {}, h('h2', {}, G.tags), h('p', { class: 'lead' }, G.tagsText), adder('tags', G.newTag), lists.tags),
     h('section', {}, h('h2', {}, G.categories), h('p', { class: 'lead' }, G.categoriesText), adder('categories', G.newCategory), lists.categories, h('p', { class: 'hint lock-note' }, icon('lock', 18), G.lockedNote)), live)
-  return { title: G.title, node }
+  return { title: G.title, node, back: '#/more', backText: T.nav.more }
 }

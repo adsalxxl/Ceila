@@ -12,7 +12,7 @@ const COMMON = ['USD', 'EUR', 'GBP', 'SYP', 'TRY', 'AED', 'SAR', 'QAR', 'KWD', '
 const names = new Intl.DisplayNames(['en'], { type: 'currency' })
 const option = (c) => { let n = c; try { n = names.of(c) } catch { /* the code will do */ } return [c, `${n} (${c})`] }
 
-export async function shopScreen() {
+export async function shopScreen({ query }) {
   await load('settings')
   const F = {}
   const c = (k, more = {}) => (F[`contact.${k}`] = field({ label: S[k], hint: S[`${k}Hint`], max: 200, ...more }))
@@ -26,6 +26,12 @@ export async function shopScreen() {
   }
   const paintLinks = () => { for (const n of NETS) { const l = socialLink(n, F[`social.${n}`].value); fill(tests[n], l && h('a', { class: 'link', href: l.url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${S.test(S.networks[n])} ${T.common.newTab}` }, h('span', { dir: 'ltr' }, l.show), icon('out', 16))) } }
 
+  const open = tick({ label: S.takeOrders, hint: S.takeOrdersHint })
+  const says = F['orders.says'] = field({ label: S.says, hint: S.saysHint, rows: 3, max: 400 })
+  const zone = F.timeZone = choose({ label: S.zone, options: [] })
+  const zones = Intl.supportedValuesOf?.('timeZone') || []
+  const zoneName = (z) => { let t = ''; try { t = new Intl.DateTimeFormat('en-GB', { timeZone: z, hour: '2-digit', minute: '2-digit' }).format() } catch { /* the name will do */ } return [z, `${z.split('/').pop().replace(/_/g, ' ')}${t ? `, now ${t}` : ''}`] }
+
   const mode = Object.fromEntries(['fixed', 'free', 'open'].map((m) => [m, tick({ type: 'radio', name: 'shipping', value: m, label: S[m] })]))
   const cost = F['shipping.price'] = field({ label: S.shippingPrice, latin: true, inputmode: 'decimal', autocomplete: 'off', cls: 'is-price', before: ' ', after: ' ' })
   const [before, after] = cost.el.querySelectorAll('.affix-sign')
@@ -35,14 +41,15 @@ export async function shopScreen() {
   const all = (Intl.supportedValuesOf?.('currency') || []).map(option).sort((a, b) => a[1].localeCompare(b[1]))
   const modeNow = () => Object.keys(mode).find((m) => mode[m].input.checked)
 
-  const read = () => ({ ...Object.fromEntries(Object.entries(F).map(([k, f]) => [k, (f.select || f.input).value.trim()])), mode: modeNow(), 'shipping.price': modeNow() === 'fixed' ? cost.value.trim() : '' })
+  const read = () => ({ ...Object.fromEntries(Object.entries(F).map(([k, f]) => [k, (f.select || f.input).value.trim()])), mode: modeNow(), open: open.input.checked, 'shipping.price': modeNow() === 'fixed' ? cost.value.trim() : '' })
   /** From the shop, or from what was typed before (null: from the shop). */
   function write(v) {
     const s = shop.settings
-    v ||= { ...Object.fromEntries(['email', 'phone', 'whatsapp', 'address', 'hours'].map((k) => [`contact.${k}`, s.contact[k] || ''])), ...Object.fromEntries(NETS.map((n) => [`social.${n}`, s.social[n] || ''])), 'shipping.price': s.shipping.price ? writePrice(s.shipping.price) : '', 'shipping.note': s.shipping.note || '', currency: s.currency, mode: s.shipping.price === null || s.shipping.price === undefined ? 'open' : s.shipping.price === 0 ? 'free' : 'fixed' }
+    v ||= { ...Object.fromEntries(['email', 'phone', 'whatsapp', 'address', 'hours'].map((k) => [`contact.${k}`, s.contact[k] || ''])), ...Object.fromEntries(NETS.map((n) => [`social.${n}`, s.social[n] || ''])), 'shipping.price': s.shipping.price ? writePrice(s.shipping.price) : '', 'shipping.note': s.shipping.note || '', currency: s.currency, timeZone: s.timeZone || 'Asia/Damascus', open: !!s.orders?.open, 'orders.says': s.orders?.says || '', mode: s.shipping.price === null || s.shipping.price === undefined ? 'open' : s.shipping.price === 0 ? 'free' : 'fixed' }
     const common = COMMON.includes(s.currency) ? COMMON : [s.currency, ...COMMON]
     currency.set([{ group: S.currencyCommon, options: common.map(option) }, { group: S.currencyAll, options: all.filter(([k]) => !common.includes(k)) }], v.currency)
-    for (const [k, f] of Object.entries(F)) if (k !== 'currency') f.value = v[k] ?? ''
+    zone.set([...new Set([v.timeZone, ...zones])].map(zoneName), v.timeZone); open.input.checked = !!v.open
+    for (const [k, f] of Object.entries(F)) if (k !== 'currency' && k !== 'timeZone') f.value = v[k] ?? ''
     for (const m of Object.keys(mode)) mode[m].input.checked = m === v.mode
   }
   const goods = () => shop.products?.find((p) => !p.hidden)?.price || 24
@@ -58,13 +65,15 @@ export async function shopScreen() {
   }
   write(null)
 
+  const orders = part(S.orders, S.ordersText, open.el, says.el); orders.id = 'part-orders'
   const form = savedForm({
     key: 'shop', cls: 'parts', fields: F, read, write, onChange: paint, said: S.saved,
     body: [h('h1', { tabindex: '-1' }, S.title),
+      orders,
       part(S.contact, S.contactText, ['email', 'phone', 'whatsapp', 'address', 'hours'].map((k) => F[`contact.${k}`].el)),
       part(S.social, S.socialText, NETS.map((n) => F[`social.${n}`].el)),
       part(S.shipping, '', h('fieldset', { class: 'ticks' }, h('legend', { class: 'sr' }, S.shipping), mode.fixed.el, cost.el, mode.free.el, mode.open.el), note.el, h('figure', { class: 'bag-box' }, h('figcaption', {}, S.bag), bag)),
-      part(S.currency, S.currencyText, currency.el)],
+      part(S.currency, S.currencyText, currency.el), part(S.zone, S.zoneText, zone.el)],
     check(v) {
       const wrong = {}
       if (v['contact.email'] && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v['contact.email'])) wrong['contact.email'] = S.emailWrong
@@ -78,10 +87,10 @@ export async function shopScreen() {
       shop.settings = await api('PATCH', '/settings', {
         contact: { email: v['contact.email'], phone: tel(v['contact.phone']), whatsapp: tel(v['contact.whatsapp']), address: v['contact.address'], hours: v['contact.hours'] },
         social: Object.fromEntries(NETS.map((n) => [n, v[`social.${n}`] ? socialLink(n, v[`social.${n}`]).url : ''])),
-        shipping: { price: v.mode === 'fixed' ? readPrice(v['shipping.price']) : v.mode === 'free' ? 0 : null, note: v['shipping.note'] }, currency: v.currency,
+        shipping: { price: v.mode === 'fixed' ? readPrice(v['shipping.price']) : v.mode === 'free' ? 0 : null, note: v['shipping.note'] }, currency: v.currency, timeZone: v.timeZone, orders: { open: v.open, says: v['orders.says'] },
       })
       useCurrency(shop.settings.currency)
     },
   })
-  return { title: S.title, node: form.el, leave: form.leave }
+  return { title: S.title, node: form.el, leave: form.leave, back: '#/more', backText: T.nav.more, shown: () => { if (query.get('to')) form.el.querySelector(`#part-${query.get('to')}`)?.scrollIntoView({ block: 'start' }) } }
 }

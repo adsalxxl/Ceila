@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import sharp from 'sharp'
-import { defineConfig } from 'vite'
+import { build, defineConfig } from 'vite'
 
 // Builds the scripts and styles of the store into dist/. The pages themselves are written by the server on request (server/pages.js),
 // which finds the built files through dist/manifest.json.
@@ -22,6 +22,10 @@ const SHARED = {
   'tokens.css': 'src/styles/tokens.css',
   'wordmark.js': 'src/lib/wordmark.js',
   'words.js': 'src/lib/words.js',
+  'sale.js': 'src/lib/sale.js',
+  'sale.css': 'src/styles/sale.css',
+  'news.js': 'src/lib/news.js',
+  'news.css': 'src/styles/news.css',
   'hanken.woff2': 'node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2',
   'hanken-ext.woff2': 'node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-ext-wght-normal.woff2',
   'arabic.woff2': 'node_modules/@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2',
@@ -30,7 +34,11 @@ const SHARED = {
 }
 const shared = {
   name: 'ceila-shared',
-  generateBundle() {
+  async generateBundle() {
+    // The store's drawing of a strand as one file, without its catalogue: the admin hands over the design itself.
+    const strand = await build({ configFile: false, root, logLevel: 'error', publicDir: false, plugins: [{ name: 'no-catalogue', enforce: 'pre', resolveId: (id) => (id.endsWith('/catalogue.js') ? '\0none' : null), load: (id) => (id === '\0none' ? 'export const bySlug = {}' : null) }],
+      build: { write: false, target: 'es2022', lib: { entry: resolve(root, 'src/lib/admin-strand.js'), formats: ['es'], fileName: 'strand' } } })
+    this.emitFile({ type: 'asset', fileName: 'admin-shared/strand.js', source: [strand].flat()[0].output[0].code })
     for (const [name, from] of Object.entries(SHARED)) this.emitFile({ type: 'asset', fileName: `admin-shared/${name}`, source: readFileSync(resolve(root, from)) })
   },
 }

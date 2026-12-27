@@ -10,6 +10,14 @@ import { productScreen } from './screens/product.js'
 import { tagsScreen } from './screens/tags.js'
 import { shopScreen } from './screens/shop.js'
 import { beadsScreen } from './screens/beads.js'
+import { ordersScreen } from './screens/orders.js'
+import { orderScreen } from './screens/order.js'
+import { soldScreen } from './screens/sold.js'
+import { stockScreen } from './screens/stock.js'
+import { couponsScreen, couponScreen } from './screens/coupons.js'
+import { newsScreen, newsItemScreen } from './screens/news.js'
+import { homeScreen } from './screens/home.js'
+import { numbersScreen } from './screens/numbers.js'
 import { moreScreen, deletedScreen, accountScreen } from './screens/more.js'
 
 history.scrollRestoration = 'manual'
@@ -50,6 +58,7 @@ function signInForm(onDone, { user = '', again = false } = {}) {
   return { form, focus: () => (user ? pass : name).input.focus() }
 }
 function signInPage() {
+  document.documentElement.classList.remove('is-form', 'is-spot')
   const { form, focus } = signInForm(start)
   document.title = T.title(T.signIn.title)
   fill(app, h('main', { class: 'sign', id: 'content' }, h('span', { class: 'sign-logo' }, logo()), h('h1', {}, T.signIn.title), form, storeLink()))
@@ -65,25 +74,50 @@ export async function signOut() {
   drafts.clear(); guard = null; clearToast()
   Object.assign(shop, { products: null, deleted: null, categories: null, tags: null, settings: null })
   frame = null
-  history.replaceState(null, '', '#/products')
+  history.replaceState(null, '', location.pathname)
   signInPage()
 }
 
 /* The frame */
-const PLACES = [['products', '#/products', T.nav.products, 'products'], ['tags', '#/tags', T.nav.tags, 'tag'], ['shop', '#/shop', T.nav.shop, 'shop'], ['more', '#/more', T.nav.more, 'more']]
+// On a phone the first five at the lower edge, the rest under More; on a computer everything at the side, in groups.
+const PLACES = [['orders', 'orders'], ['products', 'products'], ['stock', 'stock'], ['numbers', 'numbers']]
+export const GROUPS = [['onStore', [['news', 'news'], ['coupons', 'coupon'], ['home', 'house'], ['tags', 'tag']]], ['settings', [['shop', 'shop'], ['beads', 'bead'], ['deleted', 'bin'], ['account', 'person']]]]
 let frame = null
 function buildFrame() {
-  const nav = h('nav', { class: 'nav', 'aria-label': T.nav.label }, h('a', { class: 'nav-logo', href: '#/products', 'aria-label': `Ceila, ${T.nav.products}` }, logo()),
-    h('ul', {}, PLACES.map(([id, href, text, i]) => h('li', {}, h('a', { href, data: { place: id } }, icon(i), h('span', {}, text))))), storeLink('/', T.nav.store, 'nav-store'))
+  const place = ([id, i]) => h('li', {}, h('a', { href: `#/${id}`, data: { place: id } }, icon(i), h('span', {}, T.nav[id]), id === 'orders' && h('span', { class: 'badge', hidden: true })))
+  const nav = h('nav', { class: 'nav', 'aria-label': T.nav.label }, h('a', { class: 'nav-logo', href: '#/orders', 'aria-label': `Ceila, ${T.nav.orders}` }, logo()),
+    h('ul', { class: 'nav-main' }, PLACES.map(place), h('li', { class: 'nav-more' }, place(['more', 'more']).firstChild)),
+    h('div', { class: 'nav-rest' }, GROUPS.map(([g, list]) => h('div', {}, h('h2', { id: `nav-${g}` }, T.nav[g]), h('ul', { 'aria-labelledby': `nav-${g}` }, list.map(place))))), storeLink('/', T.nav.store, 'nav-store'))
   const top = h('header', { class: 'top' }), main = h('main', { class: 'main', id: 'content', tabindex: '-1' })
   fill(app, h('button', { class: 'skip', type: 'button', onclick: () => main.focus() }, T.nav.skip), nav, h('div', { class: 'page' }, top, main))
   return { nav, top, main }
 }
 
+/* New orders: the number beside Orders, looked for now and then. */
+let waiting = 0
+export function news(n) {
+  if (n === null) return look()
+  waiting = n
+  const b = frame?.nav.querySelector('.badge')
+  if (b) { b.hidden = !n; fill(b, n > 99 ? '99+' : String(n), h('span', { class: 'sr' }, T.nav.newOnes)) }
+}
+async function look() {
+  const { counts } = await api('GET', '/orders?state=new', undefined, { own: true }).catch(() => ({}))
+  if (!counts) return
+  const more = counts.new > waiting
+  news(counts.new)
+  if (more) dispatchEvent(new Event('ceila-orders'))
+}
+setInterval(() => { if (frame && document.visibilityState === 'visible' && navigator.onLine) look() }, 60000)
+document.addEventListener('visibilitychange', () => { if (frame && document.visibilityState === 'visible') look() })
+
 const SCREENS = [
-  [/^\/products$/, productsScreen, 'products'], [/^\/products\/(new|\d+|[\w-]+)$/, productScreen, 'products'], [/^\/tags$/, tagsScreen, 'tags'], [/^\/shop$/, shopScreen, 'shop'],
-  [/^\/more$/, moreScreen, 'more'], [/^\/beads$/, beadsScreen, 'more'], [/^\/deleted$/, deletedScreen, 'more'], [/^\/account$/, accountScreen, 'more'],
+  [/^\/orders$/, ordersScreen, 'orders'], [/^\/orders\/new$/, soldScreen, 'orders'], [/^\/orders\/([\w-]+)$/, orderScreen, 'orders'], [/^\/stock$/, stockScreen, 'stock'], [/^\/numbers$/, numbersScreen, 'numbers'],
+  [/^\/products$/, productsScreen, 'products'], [/^\/products\/(new|\d+|[\w-]+)$/, productScreen, 'products'], [/^\/more$/, moreScreen, 'more'],
+  [/^\/news$/, newsScreen, 'news'], [/^\/news\/(new|\d+)$/, newsItemScreen, 'news'], [/^\/coupons$/, couponsScreen, 'coupons'], [/^\/coupons\/(new|\d+)$/, couponScreen, 'coupons'],
+  [/^\/home$/, homeScreen, 'home'], [/^\/tags$/, tagsScreen, 'tags'], [/^\/shop$/, shopScreen, 'shop'], [/^\/beads$/, beadsScreen, 'beads'], [/^\/deleted$/, deletedScreen, 'deleted'], [/^\/account$/, accountScreen, 'account'],
 ]
+const isRest = (place) => GROUPS.some(([, l]) => l.some(([id]) => id === place))
 let here = '', before = '', guard = null, turn = 0, cleanup = null
 /** A screen that holds typed things registers { dirty(), drop() }. */
 export const setGuard = (g) => { guard = g }
@@ -115,8 +149,8 @@ async function draw() {
   const path = here.slice(1).split('?')[0], mine = ++turn
   const found = SCREENS.map(([re, screen, place]) => ({ m: path.match(re), screen, place })).find((x) => x.m)
   if (!found) { here = ''; return location.replace('#/products') }
-  frame ||= buildFrame()
-  for (const a of frame.nav.querySelectorAll('[data-place]')) { if (a.dataset.place === found.place) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') }
+  if (!frame) { frame = buildFrame(); news(waiting) }
+  for (const a of frame.nav.querySelectorAll('[data-place]')) { if (a.dataset.place === found.place || (a.dataset.place === 'more' && isRest(found.place))) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') }
   cleanup?.(); cleanup = null
   document.querySelectorAll('dialog[open]').forEach((d) => d.close())
   // Bones only when it takes long enough to be noticed.
@@ -133,7 +167,7 @@ async function draw() {
   if (mine !== turn) return s.leave?.()
   cleanup = s.leave || null
   document.title = T.title(s.title)
-  document.documentElement.classList.toggle('is-form', !!s.form)
+  document.documentElement.classList.toggle('is-form', !!s.form); document.documentElement.classList.toggle('is-spot', s.back === '#/more')
   fill(frame.top, s.back ? h('a', { class: 'top-back', href: s.back, onclick: (e) => { if (before === s.back) { e.preventDefault(); history.back() } } }, icon('back'), h('span', {}, s.backText || T.nav.back)) : h('span', { class: 'top-logo' }, logo()), storeLink(s.store || '/', s.storeText || T.nav.store))
   fill(frame.main, s.node)
   scrollTo(0, s.scroll || 0)
@@ -154,8 +188,15 @@ addEventListener('focusout', () => document.documentElement.classList.remove('is
 
 async function start() {
   here = ''; before = ''
-  if (!location.hash) history.replaceState(null, '', '#/products')
+  if (!location.hash) history.replaceState(null, '', await first())
   await route()
+  look()
+}
+/** Right after signing in: where something waits for her. */
+async function first() {
+  const { counts } = await api('GET', '/orders?state=new').catch(() => ({}))
+  waiting = counts?.new || 0
+  return waiting ? '#/orders' : '#/products'
 }
 async function boot() {
   try {

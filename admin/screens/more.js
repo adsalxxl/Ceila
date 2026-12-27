@@ -3,15 +3,15 @@ import { h, fill, icon } from '../dom.js'
 import { T } from '../texts.js'
 import { api, shop, load, keep } from '../api.js'
 import { toast, failed, field, empty, showErrors } from '../ui.js'
-import { signOut, setGuard } from '../main.js'
+import { signOut, setGuard, GROUPS } from '../main.js'
 import { picture } from './products.js'
 
 const D = T.deleted, A = T.account, M = T.more
 
 export async function moreScreen() {
-  const place = (href, i, title, text) => h('li', {}, h('a', { class: 'place', href }, icon(i), h('span', {}, h('b', {}, title), h('small', {}, text)), icon('next', 20)))
+  const place = ([id, i]) => h('li', {}, h('a', { class: 'place', href: `#/${id}` }, icon(i), h('span', {}, h('b', {}, T.nav[id]), h('small', {}, M[id])), icon('next', 20)))
   return { title: M.title, node: h('div', { class: 'narrow' }, h('h1', {}, M.title),
-    h('ul', { class: 'places' }, place('#/beads', 'bead', M.beads, M.beadsText), place('#/deleted', 'bin', M.deleted, M.deletedText), place('#/account', 'person', M.account, M.accountText)),
+    GROUPS.map(([g, list]) => h('div', { class: 'more-group' }, h('h2', {}, T.nav[g]), h('ul', { class: 'places' }, list.map(place)))),
     h('button', { class: 'tool', type: 'button', onclick: () => signOut().catch(failed) }, icon('leave', 20), A.out)) }
 }
 

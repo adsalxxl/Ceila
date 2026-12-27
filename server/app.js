@@ -15,7 +15,7 @@ import { shop as openShop } from './shop.js'
 
 const root = resolve(import.meta.dirname, '..')
 const KEEP = 'public, max-age=31536000, immutable'
-const ADMIN_POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+const ADMIN_POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
 
 export async function buildApp({ dir, dist = join(root, 'dist'), owner = {}, secure = false, trustCf = false, log = false }) {
   const app = Fastify({ logger: log && { level: 'warn' }, genReqId: () => randomUUID(), bodyLimit: 256 * 1024, forceCloseConnections: 'idle', routerOptions: { maxParamLength: 200 } })

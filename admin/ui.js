@@ -114,6 +114,35 @@ export function choose({ label, options, value = '', onchange, cls = '', hideLab
   }
 }
 
+/** A few choices side by side, one of them chosen: [[id, text, count?]]. */
+export function picks({ label, options, value, onchange, cls = '' }) {
+  const el = h('div', { class: `picks ${cls}`, role: 'group', 'aria-label': label })
+  let list = options, now = value
+  const paint = () => {
+    const at = el.contains(document.activeElement) ? document.activeElement.dataset.id : null
+    fill(el, list.map(([id, text, count]) => h('button', { class: 'pick-one', type: 'button', data: { id }, 'aria-pressed': id === now, onclick: () => { if (id === now) return; now = id; paint(); onchange?.(id) } }, text, count > 0 && h('span', { class: 'pick-n' }, String(count)))))
+    if (at !== null) el.querySelector(`[data-id="${CSS.escape(at)}"]`)?.focus({ preventScroll: true })
+  }
+  paint()
+  return { el, input: el, error() {}, get value() { return now }, set value(v) { now = v; paint() }, set(o, v = now) { list = o; now = v; paint() } }
+}
+/** Less and more around a number that can be typed. onchange(number) */
+export function stepper({ label, value = 1, min = 1, max = 9999, onchange }) {
+  let now = value
+  const input = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', dir: 'ltr', 'aria-label': label, value: String(value), maxlength: 5, onfocus: () => input.select(), oninput: () => { toLatin(input); const n = Number(input.value); if (input.value && Number.isInteger(n) && n >= min && n <= max) { now = n; onchange?.(n); lock() } }, onblur: () => { input.value = String(now) } })
+  const by = (n) => { now = Math.min(max, Math.max(min, now + n)); input.value = String(now); lock(); onchange?.(now) }
+  const less = h('button', { class: 'round', type: 'button', 'aria-label': T.common.less(label), onclick: () => by(-1) }, icon('minus', 20)), more = h('button', { class: 'round', type: 'button', 'aria-label': T.common.plus(label), onclick: () => by(1) }, icon('plus', 20))
+  const lock = () => { less.disabled = now <= min; more.disabled = now >= max }
+  lock()
+  return { el: h('span', { class: 'stepper' }, less, input, more), input, get value() { return now } }
+}
+/** A day, or none. */
+export function dayField({ label, hint, value, min, cls = '' }) {
+  const f = field({ label, hint, type: 'date', value: value || '', min, cls: `is-day ${cls}` })
+  f.input.removeAttribute('dir')
+  return f
+}
+
 /** Puts the sentences to their fields, moves to the first one. `fields`: { key: field }. Returns what found no field. */
 export function showErrors(errors, fields) {
   const rest = []
