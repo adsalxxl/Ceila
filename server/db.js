@@ -31,6 +31,8 @@ const MIGRATIONS = [`
   CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
   CREATE TABLE owner (id INTEGER PRIMARY KEY CHECK (id = 1), username TEXT NOT NULL, password TEXT NOT NULL);
   CREATE TABLE sessions (token TEXT PRIMARY KEY, expires_at TEXT NOT NULL);
+`, `
+  CREATE TABLE devices (token TEXT PRIMARY KEY, expires_at TEXT NOT NULL);
 `]
 
 export const now = () => new Date().toISOString()

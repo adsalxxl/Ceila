@@ -8,8 +8,7 @@ import { PASSWORD_MIN } from './check.js'
 
 const derive = promisify(scrypt)
 const COST = { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }
-const DAYS = 30
-export const COOKIE = 'ceila_session'
+const DAYS = 30, KNOWN = 365
 
 async function hash(password) {
   const salt = randomBytes(16)
@@ -34,25 +33,27 @@ export async function firstOwner(db, { username, password }, log) {
   await setOwner(db, { username: username.trim(), password })
 }
 
-// Tries: a window per address and one for everybody together. In memory: a restart forgives.
-const WINDOW = 15 * 60e3, EACH = 8, ALL = 100
+// Tries at a password, in a window of 15 minutes: 8 per device that has signed in before, and that is all that counts for it. Everybody
+// else has 8 per address and 1000 together. Those 1000 need 125 addresses at once to use up, and are at most 35 million guesses a
+// year: nothing against 10 characters that are not a common password. In memory: a restart forgives.
+const WINDOW = 15 * 60e3, EACH = 8, ALL = 1000
 export function tries() {
   const seen = new Map()
   const live = (k) => { const e = seen.get(k); if (e && e.until <= Date.now()) { seen.delete(k); return null } return e }
   return {
-    /** Counted before the password is looked at, so that many tries at once are counted too. */
-    take(address) {
+    /** Counted before the password is looked at, so that many tries at once are counted too. names: see countedAs. */
+    take(names) {
       if (seen.size > 5000) for (const k of [...seen.keys()]) live(k)
-      for (const [k, most] of [[address, EACH], ['*', ALL]]) {
+      for (const k of names) {
         const e = live(k)
-        if (e && e.n >= most) {
+        if (e && e.n >= (k === '*' ? ALL : EACH)) {
           const wait = Math.ceil((e.until - Date.now()) / 1000)
           throw new Problem(429, 'too_many', `Too many tries. Wait ${Math.ceil(wait / 60)} minutes and try again.`, { retryAfter: wait })
         }
       }
-      for (const k of [address, '*']) { const e = live(k); if (e) e.n++; else seen.set(k, { n: 1, until: Date.now() + WINDOW }) }
+      for (const k of names) { const e = live(k); if (e) e.n++; else seen.set(k, { n: 1, until: Date.now() + WINDOW }) }
     },
-    forgive(address) { seen.delete(address); const all = seen.get('*'); if (all) all.n-- },
+    forgive(names) { for (const k of names) if (k !== '*') seen.delete(k); else if (seen.has(k)) seen.get(k).n-- },
   }
 }
 export function addressOf(req, trustCf) {
@@ -62,37 +63,49 @@ export function addressOf(req, trustCf) {
 }
 
 const digest = (token) => createHash('sha256').update(token).digest('hex')
-const tokenOf = (req) => new RegExp(`(?:^|;\\s*)${COOKIE}=([\\w-]{43})(?:;|$)`).exec(req.headers.cookie || '')?.[1]
-const cookie = (value, age, secure) => `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${secure ? '; Secure' : ''}`
 
-export function sessions(db, { secure }) {
+export function sessions(db, { secure, trustCf }) {
+  const SESSION = 'ceila_session', DEVICE = 'ceila_device'
   const name = () => db.prepare('SELECT username FROM owner').get()?.username ?? null
+  const cookie = (which, value, age) => `${which}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${secure ? '; Secure' : ''}`
+  /** The hash of what the browser holds; without a cookie one that is never in a table. */
+  const held = (req, which) => digest(new RegExp(`(?:^|;\\s*)${which}=([\\w-]{43})(?:;|$)`).exec(req.headers.cookie || '')?.[1] || '')
+  const lives = (table, token) => !!db.prepare(`SELECT 1 FROM ${table} WHERE token = ? AND expires_at > ?`).get(token, now())
+  function give(reply, table, which, days) {
+    const token = randomBytes(32).toString('base64url')
+    db.prepare(`DELETE FROM ${table} WHERE expires_at <= ?`).run(now())
+    db.prepare(`INSERT INTO ${table} (token, expires_at) VALUES (?, ?)`).run(digest(token), new Date(Date.now() + days * 864e5).toISOString())
+    reply.header('set-cookie', cookie(which, token, days * 86400))
+  }
   return {
     name,
-    who(req) {
-      const token = tokenOf(req)
-      if (!token || !db.prepare('SELECT 1 FROM sessions WHERE token = ? AND expires_at > ?').get(digest(token), now())) return null
-      return name()
+    who: (req) => (lives('sessions', held(req, SESSION)) ? name() : null),
+    /** What a try is counted under. A device that has signed in before, or is signed in, stands alone, so that no stranger can use up its tries. */
+    countedAs(req) {
+      for (const [table, which] of [['devices', DEVICE], ['sessions', SESSION]]) if (lives(table, held(req, which))) return [held(req, which)]
+      return [addressOf(req, trustCf), '*']
     },
     async right(username, password) {
       const owner = db.prepare('SELECT username, password FROM owner').get()
       const ok = await matches(password, owner?.password || NOBODY) // the same work whoever is asked for
       return ok && !!owner && (username === undefined || username.trim().toLowerCase() === owner.username.toLowerCase())
     },
-    start(reply) {
-      const token = randomBytes(32).toString('base64url')
-      db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(now())
-      db.prepare('INSERT INTO sessions (token, expires_at) VALUES (?, ?)').run(digest(token), new Date(Date.now() + DAYS * 864e5).toISOString())
-      reply.header('set-cookie', cookie(token, DAYS * 86400, secure))
+    start(req, reply) {
+      give(reply, 'sessions', SESSION, DAYS)
+      // Opens nothing by itself: it only says that this device has signed in before.
+      db.prepare('DELETE FROM devices WHERE token = ?').run(held(req, DEVICE))
+      give(reply, 'devices', DEVICE, KNOWN)
     },
     end(req, reply) {
-      db.prepare('DELETE FROM sessions WHERE token = ?').run(digest(tokenOf(req) || ''))
-      reply.header('set-cookie', cookie('', 0, secure))
+      db.prepare('DELETE FROM sessions WHERE token = ?').run(held(req, SESSION))
+      reply.header('set-cookie', cookie(SESSION, '', 0))
     },
+    /** Every other device is signed out and forgotten. */
     async change(req, password) {
       const hashed = await hash(password)
       db.prepare('UPDATE owner SET password = ?').run(hashed)
-      db.prepare('DELETE FROM sessions WHERE token <> ?').run(digest(tokenOf(req) || ''))
+      db.prepare('DELETE FROM sessions WHERE token <> ?').run(held(req, SESSION))
+      db.prepare('DELETE FROM devices WHERE token <> ?').run(held(req, DEVICE))
     },
   }
 }

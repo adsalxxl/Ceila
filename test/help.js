@@ -25,7 +25,7 @@ export async function open(t, { dir = newDir(), ...more } = {}) {
     return { status: r.statusCode, headers: r.headers, text: r.body, body: /json/.test(r.headers['content-type']) && r.body ? r.json() : null }
   }
   shop.call = (method, path, body, more) => shop.raw(method, `/api/admin${path}`, { body: body === undefined ? undefined : JSON.stringify(body), ...more })
-  shop.signIn = async (login = LOGIN, more) => { const r = await shop.call('POST', '/session', login, more); if (r.status === 200) shop.cookie = r.headers['set-cookie'].split(';')[0]; return r }
+  shop.signIn = async (login = LOGIN, more) => { const r = await shop.call('POST', '/session', login, more); if (r.status === 200) shop.cookie = r.headers['set-cookie'].map((c) => c.split(';')[0]).join('; '); return r }
   shop.upload = (buffer, { name = 'photo', file = 'a.jpg', type = 'image/jpeg' } = {}) => {
     const mark = 'xxtestxx'
     return shop.call('POST', '/photos', undefined, { body: Buffer.concat([Buffer.from(`--${mark}\r\nContent-Disposition: form-data; name="${name}"; filename="${file}"\r\nContent-Type: ${type}\r\n\r\n`), buffer, Buffer.from(`\r\n--${mark}--\r\n`)]), headers: { 'content-type': `multipart/form-data; boundary=${mark}` } })

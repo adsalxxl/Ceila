@@ -1,4 +1,4 @@
-// npm run set-password: a new password for the owner, for when the old one is lost. Signs out every device.
+// npm run set-password: a new password for the owner, for when the old one is lost. Signs out and forgets every device.
 import { createInterface } from 'node:readline/promises'
 import { join, resolve } from 'node:path'
 import { setOwner } from './auth.js'
@@ -17,7 +17,7 @@ try {
   const password = newPassword(await question('New password: '))
   if (!username && !had) throw new Error('A user name is needed.')
   await setOwner(db, { username, password })
-  db.exec('DELETE FROM sessions')
+  db.exec('DELETE FROM sessions; DELETE FROM devices')
   console.log('\nSaved. Sign in with the new password.')
 } catch (e) {
   console.error(`\nNothing was changed. ${e.message}`)

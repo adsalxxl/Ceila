@@ -56,7 +56,7 @@ export async function buildApp({ dir, dist = join(root, 'dist'), owner = {}, sec
   })
 
   app.get('/healthz', async (req, reply) => { db.prepare('SELECT 1').get(); return reply.header('cache-control', 'no-store').send({ ok: true }) })
-  await app.register(api, { prefix: '/api/admin', shop, dir, trustCf, sessions: sessions(db, { secure }), tries: tries(), changed: store.forget })
+  await app.register(api, { prefix: '/api/admin', shop, dir, sessions: sessions(db, { secure, trustCf }), tries: tries(), changed: store.forget })
 
   const lost = await pages(app, { store })
   app.setNotFoundHandler((req, reply) => (/^\/(api|admin|photos)\//.test(req.url) || !['GET', 'HEAD'].includes(req.method) ? reply.code(404).send({ error: { code: 'not_found', message: 'There is nothing at this address.' } }) : lost(req, reply)))

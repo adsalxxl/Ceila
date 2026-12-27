@@ -3,11 +3,10 @@ import multipart from '@fastify/multipart'
 import * as check from './check.js'
 import { Problem } from './problem.js'
 import { MAX_BYTES, takeIn } from './photos.js'
-import { addressOf } from './auth.js'
 
 const originOf = (req) => { const o = URL.parse(req.headers.origin || ''); return !!o && /^https?:$/.test(o.protocol) && o.host === req.headers.host }
 
-export async function api(app, { shop, dir, sessions, tries, trustCf, changed }) {
+export async function api(app, { shop, dir, sessions, tries, changed }) {
   await app.register(multipart, { limits: { files: 1, fields: 0, parts: 1, fileSize: MAX_BYTES }, throwFileSizeLimit: true })
   app.decorateRequest('user', null)
 
@@ -31,18 +30,18 @@ export async function api(app, { shop, dir, sessions, tries, trustCf, changed })
   app.post('/session', open, async (req, reply) => {
     const { username, password } = req.body || {}
     if (typeof username !== 'string' || typeof password !== 'string' || !username || !password || password.length > 200) throw new Problem(400, 'invalid', 'Write your user name and your password.')
-    const from = addressOf(req, trustCf)
+    const from = sessions.countedAs(req)
     tries.take(from)
     if (!await sessions.right(username, password)) throw new Problem(401, 'wrong_login', 'The user name or the password is not right.')
     tries.forgive(from)
     if (req.user) sessions.end(req, reply)
     reply.removeHeader('set-cookie')
-    sessions.start(reply)
+    sessions.start(req, reply)
     return { signedIn: true, user: sessions.name() }
   })
   app.delete('/session', async (req, reply) => { sessions.end(req, reply); return reply.code(204).send() })
   app.put('/password', async (req, reply) => {
-    const { current, next } = req.body || {}, from = addressOf(req, trustCf)
+    const { current, next } = req.body || {}, from = sessions.countedAs(req)
     const password = check.newPassword(next)
     tries.take(from)
     const says = 'This is not your current password.'

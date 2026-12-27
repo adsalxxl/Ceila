@@ -45,7 +45,7 @@ Errors: `{ "error": { "code": "invalid", "message": "Plain sentence for the owne
 | GET /session | | `{ signedIn, user }` (always 200) |
 | POST /session | `{ username, password }` | `{ signedIn: true, user }`; 401 `wrong_login`; 429 |
 | DELETE /session | | 204 |
-| PUT /password | `{ current, next }` | 204; other devices are signed out |
+| PUT /password | `{ current, next }` | 204; other devices are signed out and forgotten; 429 |
 | GET /products | | `{ products: [Product], deleted: [Product] }` in store order |
 | GET /products/:id | | `Product` |
 | POST /products | `ProductInput` | 201 `Product` (goes to the front) |
@@ -133,7 +133,13 @@ Screens are addressed behind a `#` (`/admin/#/products/12`), the server never se
 ## Security
 - One owner account. First start: created from `ADMIN_USERNAME` and `ADMIN_PASSWORD` in the environment; later changes there do nothing
   (`npm run set-password` in the container resets it). scrypt, random session token stored hashed, cookie `HttpOnly; SameSite=Strict;
-  Secure` in production, 30 days. Tries limited per address and overall. `TRUST_CF=1`: address from `cf-connecting-ip`.
+  Secure` in production, 30 days. `TRUST_CF=1`: address from `cf-connecting-ip`.
+- Tries at the password, per 15 minutes: 8 per address and 1000 from everywhere together. A sign-in also leaves a second cookie of
+  the same kind (365 days, a new one each time, stored hashed): "this device has signed in before". Such a device, and one that is signed
+  in, has 8 tries of its own and none of the other limits, so strangers cannot lock the owner out. The cookie opens nothing by itself.
+  Changing the password forgets those of the other devices, `npm run set-password` all of them.
+- Why 1000: it takes 125 addresses at once to keep a new device out, and leaves at most 35 million guesses a year against a password
+  of 10 characters or more.
 - Uploaded files are decoded and written again by sharp, under names of our own; the original name is never used. Pixel limit.
 - Admin pages: CSP without inline scripts, `frame-ancestors 'none'`, `no-store`, noindex.
 - This repository is public: no passwords, no tokens, no data of the owner in it.
