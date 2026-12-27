@@ -54,10 +54,8 @@
 .own-in { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; container-type: inline-size; min-block-size: 15rem; border-radius: calc(var(--card-round) - var(--mat) * 0.75); background: linear-gradient(115deg, #fcebe9, #f6d3d1 62%, #efc3c4); }
 .own-text { position: relative; z-index: 1; display: grid; gap: 0.7rem; justify-items: start; padding: clamp(1rem, 7cqi, 2.75rem) clamp(0.8rem, 6cqi, 2.75rem) 0; max-inline-size: 30rem; }
 .own h2 { font-size: clamp(1.375rem, 9cqi, 2.75rem); }
-.own .beads { position: relative; z-index: 1; --bead: clamp(1.6rem, 13cqi, 5.5rem); padding: 0 0.75rem clamp(1.1rem, 7cqi, 2.75rem); }
 .own-dish, .own-ribbon { position: absolute; max-inline-size: none; display: none; }
 @container (min-width: 34rem) {
-  .own-in > .beads { justify-content: flex-start; padding-inline: clamp(0.8rem, 6cqi, 2.75rem); }
   .own-dish { display: block; inline-size: 24rem; inset-block-end: -7rem; inset-inline-end: -5rem; }
   .own-ribbon { display: block; inline-size: 20rem; inset-block-start: -4rem; inset-inline-end: 1rem; }
 }

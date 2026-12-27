@@ -1,0 +1,56 @@
+/* The charm strand (site/pages.js, src/lib/charm-strand.js): pearls on a thread from edge to edge, and what the owner put forward
+   hanging from it in oval gold frames. The canvas draws the pearls; the frames are links, moved by transforms alone. */
+.strand { position: relative; padding-block: clamp(2rem, 4.5vw, 4rem) calc(var(--section) / 2); overflow-x: clip;
+  --pw: clamp(15.5rem, 8rem + 19vw, 21rem); /* the picture of a frame, at its largest */
+  --sag: clamp(2.75rem, 9.5vw, 9rem); /* how deep the strand hangs */ }
+.strand + .part { padding-block-start: calc(var(--section) / 2); }
+.strand h2 { position: relative; z-index: 1; text-align: center; padding-inline: var(--edge); }
+
+/* As it is without scripts: a row that scrolls */
+.strand-view { position: relative; }
+.strand-list { display: flex; gap: 1rem; padding: 1rem var(--edge); overflow-x: auto; scroll-snap-type: x proximity; }
+.pend { flex: none; inline-size: var(--pw); scroll-snap-align: center; }
+.pend:only-child { margin-inline: auto; }
+/* The picture is 13 units wide and 16 high; the thread passes at 46.9%, 7.5%. */
+.pend-hang { position: relative; display: block; inline-size: var(--pw); aspect-ratio: 13 / 16; transform-origin: 46.9% 7.5%; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.pend-photo { position: absolute; inset-inline-start: 11.2%; inset-block-start: 18.6%; inline-size: 71.6%; block-size: 73.8%; border-radius: 50%; overflow: hidden; background: linear-gradient(115deg, #fae3e0, #f6d3d1 60%, #f2c9c8); }
+.pend-photo img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.pend-frame { position: absolute; inset: 0; background: url('/studio/sale/dome.webp') 0 0 / 100% 100%, url('/studio/sale/frame.webp') 0 0 / 100% 100%; }
+.pend-hang .sash { inline-size: 73%; inset-inline-start: 11.2%; inset-block-start: 72%; }
+.pend-hang .sash > span { font-size: calc(var(--pw) * 0.054); }
+.pend-hang:focus-visible { outline: 0; }
+.pend-text { display: grid; justify-items: center; gap: 0.3rem; padding-inline: 0.5rem; text-align: center; }
+.pend-text h3 { font: 400 clamp(1.5rem, 1.25rem + 0.9vw, 2rem) / 1.18 var(--display); color: var(--berry); text-wrap: balance; overflow-wrap: anywhere; }
+.pend-text h3 a { display: inline-block; padding-block: 0.25rem; min-inline-size: 2.75rem; text-decoration: none; }
+.pend-text h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+.pend-text p { max-inline-size: 24rem; text-align: center; overflow-wrap: anywhere; }
+.pend-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.7rem 1.25rem; margin-block-start: 0.7rem; }
+.pend-row .item-add.btn { min-inline-size: 9.5rem; }
+.strand-go { display: none; }
+
+/* With them: everything lies in one place, and the script says where each frame hangs */
+.is-strung .strand-view { margin-block-start: calc(var(--sag) * -0.62); touch-action: pan-y pinch-zoom; cursor: grab; }
+.is-strung .strand-view.is-held { cursor: grabbing; }
+.is-strung .strand-view.is-held a { cursor: grabbing; }
+.is-strung .strand-list { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; overflow: visible; }
+.is-strung .pend { grid-area: 1 / 1; inline-size: auto; padding-block-start: calc(var(--sag) + var(--pw) * 1.19 + 1.4rem); margin: 0; pointer-events: none; }
+.is-strung .pend-hang { position: absolute; inset-block-start: calc(var(--pw) * -0.0923); left: calc(50% - var(--pw) * 0.469); pointer-events: auto; visibility: hidden; }
+.is-strung .pend.is-here .pend-hang { transform: translateY(calc(var(--sag) + 1rem)); visibility: visible; }
+.strand-pearls { position: absolute; left: 0; top: 0; pointer-events: none; }
+.is-strung .pend-text { inline-size: min(100% - 2 * var(--edge) - 7.5rem, 25rem); margin-inline: auto; opacity: 0; }
+.is-strung .is-here .pend-text { opacity: 1; pointer-events: auto; cursor: auto; }
+.is-strung .strand-go { display: block; }
+.strand-go button { position: absolute; z-index: 2; inset-block-end: calc(var(--section) / 2 + var(--go, 6rem)); left: calc(50% - min(50vw - var(--edge), 17rem)); display: grid; place-items: center; inline-size: 3.25rem; block-size: 3.25rem; border-radius: 50%; background: var(--pearl); color: var(--berry); box-shadow: 0.3rem 0.55rem 1rem -0.35rem rgb(150 40 66 / 0.4); transition: color 0.2s, box-shadow 0.2s; }
+.strand-go button:last-child { left: auto; right: calc(50% - min(50vw - var(--edge), 17rem)); }
+.strand-go button:hover { color: var(--cherry); box-shadow: 0.4rem 0.7rem 1.2rem -0.3rem rgb(150 40 66 / 0.5); }
+
+/* Two: side by side, each over its own words */
+.strand[data-n='2'] { --pw: clamp(10rem, 6rem + 20vw, 19rem); }
+.is-strung[data-n='2'] .strand-list { grid-template-columns: repeat(2, minmax(0, 24rem)); justify-content: center; }
+.is-strung[data-n='2'] .pend { grid-area: 1 / auto; position: relative; }
+.is-strung[data-n='2'] .pend-text { opacity: 1; pointer-events: auto; inline-size: auto; padding-inline: 0.75rem; }
+@media (max-width: 599.9px) {
+  .strand[data-n='2'] .pend-text h3 { font-size: 1.25rem; }
+  .strand[data-n='2'] .pend-row { flex-direction: column; }
+  .strand[data-n='2'] .pend-row .item-add.btn { min-inline-size: 0; }
+}
