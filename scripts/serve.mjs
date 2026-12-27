@@ -1,0 +1,32 @@
+// A shop of its own for the checks: built and stocked in a temporary folder, on a free port, gone afterwards.
+import { cpSync, mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { build } from 'vite'
+import { buildApp } from '../server/app.js'
+
+const root = resolve(import.meta.dirname, '..'), owner = { username: 'owner', password: 'only-for-checks-1' }
+const work = mkdtempSync(join(tmpdir(), 'ceila-check-')), dist = join(work, 'dist'), stocked = join(work, 'stock')
+process.on('exit', () => rmSync(work, { recursive: true, force: true }))
+const ready = (async () => {
+  await build({ root, mode: 'production', logLevel: 'error', build: { outDir: dist, emptyOutDir: true } })
+  await (await buildApp({ dir: stocked, dist, owner })).close()
+})()
+
+/** change(call) prepares the shop through the API: call(method, path, body) gives the answer or throws. */
+export async function serve(change) {
+  await ready
+  const dir = mkdtempSync(join(work, 'shop-'))
+  cpSync(stocked, dir, { recursive: true })
+  const app = await buildApp({ dir, dist, owner }), base = await app.listen({ port: 0, host: '127.0.0.1' })
+  let cookie = ''
+  const call = async (method, path, body) => {
+    const r = await fetch(`${base}/api/admin${path}`, { method, headers: { origin: base, 'content-type': 'application/json', cookie }, body: body && JSON.stringify(body) })
+    if (!r.ok) throw new Error(`${method} ${path}: ${r.status} ${await r.text()}`)
+    cookie = r.headers.get('set-cookie')?.split(';')[0] || cookie
+    return r.status === 204 ? null : r.json()
+  }
+  await call('POST', '/session', owner)
+  await change?.(call)
+  return { base, call, close: () => app.close() }
+}

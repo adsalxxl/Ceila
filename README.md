@@ -1,41 +1,61 @@
 # Ceila
 
-Storefront for ready-made, handmade and made-to-order accessories. Static pages built with Vite and plain JavaScript;
-the strands are path-traced pictures of beads drawn on a 2D canvas. The design direction is in `DESIGN.md`.
+A store for ready-made, handmade and made-to-order accessories, with an admin for its owner. One Node program serves the store,
+the admin at `/admin/` and the API, from one SQLite file. The strands are path-traced pictures of beads drawn on a 2D canvas.
+The design direction is in `DESIGN.md`, the plan and the API in `docs/backend.md`.
 
 ## Run it
 
 ```
 npm install
-npm run dev       # http://localhost:5173
-npm run build     # writes dist/
-npm run preview   # serves dist/
+ADMIN_USERNAME=owner ADMIN_PASSWORD=... npm run serve     # builds, then http://localhost:8080 and /admin/
+npm run dev                                               # the same, builds and restarts when a file changes
+npm test                                                  # API and store pages
 ```
 
-`docker build -t ceila . && docker run -p 8080:80 ceila` builds the same thing and serves it with nginx.
+| Environment | Meaning |
+|---|---|
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | The owner's account, made at the first start (8 characters or more). Later changes here do nothing. |
+| `DATA_DIR` | Database, photos, backups. `./.data`, in the container `/data`. |
+| `PORT` | `8080`, in the container 80. |
+| `TRUST_CF=1` | Behind Cloudflare: the limit on sign-in tries goes by the visitor's own address. Only when nobody can reach the server past Cloudflare. |
+| `NODE_ENV=production` | Set in the container. The session cookie then works over https only. |
+
+An empty database is filled once with the first stock (`src/data/products.json` and its photographs), never again.
+
+Container: `docker build -t ceila . && docker run -p 8080:80 -v ceila:/data -e ADMIN_USERNAME=... -e ADMIN_PASSWORD=... ceila`.
+**Everything the owner makes is in `/data`: without a volume there it is gone with the next deploy.** The program starts as root
+only to take over the volume, then runs as `node`.
+
+## Back up, restore, password
+
+- Every night a copy of the database goes to `/data/backups/ceila-<date>.db`, 14 are kept, and one more is made before an update of the
+  database. Photos are not in it, and it lies on the same disk: for a full backup copy the whole `/data` folder somewhere else.
+- Restore: stop the container, copy the wanted file over `/data/ceila.db`, delete `/data/ceila.db-wal` and `/data/ceila.db-shm`, start it again.
+  Photos of products that were removed for good since then are missing.
+- Password lost: `npm run set-password` in the container's terminal. It asks for a new one and signs out every device.
 
 ## Where things are
 
 | What | Where |
 |---|---|
-| Products, their texts and prices | `src/data/products.json` |
-| Pieces, bases and their prices in the customiser | `src/lib/pieces.js` |
+| Server, database, API | `server/`: `app.js` puts it together, `shop.js` reads and writes, `check.js` says what may be typed |
+| Screens of the admin | `admin/` |
+| Products, prices, contact, shipping | the database, changed in the admin; `src/data/products.json` is only the first stock |
+| Pieces and bases of the customiser | `src/lib/pieces.js` (their prices are in the database) |
 | Every other word on the site | `src/texts.js` |
-| Pages (HTML) and the frame around them | `site/pages.js`, `site/layout.js` |
+| Pages (HTML) and the frame around them | `site/pages.js`, `site/layout.js`, sent by `server/pages.js` |
+| The live data in the browser | `/catalogue/<version>.js`, read by `src/lib/catalogue.js` |
 | Colours, type sizes, spacing | `src/styles/tokens.css` |
 | Rules of the customiser (limits, order, links) | `src/lib/design.js` |
 | Bag and saved design (localStorage) | `src/lib/store.js` |
 | The strand: curves, order, canvas | `src/necklace/` |
 | Pictures | `public/studio`: `sprites` (beads, letters, charms, clip, cord, chain), `props`, `products` (photographs, 4:5); made by `scripts/studio/` (Blender) |
-| Checks | `node scripts/check-hero.mjs`, `node scripts/check-pages.mjs` |
-
-A new product is one entry in `products.json`; its page is built from it. Its photographs are `public/studio/products/<slug>-1.webp`
-and `-2.webp`, 1200x1500; until they are there a plain piece of the table stands in. `"image": "photo"` marks a small photograph
-(800x1000), which is never shown as large as the others.
+| Checks | `npm test`, `node scripts/check-hero.mjs`, `node scripts/check-pages.mjs` |
 
 ## Placeholder until the shop owner decides
 
-- All products, texts and prices, and the currency (USD).
+- All products of the first stock, their texts and prices, and the currency (USD).
 - The product pictures are rendered from models, except the lily, the mug and the jewellery box.
 - Checkout: there is none. The button in the bag is disabled and says so.
 - `noindex` is on every page. To open the shop to search engines, empty `ROBOTS` at the top of `site/layout.js`.

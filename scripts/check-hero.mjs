@@ -1,11 +1,11 @@
 // Checks the home hero, the necklace and the flight of the logo at every size, in about a minute.
-//   node scripts/check-hero.mjs [http://localhost:5173] [--out DIR] [--only 390x844,1440x900]
-// Without an address it starts its own dev server. Pictures of every size and name go to --out (default: a temporary folder).
+//   node scripts/check-hero.mjs [http://localhost:8080] [--out DIR] [--only 390x844,1440x900]
+// Without an address it starts a server of its own (scripts/serve.mjs). Pictures of every size and name go to --out (default: a temporary folder).
 // Fails on: words touched by a piece, a shadow or a prop; name or charm cut off; sideways scroll; gaps or overlaps along
 // the strand; script errors; the wordmark not on its place after the flight, or the beads not back on the necklace.
 import { mkdirSync, mkdtempSync } from 'node:fs'
 import { availableParallelism, tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 
 const args = process.argv.slice(2)
@@ -15,11 +15,8 @@ const only = opt('--only')
 let base = args.find((a) => a.startsWith('http'))
 let server
 if (!base) {
-  process.env.NODE_ENV = 'development'
-  const { createServer } = await import('vite')
-  server = await createServer({ root: resolve(import.meta.dirname, '..'), server: { port: 0 }, logLevel: 'error' })
-  await server.listen()
-  base = server.resolvedUrls.local[0].replace(/\/$/, '')
+  server = await (await import('./serve.mjs')).serve()
+  base = server.base
 }
 mkdirSync(outDir, { recursive: true })
 

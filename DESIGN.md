@@ -100,7 +100,7 @@ public/studio/props/<name>.webp                    dish, spool, ribbon-1, ribbon
 public/studio/light.webp                           soft window light and shade for the table, to multiply over the ground
 public/studio/products/<slug>-1.webp, -2.webp      1200x1500 full-frame photographs on the table
 public/studio/sprites/{clip,cord,chain}-<metal>.webp   what holds a strand; sizes in src/necklace/fittings.json (scripts/studio/fittings.py, .mjs)
-/studio/small/<name>.webp                          every photograph 600 wide, for the grids; made by vite.config.js, not in the repo
+/studio/small/<name>.webp                          every photograph 600 wide, for the grids; only kind-*.webp, made by vite.config.js. Product photos live in /photos/ (server/photos.js)
 src/necklace/index.js   mountNecklace(el, { design, shape: 'hero'|'arc'|'necklace'|'bracelet'|'bag-charm'|'phone-strap', onPick, reducedMotion })
                         -> { setDesign, select(i), letterBoxes(), release(i, amount), resize, still(), destroy }
 ```
