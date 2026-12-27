@@ -1,10 +1,10 @@
 // What every page shares: bag, search, dialogs.
 import { T } from '../texts.js'
-import { products, bySlug, categories, tags, shipping, money, focus } from './catalogue.js'
-import { baseOf, decode, nameOf } from './design.js'
-import { savedDesign, onBag, keyOf, priceOfLine, soldOut, bagCount, bagTotal, setQty, addLine, MAX_QTY } from './store.js'
-import { flatStrand } from './flat.js'
+import { products, bySlug, categories, tags, money, focus } from './catalogue.js'
+import { addLine, seen } from './store.js'
 import { auto, apart, fold } from './words.js'
+import { priceTag } from './sale.js'
+import { WORDS } from './news.js'
 
 export const $ = (s, el = document) => el.querySelector(s)
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)]
@@ -41,52 +41,6 @@ document.addEventListener('click', (e) => {
   b.timer = setTimeout(() => { t.textContent = T.product.add; b.classList.remove('is-in') }, 2400)
 })
 
-// Bag
-const bag = $('[data-bag]')
-const row = (what, sum) => `<p class="bag-sum"><span>${what}</span><span>${sum}</span></p>`
-/** Goods, shipping once per order, total. */
-function sums() {
-  const goods = bagTotal(), { price, note } = shipping, known = price !== null && bagCount() > 0
-  return `<div>${known ? row(T.bag.goods, money(goods)) + row(T.bag.shipping, price ? money(price) : T.bag.free) : ''}
-    <p class="bag-total"><span>${T.bag.total}</span><span>${money(goods + (known ? price : 0))}</span></p>
-    ${price === null ? `<p class="hint">${T.bag.later}</p>` : ''}${note ? `<p class="hint"${auto(note)}>${esc(note)}</p>` : ''}</div>`
-}
-onBag((lines, ok = true) => {
-  const n = bagCount()
-  const count = $('[data-bag-count]')
-  count.hidden = !n
-  count.textContent = n
-  $('[data-open="bag"]').setAttribute('aria-label', T.bag.open(n))
-  const focus = bag.contains(document.activeElement) ? [document.activeElement.closest('[data-key]')?.dataset.key, document.activeElement.dataset.do] : null
-  bag.innerHTML = lines.length
-    ? `<ul class="bag-lines">${lines.map((l) => {
-        const p = bySlug[l.slug]
-        const d = p ? null : decode(l.design)
-        const name = p ? p.name : T.make.yours(baseOf(d.base).name, nameOf(d))
-        const href = p ? `/product/${p.slug}/` : `/make/?d=${l.design}`
-        return `<li class="bag-line${soldOut(l) ? ' is-gone' : ''}" data-key="${esc(keyOf(l))}">
-          <a class="shot${d ? ' is-made' : ''}" href="${href}" tabindex="-1" aria-hidden="true">${p ? thumb(p) : l.pic ? `<img src="${esc(l.pic)}" alt="">` : flatStrand(d, 160, 200)}</a>
-          <div class="bag-text"><a href="${href}"${auto(name)}>${esc(name)}</a><span>${money(priceOfLine(l) * l.qty)}</span></div>
-          <div class="bag-do">${soldOut(l) ? `<span class="gone">${T.bag.soldOut}</span>` : `<div class="qty" role="group" aria-label="${T.product.qty}"><button type="button" data-do="less" aria-label="${T.product.less}"${l.qty < 2 ? ' disabled' : ''}>−</button><output>${l.qty}</output><button type="button" data-do="more" aria-label="${T.product.more}"${l.qty >= MAX_QTY ? ' disabled' : ''}>+</button></div>`}
-          <button type="button" class="link" data-do="remove" aria-label="${T.bag.remove} ${esc(apart(name))}">${T.bag.remove}</button></div></li>`
-      }).join('')}</ul>
-      <div class="bag-end">${sums()}
-      <button class="btn" type="button" disabled>${T.bag.checkout}</button><p class="hint">${ok ? T.bag.note : T.bag.full}</p></div>`
-    : `<div class="bag-empty"><p class="bag-none">${T.bag.empty}</p><p>${T.bag.emptyText}</p><p class="row"><a class="btn" href="/shop/">${T.bag.shop}</a><a class="link" href="/make/">${T.bag.make}</a></p></div>`
-  if (focus) {
-    const row = $$('[data-key]', bag).find((r) => r.dataset.key === focus[0])
-    const same = row && $(`[data-do="${focus[1]}"]:not(:disabled)`, row)
-    ;(same || (row && $('[data-do="more"]', row)) || $('a.btn, [data-do]', bag))?.focus()
-  }
-})
-bag.addEventListener('click', (e) => {
-  const what = e.target.closest('[data-do]')?.dataset.do
-  if (!what) return
-  const row = e.target.closest('[data-key]')
-  const qty = +$('output', row)?.textContent || 0
-  setQty(row.dataset.key, what === 'remove' ? 0 : qty + (what === 'more' ? 1 : -1))
-})
-
 // Search
 const q = $('#q')
 const list = $('[data-search-list]')
@@ -97,8 +51,56 @@ const search = () => {
   const score = (p) => terms.filter((t) => fold(p.name).includes(t)).length
   const found = products.filter((p) => terms.every((t) => words(p).includes(t.length > 4 ? t.replace(/(ies|y|s)$/, '') : t))).sort((a, b) => score(b) - score(a))
   $('[data-search-count]').textContent = !terms.length ? '' : found.length ? T.search.count(found.length) : T.search.none(apart(q.value.trim()))
-  list.innerHTML = (terms.length ? found : products.slice(0, 4)).map((p) => `<li><a href="/product/${p.slug}/"><span class="shot">${thumb(p)}</span><span><b${auto(p.name)}>${esc(p.name)}</b>${p.customisable ? T.shop.from(money(p.price)) : money(p.price)}${p.soldOut ? `<span class="gone">${T.shop.soldOut}</span>` : ''}</span></a></li>`).join('')
+  list.innerHTML = (terms.length ? found : products.slice(0, 4)).map((p) => `<li><a href="/product/${p.slug}/"><span class="shot">${thumb(p)}</span><span><b${auto(p.name)}>${esc(p.name)}</b><span class="search-price">${p.onSale ? priceTag({ was: money(p.price), now: money(p.now), from: p.customisable ? T.shop.fromWord : '' }) : p.customisable ? T.shop.from(money(p.price)) : money(p.price)}</span>${p.out ? `<span class="gone">${T.shop.soldOut}</span>` : ''}</span></a></li>`).join('')
 }
 q.addEventListener('input', search)
 q.addEventListener('keydown', (e) => { if (e.key === 'Enter') $('a', list)?.click() })
 $('[data-open="search"]').addEventListener('click', search)
+
+// A price tag swings once, when it comes into view.
+const swing = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { swing.unobserve(e.target); e.target.classList.add('is-swinging') } }, { threshold: 1, rootMargin: '0px 0px -6% 0px' })
+for (const t of $$('main [data-tag]')) swing.observe(t)
+
+// The owner's news: a bar that stays closed once it is closed, a card that is laid on the table once.
+const bar = $('[data-news-bar]'), root = document.documentElement
+const recall = (key) => { try { return localStorage.getItem(key) } catch { return null } }, note = (key, v) => { try { localStorage.setItem(key, v) } catch { /* then it comes again next time */ } }
+if (bar) {
+  const room = new ResizeObserver(() => root.style.setProperty('--bar', `${bar.offsetHeight}px`))
+  room.observe(bar)
+  $('[data-news-close]', bar).addEventListener('click', () => {
+    note('ceila.bar', bar.dataset.newsBar)
+    room.disconnect(); bar.remove(); root.style.setProperty('--bar', '0px')
+    $('.head a, .head button')?.focus({ preventScroll: true })
+  })
+}
+const gift = $('[data-popup]')
+if (gift && recall('ceila.popup') !== gift.dataset.popup) {
+  const im = $('.gift-photo', gift)
+  if (im) im.style.objectPosition = `${im.dataset.x}% ${im.dataset.y}%`
+  // Never over something she is doing: another drawer, a word she types, a strand she holds.
+  const busy = () => document.hidden || $('dialog[open]') || document.activeElement?.matches('input, textarea, select') || $('.is-held')
+  let calm = 0
+  const wait = setInterval(() => {
+    calm = busy() ? 0 : calm + 1
+    if (calm < 6) return
+    clearInterval(wait)
+    note('ceila.popup', gift.dataset.popup)
+    gift.showModal()
+  }, 1000)
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copy]')
+  if (!b) return
+  const t = $('[data-copy-says]', b)
+  try { await navigator.clipboard.writeText(b.dataset.copy) } catch {
+    // Without the right to the clipboard the code is marked, ready to be copied by hand.
+    getSelection().selectAllChildren($('b', b)); return
+  }
+  t.textContent = WORDS.copied
+  say(`${b.dataset.copy}. ${WORDS.copied}`)
+  setTimeout(() => { t.textContent = WORDS.copy }, 2400)
+})
+
+seen()
+// The bag comes after everything else: nothing on the page waits for it.
+import('./bag.js')

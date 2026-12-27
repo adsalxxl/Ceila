@@ -106,14 +106,14 @@ p { text-wrap: pretty; }
 .card .shot { border-radius: calc(var(--card-round) - var(--mat) * 0.75); }
 @media (hover: hover) { .card:hover { border-color: #cf7f92; box-shadow: 0.7rem 1.2rem 2rem -0.8rem rgb(150 40 66 / 0.42); } }
 
-/* The shelf of cards, the same everywhere. Four lines per card, each shared by the whole row: picture, name, words, price and button. */
+/* The shelf of cards, the same everywhere. Three lines per card, each shared by the whole row: picture, name with its words, price and button. */
 .goods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--shelf); margin-block-end: calc(var(--shelf) * -1); }
 @media (min-width: 700px) { .goods { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .goods { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .goods > .card { margin-block-end: var(--shelf); }
-.goods > .item { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
+.goods > .item { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
 .card-top { position: relative; }
-.item-name { padding: 0.95rem 0.45rem 0; font: 400 1.375rem / 1.18 var(--display); color: var(--berry); text-wrap: balance; }
+.item-name { display: block; padding: 0.95rem 0.45rem 0; font: 400 1.375rem / 1.18 var(--display); color: var(--berry); text-wrap: balance; }
 .item-name a { text-decoration: none; }
 .item-name a::after { content: ''; position: absolute; inset: 0; border-radius: var(--card-round); }
 .item-name a:focus-visible { outline: 0; }
@@ -121,6 +121,8 @@ p { text-wrap: pretty; }
 .item-text { padding: 0.3rem 0.45rem 0; font-size: 1rem; line-height: 1.4; }
 .item-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem 0.9rem; padding: 0.85rem 0.15rem 0.2rem 0.45rem; }
 .item-price { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Where a tag hangs, the prices beside it stand on its line. */
+.goods:has(.ptag) .item-price { display: flex; align-items: center; min-block-size: 2.4rem; }
 .item-price small { font-size: 0.9375rem; font-weight: 400; }
 .item-add.btn { position: relative; z-index: 1; gap: 0.5rem; min-block-size: 2.9rem; padding: 0.4rem 1.15rem; white-space: nowrap; }
 .item-add svg { flex: none; }
@@ -134,6 +136,8 @@ html:not(.is-pointing) .shot .is-second { display: none; } /* not loaded before 
 @media (hover: hover) { .item:hover .is-second { opacity: 1; } }
 .item:focus-within .is-second { opacity: 1; }
 @media (hover: none) { .shot .is-second { display: none; } }
+/* Beside a button the tag has two lines, always */
+@media (min-width: 560px) and (max-width: 699.9px), (min-width: 860px) and (max-width: 1099.9px), (min-width: 1280px) { .goods .ptag-paper { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; line-height: 1.22; } }
 /* Narrow cards: the button gets a line of its own, as wide as the card */
 @media (max-width: 559.9px), (min-width: 700px) and (max-width: 859.9px), (min-width: 1100px) and (max-width: 1279.9px) {
   .goods .item-row { flex-direction: column; align-items: stretch; padding-inline: 0; }
@@ -166,17 +170,47 @@ dialog .qty { background: var(--petal); }
 .drawer-top { display: flex; align-items: center; justify-content: space-between; }
 .drawer { inset-block: 0; inset-inline: auto 0; margin: 0; inline-size: min(28rem, 100vw); max-inline-size: none; block-size: 100dvh; max-block-size: none; }
 .drawer-in { display: flex; flex-direction: column; block-size: 100%; padding: 1rem clamp(1rem, 4vw, 1.75rem) max(1.5rem, env(safe-area-inset-bottom)); }
-.bag-body { flex: 1; min-block-size: 0; display: flex; flex-direction: column; }
-.bag-lines { flex: 1; overflow-y: auto; margin-block-start: 0.75rem; }
+.bag-body, .bag-view { flex: 1; min-block-size: 0; display: flex; flex-direction: column; }
+#bag-title:focus { outline: 0; }
+.bag-lines { flex: 1 1 8rem; min-block-size: 8rem; overflow-y: auto; margin-block-start: 0.5rem; margin-inline: -0.5rem; padding-inline: 0.5rem; }
 .bag-line { display: grid; grid-template-columns: 6rem 1fr; grid-template-rows: 1fr auto; gap: 0 1.1rem; padding-block: 0.75rem; }
 .bag-line .shot { grid-row: 1 / 3; inline-size: 6rem; }
 .bag-line .shot.is-made img, .bag-line .shot svg { position: absolute; inset: 8%; inline-size: 84%; block-size: 84%; object-fit: contain; }
-.bag-text { display: flex; justify-content: space-between; gap: 1rem; line-height: 1.35; padding-block-start: 0.25rem; }
+.bag-text { display: grid; align-content: start; gap: 0.1rem; line-height: 1.35; padding-block-start: 0.15rem; }
 .bag-text a { font-weight: 500; text-decoration: none; }
-.bag-text span { font-variant-numeric: tabular-nums; }
+.bag-word { font-size: var(--t-small); }
+.bag-price { font-weight: 500; font-variant-numeric: tabular-nums; margin-block: 0.15rem 0.35rem; }
 .bag-do { display: flex; align-items: center; justify-content: space-between; }
 .bag-do .link { font-weight: 400; font-size: var(--t-small); }
-.bag-end { display: grid; gap: 0.75rem; padding-block-start: 1.1rem; }
+.bag-end { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; padding-block-start: 1rem; }
+/* What has changed since she looked last */
+.bag-news { display: grid; gap: 0.35rem; margin-block-start: 0.75rem; padding: 0.7rem 0.95rem; border-radius: 0.6rem; background: var(--petal); font-size: var(--t-small); font-weight: 500; }
+.bag-coupon label { display: block; margin-block-end: 0.3rem; font-size: var(--t-small); font-weight: 500; }
+.coupon-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; }
+.coupon-in .field { min-block-size: 2.75rem; padding-inline: 1.1rem; background: var(--petal); text-transform: uppercase; }
+.btn.is-quiet { min-block-size: 2.75rem; padding: 0.3rem 1.3rem; background: var(--blush); color: var(--berry); }
+.btn.is-quiet:hover { background: #f1c4c4; }
+.bag-code { display: flex; align-items: center; justify-content: space-between; font-weight: 500; }
+.bag-code .link { font-weight: 400; font-size: var(--t-small); }
+.field-wrong { color: #9c0f3b; font-weight: 500; font-size: var(--t-small); }
+.field-wrong:empty { display: none; }
+.field[aria-invalid] { box-shadow: inset 0 0 0 1.5px #9c0f3b; }
+/* The order form */
+.order-in { flex: 1 1 10rem; min-block-size: 10rem; overflow-y: auto; display: grid; align-content: start; gap: 0.85rem; margin-inline: -0.5rem; padding: 0 0.5rem 0.75rem; }
+.order-back { justify-self: start; font-weight: 400; font-size: var(--t-small); }
+.ask-one label { display: block; margin-block-end: 0.3rem; font-weight: 500; }
+.order .field { min-block-size: 3rem; padding: 0.6rem 1.1rem; border-radius: 0.9rem; background: var(--petal); line-height: 1.45; }
+.order input[name='phone'] { text-align: left; }
+.order textarea.field { display: block; resize: vertical; }
+.order-trap { position: absolute; inset-inline-start: -200vw; inline-size: 1px; block-size: 1px; overflow: hidden; }
+.order-says { white-space: pre-line; }
+.order .bag-end { border-block-start: 1px solid var(--thread); }
+.btn[aria-disabled] { background: var(--blush); color: var(--wine); cursor: progress; }
+.done { display: grid; justify-items: start; gap: 0.9rem; padding-block: 1.25rem 2rem; overflow-y: auto; }
+.done .bag-none:focus { outline: 0; }
+.done-tag { margin-block: 0.35rem; }
+.done-tag b { letter-spacing: 0.03em; }
+.done-chat { gap: 0.6rem; }
 .bag-end .hint { margin: 0; }
 .bag-total { display: flex; justify-content: space-between; font-weight: 500; font-size: 1.1875rem; font-variant-numeric: tabular-nums; }
 .bag-empty { display: grid; gap: 1rem; padding-block-start: 1.25rem; }
@@ -205,9 +239,13 @@ dialog .qty { background: var(--petal); }
 .item-add:disabled { pointer-events: none; }
 .gone { display: inline-block; font-size: var(--t-small); font-weight: 500; line-height: 1.5rem; color: var(--berry); }
 .search-list .gone { display: block; }
+.search-price { display: block; font-variant-numeric: tabular-nums; }
+.search-list { --mat: 0.55rem; }
+.search-list .ptag { margin-block: 0.3rem 0.15rem; }
+.bag-line { --mat: 0.6rem; }
 .bag-line.is-gone .shot { opacity: 0.55; }
-.bag-line.is-gone .bag-text span { text-decoration: line-through; opacity: 0.8; }
-.bag-sum { display: flex; justify-content: space-between; margin-block-end: 0.35rem; font-variant-numeric: tabular-nums; }
+.bag-sum small { margin-inline-start: 0.6rem; font-size: var(--t-small); }
+.bag-sum { display: flex; justify-content: space-between; gap: 1rem; margin-block-end: 0.35rem; font-variant-numeric: tabular-nums; }
 .bag-end .bag-total + .hint { margin-block-start: 0.4rem; }
 
 /* How to reach the shop: the signs under one another, the words on one edge */

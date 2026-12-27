@@ -48,15 +48,17 @@
 .empty h2 { font-size: 1.75rem; }
 
 /* The last card: a corner of the worktable, as wide as the row has room */
-.own { grid-row: span 4; grid-column: span var(--s2); display: grid; }
+.own { grid-row: span 3; grid-column: span var(--s2); display: grid; }
 @media (min-width: 700px) { .own { grid-column: span var(--s3); } }
 @media (min-width: 1100px) { .own { grid-column: span var(--s4); } }
 .own-in { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; container-type: inline-size; min-block-size: 15rem; border-radius: calc(var(--card-round) - var(--mat) * 0.75); background: linear-gradient(115deg, #fcebe9, #f6d3d1 62%, #efc3c4); }
 .own-text { position: relative; z-index: 1; display: grid; gap: 0.7rem; justify-items: start; padding: clamp(1rem, 7cqi, 2.75rem) clamp(0.8rem, 6cqi, 2.75rem) 0; max-inline-size: 30rem; }
 .own h2 { font-size: clamp(1.375rem, 9cqi, 2.75rem); }
-.own-dish, .own-ribbon { position: absolute; max-inline-size: none; display: none; }
+.own-dish, .own-ribbon { position: absolute; max-inline-size: none; }
+.own-ribbon { display: none; }
+.own-dish { inline-size: max(105%, 13rem); inset-block-start: 21rem; inset-inline-end: -38%; }
 @container (min-width: 34rem) {
-  .own-dish { display: block; inline-size: 24rem; inset-block-end: -7rem; inset-inline-end: -5rem; }
+  .own-dish { inline-size: 24rem; inset-block: auto -7rem; inset-inline-end: -5rem; }
   .own-ribbon { display: block; inline-size: 20rem; inset-block-start: -4rem; inset-inline-end: 1rem; }
 }
 .own .own-text p { font-size: 1.0625rem; }

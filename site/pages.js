@@ -14,7 +14,7 @@ const mark = (p) => (p.handmade ? `<span class="made">${LEAF}${T.product.handmad
 /** The price, or while a sale runs the paper tag with both prices. */
 const price = (p, more = {}) => (p.onSale ? priceTag({ was: money(p.price), now: money(p.now), from: p.customisable ? T.shop.fromWord : '', ...more }) : p.customisable ? T.shop.from(money(p.price)) : money(p.price))
 /** Sold out wins over sale. */
-const satin = (p, make = ribbon) => (p.out ? make('gone', T.shop.out) : p.onSale ? make('sale', saleWords(p.sale)) : '')
+const satin = (p, make = ribbon) => (p.out ? make('gone', T.shop.soldOut) : p.onSale ? make('sale', saleWords(p.sale)) : '')
 // A wide photograph loses its sides in the 4:5 frame: only what is left counts for the browser's choice between the two files.
 const usable = (w, im) => Math.round(Math.min(w, im.width) * Math.min(1, (0.8 * im.height) / im.width)) || 1
 const img = (im, alt = '', { eager = false, cls = '', sizes = '' } = {}) => (im ? `<img${cls ? ` class="${cls}"` : ''} src="${im.url}" width="${im.width}" height="${im.height}" alt="${esc(alt)}"${focus(im)}${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${sizes && im.width > 600 ? ` srcset="${im.small} ${usable(600, im)}w, ${im.url} ${usable(im.width, im)}w" sizes="${sizes}"` : ''}>` : '')
@@ -23,7 +23,7 @@ const COLUMN = '(min-width: 1100px) 23vw, (min-width: 700px) 31vw, 47vw', HALF =
 
 const unbroken = (s) => esc(s).replace(/gold-tone/gi, '<span class="whole">$&</span>')
 /** The one thing to do with a piece: into the bag, or to where she puts her name on it. */
-const buy = (p) => (p.out ? `<button class="item-add btn" type="button" disabled>${T.shop.out}</button>` : p.customisable
+const buy = (p) => (p.out ? `<button class="item-add btn" type="button" disabled>${T.shop.soldOut}</button>` : p.customisable
   ? `<a class="item-add btn" href="/product/${p.slug}/#your-name" aria-label="${esc(T.product.makeThis(apart(p.name)))}">${T.product.make}</a>`
   : `<button class="item-add btn" type="button" data-add-slug="${p.slug}" aria-label="${esc(T.product.addThis(apart(p.name)))}">${BAG}<span>${T.product.add}</span></button>`)
 
@@ -32,8 +32,7 @@ const item = (p, { eager = false, sizes = COLUMN } = {}) => {
   const [a, b] = p.photos
   return `<li class="item card" data-slug="${p.slug}" data-kind="${p.kind}" data-tags="${p.tagIds.join(' ')}" data-price="${p.now}"${p.handmade ? ' data-handmade' : ''}${p.customisable ? ' data-customisable' : ''}>
   <div class="card-top"><span class="shot">${img(a, T.product.view(apart(p.name), 0), { eager, sizes })}${img(b, '', { cls: 'is-second', sizes })}</span>${mark(p)}</div>
-  <span class="item-name"${auto(p.name)}><a href="/product/${p.slug}/">${esc(p.name)}</a></span>
-  <p class="item-text"${auto(p.brief)}>${unbroken(p.brief)}</p>
+  <div class="item-words"><span class="item-name"${auto(p.name)}><a href="/product/${p.slug}/">${esc(p.name)}</a></span>${p.brief ? `<p class="item-text"${auto(p.brief)}>${unbroken(p.brief)}</p>` : ''}</div>
   <div class="item-row"><span class="item-price">${price(p)}</span>${buy(p)}</div>
   ${satin(p)}
 </li>`
@@ -167,7 +166,7 @@ function product(p) {
   </div>
   <form class="buy" data-buy novalidate>
     <h1${auto(p.name)}>${esc(p.name)}</h1>
-    <p class="buy-price"><span data-price>${money(p.price)}</span>${mark(p)}${p.out ? `<span class="gone">${T.shop.out}</span>` : ''}</p>
+    <p class="buy-price"><span data-price>${money(p.price)}</span>${mark(p)}${p.out ? `<span class="gone">${T.shop.soldOut}</span>` : ''}</p>
     ${p.text ? `<p class="buy-text"${auto(p.text)}>${esc(p.text)}</p>` : ''}
     ${p.customisable ? `<div class="buy-yours" id="your-name">
       <div class="buy-strand" data-strand aria-hidden="true"></div>
@@ -177,7 +176,7 @@ function product(p) {
       <div class="choices">${choice('letters', T.product.letters, LETTERS, 'white')}${start.base === 'bag-charm' || start.pieces.some((x) => x.colour === 'gold') ? choice('metal', T.make.steps.metal, METALS, 'gold') : ''}</div>
       <a class="link" href="/make/?from=${p.slug}" data-more>${T.product.more_}</a>
     </div>` : ''}
-    ${p.out ? `<div class="buy-go"><button class="btn" type="submit" data-add disabled>${T.shop.out}</button></div>` : `<div class="buy-go"><div class="qty" role="group" aria-label="${T.product.qty}"><button type="button" data-step="-1" aria-label="${T.product.less}" disabled>−</button><output data-qty>1</output><button type="button" data-step="1" aria-label="${T.product.more}">+</button></div><button class="btn" type="submit" data-add>${T.product.add}</button></div>`}
+    ${p.out ? `<div class="buy-go"><button class="btn" type="submit" data-add disabled>${T.shop.soldOut}</button></div>` : `<div class="buy-go"><div class="qty" role="group" aria-label="${T.product.qty}"><button type="button" data-step="-1" aria-label="${T.product.less}" disabled>−</button><output data-qty>1</output><button type="button" data-step="1" aria-label="${T.product.more}">+</button></div><button class="btn" type="submit" data-add>${T.product.add}</button></div>`}
     ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd${auto(v)}>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
     ${own.length ? `<ul class="buy-tags" aria-label="${T.product.tags}">${own.map((t) => `<li><a href="/shop/?tag=${t.id}"${auto(t.name)}>${esc(t.name)}</a></li>`).join('')}</ul>` : ''}
     ${!p.customisable && BASES.some((b) => b.id === p.kind) ? `<p>${T.product.own} <a class="link" href="/make/?base=${p.kind}">${T.nav.make}</a></p>` : ''}

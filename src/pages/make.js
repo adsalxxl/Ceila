@@ -1,7 +1,8 @@
 import { T } from '../texts.js'
 import { $, $$, esc, say, openDialog } from '../lib/shell.js'
-import { money } from '../lib/catalogue.js'
-import { addLine, savedDesign, saveDesign } from '../lib/store.js'
+import { money, bySlug } from '../lib/catalogue.js'
+import { addLine, savedDesign, saveDesign, todayFor } from '../lib/store.js'
+import { priceTag } from '../lib/sale.js'
 import { wireName } from '../lib/name-input.js'
 import { mountNecklace } from '../necklace/index.js'
 import { keepsake } from '../lib/keepsake.js'
@@ -28,6 +29,10 @@ function begin() {
 }
 
 let design = begin()
+// The product she came from stays with the strand as long as it is that kind of piece: its sale counts, and the order says what it was.
+const from = bySlug[q.get('from')]?.customisable ? bySlug[q.get('from')] : null
+const slug = () => (from && from.kind === design.base ? from.slug : undefined)
+const address = () => `?${slug() ? `from=${slug()}&` : ''}d=${D.encode(design)}`
 let picked = -1
 const past = []
 
@@ -45,7 +50,7 @@ function set(next, { select: at = -1, remember = true } = {}) {
   design = next
   picked = at
   saveDesign(design)
-  history.replaceState(null, '', `?d=${D.encode(design)}`)
+  history.replaceState(null, '', address())
   render()
 }
 function select(i) {
@@ -99,7 +104,8 @@ function render() {
   const need = b.min - pieces.length
   $('[data-count]', root).textContent = need > 0 ? T.make.need(need) : T.make.count(pieces.length, b.max)
   $('[data-count]', root).classList.toggle('is-need', need > 0)
-  $('[data-total]', root).textContent = money(D.priceOf(design))
+  const full = D.priceOf(design), now = todayFor(slug(), full), total = $('[data-total]', root)
+  if (now < full) { const [a, b] = [$('[data-now]', total), $('[data-was]', total)]; if (a) { a.textContent = money(now); b.textContent = money(full) } else total.innerHTML = priceTag({ was: money(full), now: money(now) }) } else total.textContent = money(full)
   $('[data-add]', root).disabled = need > 0
   $('[data-undo]', root).disabled = !past.length
 }
@@ -201,7 +207,7 @@ $('[data-add]', root).addEventListener('click', async (e) => {
   b.disabled = true
   if (picked >= 0) select(-1)
   const pic = await Promise.race([keepsake(design), new Promise((r) => setTimeout(r, 2000, null))])
-  addLine({ design: code, ...(pic ? { pic } : {}) })
+  addLine({ slug: slug(), design: code, ...(pic ? { pic } : {}) })
   b.disabled = false
   b.textContent = T.product.added
   say(T.product.added)
@@ -221,7 +227,7 @@ if (window.visualViewport && matchMedia('(pointer: coarse)').matches) {
 }
 
 // Somebody else's link is only looked at: her own saved strand is replaced with the first change, not before.
-history.replaceState(null, '', `?d=${D.encode(design)}`)
+history.replaceState(null, '', address())
 render()
 if (q.get('base') || q.get('from') || q.get('d')) open('name')
 if (import.meta.env.DEV || q.has('probe')) window.__make = { get neck() { return neck }, get design() { return design }, set, D }
