@@ -2,7 +2,7 @@
 
 A store for ready-made, handmade and made-to-order accessories, with an admin for its owner. One Node program serves the store,
 the admin at `/admin/` and the API, from one SQLite file. The strands are path-traced pictures of beads drawn on a 2D canvas.
-The design direction is in `DESIGN.md`, the plan and the API in `docs/backend.md`.
+The design direction is in `DESIGN.md`, the plan and the API in `docs/backend.md` and `docs/round-2.md` (sales, orders, stock, coupons, news, numbers).
 
 ## Run it
 
@@ -11,6 +11,7 @@ npm install
 ADMIN_USERNAME=owner ADMIN_PASSWORD=... npm run serve     # builds, then http://localhost:8080 and /admin/
 npm run dev                                               # the same, builds and restarts when a file changes
 npm test                                                  # API and store pages
+node scripts/shops.mjs busy 8090                          # a shop with invented orders, sales, stock and visits, to look at; gone when stopped
 ```
 
 | Environment | Meaning |
@@ -35,13 +36,18 @@ volume, then runs as `node`.
 - Restore: stop the container, copy the wanted file over `/data/ceila.db`, delete `/data/ceila.db-wal` and `/data/ceila.db-shm`, start it again.
   Then run `npm run set-password` in the container's terminal: the copy brings back the password and the signed-in devices of its day, and
   this ends them all. The photos belonging to the 14 nightly copies are kept; an older copy can miss some.
+- Back to the program before an update of the database: it does not open the newer file ("from a newer version of the program"). Stop the container, copy
+  `/data/backups/before-update-<n>.db` over `/data/ceila.db`, delete the `-wal` and `-shm` files, start the older program. What was saved since the update is not in it.
+  Before update 3 (round 2) it is `before-update-3.db`. Tried with the program of round 1.
+- Names, phones and addresses of customers are in the copies too: "Remove details" reaches a nightly copy only when that copy is replaced, after 14 days.
 - Password lost: `npm run set-password` in the container's terminal. It asks for a new one, signs out every device and forgets it.
 
 ## Where things are
 
 | What | Where |
 |---|---|
-| Server, database, API | `server/`: `app.js` puts it together, `shop.js` reads and writes, `check.js` says what may be typed |
+| Server, database, API | `server/`: `app.js` puts it together, `shop.js` reads and writes, `check.js` says what may be typed; `orders.js`, `stock.js`, `promo.js` (coupons, news), `numbers.js`; `api.js` for the admin, `public.js` for the store, with its limits |
+| Every rule about money (sale, coupon, shipping, total) | `src/lib/prices.js`, for server, store and admin |
 | Screens of the admin | `admin/`: plain modules, no build. Words in `texts.js`, frame and sign-in in `main.js`, one file per screen in `screens/`, photos in `photos.js`, the store's card for the preview in `card.js` and `card.css` |
 | Products, prices, contact, shipping | the database, changed in the admin; `src/data/products.json` is only the first stock |
 | Pieces and bases of the customiser | `src/lib/pieces.js` (their prices are in the database) |
@@ -59,5 +65,5 @@ volume, then runs as `node`.
 
 - All products of the first stock, their texts and prices, and the currency (USD).
 - The product pictures are rendered from models, except the lily, the mug and the jewellery box.
-- Checkout: there is none. The button in the bag is disabled and says so.
+- Ordering is off until the owner opens it in the admin. There is no payment online: the owner gets in touch.
 - `noindex` is on every page. To open the shop to search engines, empty `ROBOTS` at the top of `site/layout.js`.

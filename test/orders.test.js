@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readdirSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
@@ -207,7 +207,7 @@ test('limits on tries, and no way to find a coupon by trying', async (t) => {
   await s.call('POST', '/coupons', { code: 'RIGHT', kind: 'percent', value: 10 }); await s.call('POST', '/coupons', { code: 'LATER', kind: 'percent', value: 10, from: '2027-04-01' }); await s.call('POST', '/coupons', { code: 'OVER', kind: 'percent', value: 10, until: '2027-03-01' }); await s.call('POST', '/coupons', { code: 'OFF', kind: 'percent', value: 10, on: false })
   is(new Set(await Promise.all(['LATER', 'OVER', 'OFF', 'NEVER'].map(async (c) => (await code(c, '192.0.2.5')).couponError))).size, 1)
   for (let n = 0; n < 40; n++) assert.match((await code('MISTYPED')).couponError, /does not work/) // the same mistake is no new guess
-  for (let n = 0; n < 19; n++) assert.match((await code(`GUESS${n}`)).couponError, /does not work/)
+  for (let n = 0; n < 18; n++) assert.match((await code(`GUESS${n}`)).couponError, /does not work/)
   is((await code('RIGHT')).coupon.off, 2.4)
   await code('ONEMORE')
   const no = await code('RIGHT'); is(no.coupon, null); assert.match(no.couponError, /Too many codes/); is(no.total, 28.5) // the bag itself still works
@@ -228,10 +228,8 @@ test('limits on tries, and no way to find a coupon by trying', async (t) => {
 
 test('customers’ details: nowhere but in the admin, gone when asked and after two years', async (t) => {
   const at = clock(t, '2027-03-10T10:00:00Z')
-  const seen = [], write = process.stdout.write
-  const s = await selling(t, { log: true }), secret = { name: 'Zenobia Secretname', phone: '0900 777 888', address: '99 Hidden Street', note: 'Quietly please' }, WORDS = /Zenobia|777 ?888|Hidden Street|Quietly/
-  process.stdout.write = (x, ...r) => { seen.push(String(x)); return write.call(process.stdout, x, ...r) }
-  t.after(() => { process.stdout.write = write })
+  const seen = []
+  const s = await selling(t, { log: { stream: { write: (x) => seen.push(x) } } }), secret = { name: 'Zenobia Secretname', phone: '0900 777 888', address: '99 Hidden Street', note: 'Quietly please' }, WORDS = /Zenobia|777 ?888|Hidden Street|Quietly/
   const a = (await s.order([CHERRY], secret)).body, b = (await s.order([CHERRY], secret)).body
   await s.call('PATCH', `/orders/${a.number}`, { ownNote: 'Zenobia rang' })
   // Every answer to the public, also failures, and with a database that breaks in the middle
@@ -240,7 +238,6 @@ test('customers’ details: nowhere but in the admin, gone when asked and after 
   const broke = await s.ask('/orders', shopper({ ...secret, lines: [CHERRY], total: 28.5 })); bad(broke, 500, 'broken'); assert.ok(!WORDS.test(broke.text)); db.exec('DROP TRIGGER broken'); db.close()
   is((await s.call('GET', '/orders')).body.orders.length, 2) // and nothing of it stays
   for (const u of ['/', '/shop/', '/catalogue/x.js', '/product/cherry-bag-charm/']) assert.ok(!WORDS.test(await s.page(u)) && !(await s.page(u)).includes(a.number), u)
-  await new Promise((done) => setTimeout(done, 50))
   assert.ok(seen.join('').includes('broken on purpose'), 'the log was not watched'); assert.ok(!WORDS.test(seen.join('')))
 
   const before = (await s.call('GET', `/orders/${a.number}`)).body
@@ -254,5 +251,5 @@ test('customers’ details: nowhere but in the admin, gone when asked and after 
   same([left.name, left.phone, left.address, left.note, left.total, left.lines.length], ['', '', '', '', 28.5, 1])
   await three.close()
   // Wiped, not only unlinked: the words are not in the file any more
-  for (const f of readdirSync(s.dir).filter((f) => f.startsWith('ceila.db') && statSync(join(s.dir, f)).size)) { const { readFileSync } = await import('node:fs'); assert.ok(!WORDS.test(readFileSync(join(s.dir, f), 'latin1')), f) }
+  for (const f of readdirSync(s.dir).filter((f) => f.startsWith('ceila.db'))) assert.ok(!WORDS.test(readFileSync(join(s.dir, f), 'latin1')), f)
 })
