@@ -114,3 +114,13 @@ Pieces and colours as in src/lib/pieces.js; the `design` object is unchanged.
 - Customiser: the table fills the window, the piece is always in view and the page never scrolls. Below 900 px one step at a time.
   Closed strands lie lower and wider the longer the name, so its letters stay in a readable row; plain beads make room for it.
 - Checks: `node scripts/check-hero.mjs` and `node scripts/check-pages.mjs`.
+
+## Sale, sold out, news and the charm strand
+
+- **They are things on the table, not badges.** Satin, paper, thread and gold come from the studio (`scripts/studio/ribbons.py`, path-traced, 6 to 12 kB each, the frame 57 kB); the words on them are real text.
+- **Ribbon.** Satin folded round the top left corner of a card: cherry for a sale ("Sale 15%"), wine for sold out. Sold out wins. On a frame of the strand it is a sash across the lower edge.
+- **Price tag.** Cream paper, a gold eyelet, a cherry thread tied to the edge of the card. The new price first, the old one crossed out by a thread. The paper starts on the same left edge as the words. Beside a button, and on small phones, the two prices lie one above the other. It swings once when it comes into view.
+- **One left edge.** Name, words and price of a card start at one edge, also in Arabic: the letters turn, the edge does not.
+- **Charm strand.** What the owner puts forward hangs from pearls in oval gold frames. Three or more go round and round, two hang side by side over their own words, one hangs alone. No photograph: the first letter of the name. Without scripts it is a row that scrolls.
+- **News.** The bar is a band of satin above the header; the pop-up is a gift card with a ribbon round it, once, after she has looked around.
+- **Bag.** Goods, sale, coupon, shipping, total, in this order. What has changed since is said at the top in words. The form asks for name, phone, address and a note, and keeps what is typed until the order is sent.

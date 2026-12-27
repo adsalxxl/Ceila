@@ -57,8 +57,11 @@ volume, then runs as `node`.
 | Colours, type sizes, spacing | `src/styles/tokens.css` |
 | Rules of the customiser (limits, order, links) | `src/lib/design.js` |
 | Bag and saved design (localStorage) | `src/lib/store.js` |
+| What the bag shows: coupon, sums, order form, thank you | `src/lib/bag.js` |
+| Ribbon, sash and price tag; news bar and pop-up (also the admin's previews) | `src/lib/sale.js`, `src/lib/news.js` |
+| Charm strand of the home page | `src/lib/charm-strand.js` |
 | The strand: curves, order, canvas | `src/necklace/` |
-| Pictures | `public/studio`: `sprites` (beads, letters, charms, clip, cord, chain), `props`, `products` (photographs, 4:5); made by `scripts/studio/` (Blender) |
+| Pictures | `public/studio`: `sprites` (beads, letters, charms, clip, cord, chain), `props`, `products` (photographs, 4:5), `sale` (satin, paper tag, gold frame); made by `scripts/studio/` (Blender) |
 | Checks | `npm test`, `node scripts/check-hero.mjs`, `node scripts/check-pages.mjs`, `node scripts/check-admin.mjs` |
 
 ## Placeholder until the shop owner decides
