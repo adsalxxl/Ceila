@@ -40,7 +40,7 @@ only to take over the volume, then runs as `node`.
 | What | Where |
 |---|---|
 | Server, database, API | `server/`: `app.js` puts it together, `shop.js` reads and writes, `check.js` says what may be typed |
-| Screens of the admin | `admin/` |
+| Screens of the admin | `admin/`: plain modules, no build. Words in `texts.js`, frame and sign-in in `main.js`, one file per screen in `screens/`, photos in `photos.js`, the store's card for the preview in `card.js` and `card.css` |
 | Products, prices, contact, shipping | the database, changed in the admin; `src/data/products.json` is only the first stock |
 | Pieces and bases of the customiser | `src/lib/pieces.js` (their prices are in the database) |
 | Every other word on the site | `src/texts.js` |
@@ -51,7 +51,7 @@ only to take over the volume, then runs as `node`.
 | Bag and saved design (localStorage) | `src/lib/store.js` |
 | The strand: curves, order, canvas | `src/necklace/` |
 | Pictures | `public/studio`: `sprites` (beads, letters, charms, clip, cord, chain), `props`, `products` (photographs, 4:5); made by `scripts/studio/` (Blender) |
-| Checks | `npm test`, `node scripts/check-hero.mjs`, `node scripts/check-pages.mjs` |
+| Checks | `npm test`, `node scripts/check-hero.mjs`, `node scripts/check-pages.mjs`, `node scripts/check-admin.mjs` |
 
 ## Placeholder until the shop owner decides
 
