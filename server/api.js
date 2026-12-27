@@ -1,10 +1,10 @@
-// The API of docs/backend.md, under /api/admin.
+// The API of docs/backend.md and docs/round-2.md, under /api/admin.
 import multipart from '@fastify/multipart'
 import * as check from './check.js'
 import { Problem } from './problem.js'
 import { MAX_BYTES, drop, takeIn } from './photos.js'
 
-const originOf = (req) => { const o = URL.parse(req.headers.origin || ''); return !!o && /^https?:$/.test(o.protocol) && o.host === req.headers.host }
+export const originOf = (req) => { const o = URL.parse(req.headers.origin || ''); return !!o && /^https?:$/.test(o.protocol) && o.host === req.headers.host }
 
 export async function api(app, { shop, dir, sessions, tries, changed }) {
   await app.register(multipart, { limits: { files: 1, fields: 0, parts: 1, fileSize: MAX_BYTES }, throwFileSizeLimit: true })
@@ -84,6 +84,31 @@ export async function api(app, { shop, dir, sessions, tries, changed }) {
   app.patch('/settings', async (req) => shop.editSettings(check.settings(req.body)))
   app.get('/beads', async () => shop.beads())
   app.patch('/beads', async (req) => { shop.editBeads(check.beads(req.body)); return shop.beads() })
+
+  app.get('/home', async () => shop.home())
+  app.put('/home', async (req) => shop.setHome(check.home(req.body)))
+
+  app.get('/orders', async (req) => shop.orders(check.query(req.query, { state: 'state', find: 'text', before: 'text' })))
+  app.post('/orders', async (req, reply) => { const { fresh, order } = shop.writeOrder(check.ownOrder(req.body, shop.today())); return reply.code(fresh ? 201 : 200).send(order) })
+  app.get('/orders/:number', async (req) => shop.order(req.params.number))
+  app.patch('/orders/:number', async (req) => shop.editOrder(req.params.number, check.orderChange(req.body)))
+  app.delete('/orders/:number/details', async (req, reply) => { shop.forgetCustomer(req.params.number); return reply.code(204).send() })
+
+  app.get('/stock', async () => shop.stock())
+  app.post('/stock', async (req) => shop.changeStock(check.stock(req.body)))
+  app.get('/stock/history', async (req) => shop.stockHistory(check.query(req.query, { productId: 'id', part: 'text', before: 'id' })))
+
+  app.get('/coupons', async () => shop.coupons())
+  app.post('/coupons', async (req, reply) => reply.code(201).send(shop.addCoupon(check.coupon(req.body))))
+  app.patch('/coupons/:id', async (req) => shop.editCoupon(req.params.id, check.coupon(req.body, shop.couponKind(req.params.id))))
+  app.delete('/coupons/:id', async (req, reply) => { shop.deleteCoupon(req.params.id); return reply.code(204).send() })
+
+  app.get('/news', async () => shop.news())
+  app.post('/news', async (req, reply) => reply.code(201).send(shop.addNews(check.news(req.body))))
+  app.patch('/news/:id', async (req) => shop.editNews(req.params.id, check.news(req.body, true)))
+  app.delete('/news/:id', async (req, reply) => { shop.deleteNews(req.params.id); return reply.code(204).send() })
+
+  app.get('/numbers', async (req) => shop.numbers(check.query(req.query, { days: 'days' }).days ?? 30))
 
   app.all('/*', open, async () => { throw new Problem(404, 'not_found', 'There is nothing at this address.') })
 }

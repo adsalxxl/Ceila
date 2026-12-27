@@ -45,6 +45,37 @@ Still not in this round: online payment, customer accounts.
 - Numbers are counted without cookies and without storing who came: per day and page only. Known robots and the signed-in owner are not counted.
 - `orders.open: false`: the bag works as today ("Checkout opens soon"). That is how the migration leaves it: the owner opens it.
 
+## Settled while building (server)
+- **Money.** A sale price is a price: rounded per piece, half up, so that price times number is the sum. The coupon is rounded once, per order. All of it is in
+  `src/lib/prices.js`, for server, store and admin (`/admin/shared/prices.js`).
+- **Quote lines**: a piece that is no longer there comes back with `gone: true` and no name. `qty` is lowered to what is left, and `left` is then given too, also above 3.
+  A strand whose product no longer fits it (or is gone) becomes a strand of its own, without the sale. Equal lines are added up.
+- **Orders from the store**: 409 `changed` carries `error.quote`; 409 `closed` while ordering is off; `website` is the hidden field for robots, it must be sent empty or not at all.
+- **Limits**: 30 lines, 20 of each. Per address and in all: 600 / 20000 checks and 30 / 1000 tries to order in 15 minutes, 30 / 500 orders a day, 300 / 30000 `seen` in
+  10 minutes. 20 different wrong codes an hour (1000 in all), then no code is looked at any more; every code that does not work gets the same sentence.
+- **Held stock**: the first 5 open store orders of an address and day take their pieces off the shelf. Later ones arrive too, with `held: false` and a line in the
+  history, and take them when the owner moves them on from `new`. A phone network puts many people behind one address, so nobody is sent away at the sixth order.
+- **Beads can be promised**: `stock` of a part may be below 0, that many are missing. A product's never is; an owner's step that would need more answers 409 `no_stock`.
+- **Order** gains `held`, `day`; **OrderLine** gains `base`, `metal`, and has no `picture`: the admin draws `design` itself. `parts`, `short` and the parts of /stock are
+  `{ id, name, colour, colourName, letter, kind, picture, count }`, `id` as in `part` of POST /stock (`pearl:white`, `letter:white:A`), `picture` the address of the bead's picture.
+  In `short`, `count` is how many are missing.
+- **OrderShort** `{ number, source, state, paid, at, day, name, pieces, total, custom, short, lines: [{ name, qty, photo, design }] }`, the first three lines. `before` is the number of the last order in the list.
+- POST /orders of the admin also takes `ownNote` and `key` (a second tap answers 200 with the first order). `state` is `done` and `paid` true unless said otherwise.
+- **Removing details** also empties both notes. It happens by itself two years after the order. Nightly copies of the database keep them up to 14 days longer.
+- **Stock**: POST /stock also takes `low` and `keptIn`, alone or with `change` / `count`, for products and parts; `why` may be left out. Entries of the history also say `id`, `productId`, `part`, `name`, `colourName`, `letter`; `before` is an `id`.
+- **"On sale"**: `tagIds` has `on-sale` first while a visible product is on sale (ignored when sent back); GET /tags has it first with `auto: true`; changing it, or another tag of that name: 409 `reserved`.
+  A tag of the owner that already had this name becomes "On sale (by hand)" with the migration.
+- **Home**: `ready` is `onHome` with an order of its own; until it is set, the order of the shop. PUT /home takes either part.
+- **News**: `look` is `cherry` or `blush`. `button` null or `{ text, link }`, the link a page of the shop (`/shop/`) or an https address. `photoId` from POST /photos; answers also carry `photo`. A popup needs a title, a bar a title or a text.
+  `coupon` is the code; the store only names it while it works.
+- **Coupons**: codes of 3 to 24 letters, digits, `-`, `_`, compared in capitals. `least`, `times`, `from`, `until` may be null.
+- **POST /seen** also takes `first: true` when the shopper came from outside (`document.referrer` is not ours): that is what `visits` counts, everything else is counted per page.
+- **Numbers**: `custom.names` is how many pieces carried a name. `sales` are totals with shipping. `stock.low` counts products and parts. Also `days`, `from`, `until`.
+- **What the store gets**, in the templates and the catalogue: per product `price` (before the sale), `now`, `onSale`, `sale` (null unless it runs), `out` (and `soldOut`, the same),
+  `left` (1 to 3, else null); from `src/lib/catalogue.js` also `featured`, `ready` (slugs in order), `news` `{ bar, popup }`, `orders` `{ open, says }`, `today`.
+  Pages are written anew at midnight in the shop's time zone.
+- A shop with everything in it, to look at: `node scripts/shops.mjs busy 8090`.
+
 ## API, public (`/api/shop`, JSON, own `Origin`, limited per address)
 | Call | Body | Answer |
 |---|---|---|
