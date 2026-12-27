@@ -38,7 +38,7 @@ const minus = (n) => `−${money(n)}`
 /** The lines above the total, the total, and what the shop says about shipping. */
 function sumsHtml() {
   const s = sums(), some = bagCount() > 0, plain = s.shipping === null && !s.sale && !s.coupon
-  return [`${plain || !some ? '' : row(B.goods, money(s.before)) + (s.sale ? row(B.sale, minus(s.sale)) : '')}${s.coupon ? row(`${esc(s.coupon.code)}<small>${esc(s.coupon.says)}</small>`, minus(s.coupon.off)) : ''}${some && s.shipping !== null ? row(B.shipping, s.shipping ? money(s.shipping) : B.free) : ''}`,
+  return [`${plain || !some ? '' : row(B.goods, money(s.before)) + (s.sale ? row(B.sale, minus(s.sale)) : '')}${s.coupon ? row(`${esc(s.coupon.code)} <small>${esc(s.coupon.says)}</small>`, minus(s.coupon.off)) : ''}${some && s.shipping !== null ? row(B.shipping, s.shipping ? money(s.shipping) : B.free) : ''}`,
     `<p class="bag-total"><span>${B.total}</span><span data-sum>${money(s.total)}</span></p>`,
     `${s.shipping === null && some ? `<p class="hint">${B.later}</p>` : ''}${shipping.note ? `<p class="hint"${auto(shipping.note)}>${esc(shipping.note)}</p>` : ''}`]
 }

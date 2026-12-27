@@ -7,7 +7,7 @@
 .bar-text { margin: 0; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
 .bar-text b { font-weight: 600; }
 .bar-text :is(b, span) { display: inline-block; }
-.bar-go { display: inline-flex; align-items: center; min-block-size: 2.15rem; color: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; white-space: nowrap; }
+.bar-go { display: inline-flex; align-items: center; min-block-size: 2.75rem; margin-block: -0.3rem; color: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; white-space: nowrap; }
 .bar-close { position: absolute; inset-block: 0; inset-inline-end: max(0.25rem, env(safe-area-inset-right)); display: grid; place-items: center; inline-size: 2.75rem; min-block-size: 2.75rem; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .bar :focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 

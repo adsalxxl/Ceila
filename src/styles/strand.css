@@ -23,7 +23,7 @@
 .pend-hang:focus-visible { outline: 0; }
 .pend-text { display: grid; justify-items: center; gap: 0.3rem; padding-inline: 0.5rem; text-align: center; }
 .pend-text h3 { font: 400 clamp(1.5rem, 1.25rem + 0.9vw, 2rem) / 1.18 var(--display); color: var(--berry); text-wrap: balance; text-align: center; overflow-wrap: anywhere; }
-.pend-text h3 a { display: inline-block; padding-block: 0.25rem; min-inline-size: 2.75rem; text-decoration: none; }
+.pend-text h3 a { display: inline-block; padding-block: 0.55rem; margin-block: -0.3rem; min-inline-size: 2.75rem; text-decoration: none; }
 .pend-text h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
 .pend-text p { max-inline-size: 24rem; text-align: center; overflow-wrap: anywhere; }
 .pend-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.7rem 1.25rem; margin-block-start: 0.7rem; }

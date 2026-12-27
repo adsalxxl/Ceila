@@ -137,11 +137,11 @@ html:not(.is-pointing) .shot .is-second { display: none; } /* not loaded before 
 .item:focus-within .is-second { opacity: 1; }
 @media (hover: none) { .shot .is-second { display: none; } }
 /* Beside a button the tag has two lines, always */
-@media (min-width: 560px) and (max-width: 699.9px), (min-width: 860px) and (max-width: 1099.9px), (min-width: 1280px) { .goods .ptag-paper { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; line-height: 1.22; } .goods .item-row { flex-wrap: wrap; } .goods .is-long { font-size: 1.0625rem; } .goods .item-row:has(.is-long) { column-gap: 0.5rem; } .goods .item-row:has(.is-long) .item-add { padding-inline: 0.95rem; } }
+@media (min-width: 560px) and (max-width: 699.9px), (min-width: 980px) and (max-width: 1099.9px), (min-width: 1360px) { .goods .ptag-paper { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; line-height: 1.22; } .goods .item-row { flex-wrap: wrap; } .goods .is-long { font-size: 1.0625rem; } .goods .item-row:has(.is-long) { column-gap: 0.5rem; } .goods .item-row:has(.is-long) .item-add { padding-inline: 0.95rem; } }
 /* Narrow cards: the button gets a line of its own, as wide as the card */
-@media (max-width: 559.9px), (min-width: 700px) and (max-width: 859.9px), (min-width: 1100px) and (max-width: 1279.9px) {
+@media (max-width: 559.9px), (min-width: 700px) and (max-width: 979.9px), (min-width: 1100px) and (max-width: 1359.9px) {
   .goods .item-row { flex-direction: column; align-items: stretch; padding-inline: 0; }
-  .goods .item-price { padding-inline: 0.45rem; }
+  .goods .item-price { flex: 1 0 auto; padding-inline: 0.45rem; }
 }
 @media (max-width: 559.9px) {
   .goods .item-name { font-size: 1.1875rem; padding-inline: 0.3rem; }
@@ -151,6 +151,7 @@ html:not(.is-pointing) .shot .is-second { display: none; } /* not loaded before 
   .goods .item-add.btn { padding-inline: 0.5rem; }
   .goods .made { inset-block-end: 0.4rem; inset-inline-start: 0.4rem; padding: 0.05rem 0.55rem 0.05rem 0.4rem; font-size: 0.875rem; }
 }
+@media (max-width: 345px) { .goods .ptag-paper { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; line-height: 1.22; } .goods .ptag { --tu: 0.6rem; } .goods .is-long { font-size: 1rem; } .goods .is-long small, .goods .is-long .ptag-was { font-size: 0.875rem; } .goods .item-add.btn { padding-inline: 0.25rem; gap: 0.35rem; } }
 
 /* Footer: the table goes on, and ends */
 .foot { background: linear-gradient(var(--petal), var(--blush) 9rem); padding: clamp(3.5rem, 6vw, 5.5rem) var(--edge) clamp(1.75rem, 3vw, 2.75rem); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem var(--gap); }

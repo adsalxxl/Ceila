@@ -140,10 +140,10 @@ export function mountStrand(root) {
   let held = null
   function tick(t) {
     raf = 0
-    rest += Math.min(0.05, Math.max(0, (t - before) / 1000)); before = t
+    rest += Math.min(0.12, Math.max(0, (t - before) / 1000)); before = t
     let busy = false, did = 0
     const w = held?.on ? 38 : 8.2
-    while (rest >= TICK && did < 14) {
+    while (rest >= TICK && did < 30) {
       vel += (w * w * (goal - pos) - 2 * w * vel) * TICK; pos += vel * TICK
       for (const s of swing) { s.v += (-62 * s.a - 5.2 * s.v) * TICK; s.a += s.v * TICK }
       rest -= TICK; did++
