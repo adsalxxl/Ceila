@@ -5,7 +5,8 @@ The owner is not technical. Whatever she saves is on the store at the next page 
 
 ## Stack
 - Node 24, Fastify, `node:sqlite` (WAL), sharp. Plain JS modules, no framework, no TypeScript, few dependencies.
-- The store's HTML is written by `site/*.js` on request, from the database, and kept in memory until something is saved.
+- The store's HTML is written by `site/*.js` on request, from the database, and kept in memory until something is saved,
+  by this process or by another one on the same file.
   Vite only builds the scripts and styles (manifest). Look and behaviour of the store stay as they are.
 - `DATA_DIR` (default `./.data` in development, `/data` in the container): `ceila.db`, `photos/`, `backups/`.
 - First start with an empty database: filled once from `src/data/products.json` and `public/studio/products/`. Never again after

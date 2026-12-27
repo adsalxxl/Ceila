@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
 import { LOGIN, bad, is, open, picture, same } from './help.js'
 
@@ -181,6 +182,15 @@ test('saving shows at once, the store in every state answers', async (t) => {
   for (const p of (await s.call('GET', '/products')).body.products) await s.call('DELETE', `/products/${p.id}`)
   for (const url of ['/', '/shop/', '/make/']) is((await s.raw('GET', url)).status, 200)
   assert.ok(!(await s.page('/')).includes('ready-title'))
+})
+
+test('what another process writes to the same file is on the store at once', async (t) => {
+  const s = await open(t), src = async () => /src="(\/catalogue\/[^"]+)"/.exec(await s.page('/shop/'))[1], before = await src()
+  const db = new DatabaseSync(join(s.dir, 'ceila.db'))
+  db.exec("UPDATE products SET name = 'From the other one' WHERE id = 1"); db.close()
+  assert.ok((await s.raw('GET', before)).text.includes('From the other one'))
+  assert.ok((await s.page('/shop/')).includes('From the other one'))
+  assert.notEqual(await src(), before)
 })
 
 test('addresses and headers', async (t) => {

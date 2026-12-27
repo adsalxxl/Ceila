@@ -1,4 +1,5 @@
-// The store: pages written on request from the database and kept in memory until the owner saves something.
+// The store: pages written on request from the database and kept in memory until the owner saves something, or another process does
+// (a deploy where two run side by side, set-password).
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -29,14 +30,20 @@ export function store(shop, dist) {
     pages = new Map()
     return { contact, social }
   }
-  let owner = null
+  let owner = null, seen
+  /** Reads the database when nothing is kept, or what is kept has become old. */
+  function current() {
+    const at = shop.changedOutside()
+    if (at !== seen) { owner = null; seen = at }
+    return owner ??= read()
+  }
 
   return {
     /** Something was saved: everything is written anew when it is asked for. */
     forget() { owner = null },
     /** { html, tag } or null when there is no such page. */
     page(path) {
-      owner ??= read()
+      current()
       if (!pages.has(path)) {
         fill(data) // another shop may have used the templates in between (tests)
         about({ ...built, ...owner, catalogue: `/catalogue/${version}.js` })
@@ -46,7 +53,7 @@ export function store(shop, dist) {
       }
       return pages.get(path)
     },
-    catalogue() { owner ??= read(); return { script, version } },
+    catalogue() { current(); return { script, version } },
   }
 }
 

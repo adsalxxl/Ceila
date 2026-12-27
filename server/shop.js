@@ -98,6 +98,8 @@ export function shop(db, dir) {
   const settings = () => ({ ...Object.fromEntries(Object.entries(SETTINGS).map(([k, d]) => [k, { ...d, ...setting(k) }])), currency: setting('currency') || 'USD' })
 
   return {
+    /** Another number once another process has written to the same file; what we write ourselves does not change it. */
+    changedOutside: () => one('PRAGMA data_version').data_version,
     known: () => ({ categories: new Set(all('SELECT id FROM categories').map((c) => c.id)), tags: new Set(all('SELECT id FROM tags').map((t) => t.id)) }),
 
     products: () => ({ products: out(all('SELECT * FROM products WHERE deleted_at IS NULL ORDER BY place, id')), deleted: out(all('SELECT * FROM products WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC')) }),
