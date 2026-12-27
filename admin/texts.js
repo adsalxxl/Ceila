@@ -81,7 +81,7 @@ export const T = {
     soldOut: 'Sold out', soldOutHint: 'Stays on the store, but nobody can put it in the bag.', hidden: 'Hidden', hiddenHint: 'Nobody sees it on the store until you show it.',
     onHome: 'On the home page', onHomeHint: 'The home page shows up to 6, in the order of your list.', onHomeFull: '6 products are there already. This one only appears if it comes before one of them in your list.',
     preview: 'Preview', previewTitle: 'How it looks in the shop', previewName: 'Name of the product', previewBrief: 'A few words for the card',
-    add: 'Add to bag', make: 'Make it yours', yours: 'yours',
+    add: 'Add to bag', make: 'Make it yours', fromWord: 'From',
     stock: 'Stock', notCounted: 'Not counted', leftNow: (n) => (n ? `${n} left` : 'None left'),
     waitPhotos: 'Waiting for the photos…', failedPhotos: 'Some photos were not uploaded. Try them again or remove them, then save.',
     needName: 'Give it a name.', needPrice: 'Write a price, for example 24.50.', needCategory: 'Choose a category.', nameLong: 'This name is too long. 80 letters is the most.',

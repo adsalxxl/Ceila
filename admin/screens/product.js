@@ -127,7 +127,7 @@ export async function productScreen({ id }) {
 
   /* The card beside it */
   const stage = h('div', { class: 'stage' })
-  const draw = () => fill(stage, card({ name: name.value.trim(), brief: brief.value.trim(), price: priceNow(), photo: photos.first(), handmade: flags.handmade.input.checked, customisable: flags.customisable.input.checked, soldOut: flags.soldOut.input.checked || readCount(stock.value) === 0, sale: saleValue() }))
+  const draw = () => fill(stage, card({ name: name.value.trim(), brief: brief.value.trim(), price: priceNow(), photo: photos.first(), handmade: flags.handmade.input.checked, customisable: flags.customisable.input.checked, out: flags.soldOut.input.checked || readCount(stock.value) === 0, sale: saleValue() }))
   const aside = h('aside', { class: 'preview', 'aria-label': P.previewTitle }, h('h2', {}, P.previewTitle), stage)
   const showCard = h('button', { class: 'btn is-quiet preview-btn', type: 'button', onclick: async () => {
     await openDialog('sheet show-card', (close) => [h('div', { class: 'sheet-top' }, h('h2', {}, P.previewTitle), h('button', { class: 'btn is-quiet', type: 'button', autofocus: true, onclick: () => close() }, T.common.close)), stage], { label: P.previewTitle })

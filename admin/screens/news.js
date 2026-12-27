@@ -26,11 +26,15 @@ function preview() {
   function draw() {
     const d = frame.contentDocument
     if (!d?.body || !now || !d.querySelector('main')) return
-    d.querySelectorAll('.news-bar, .news-pop, [data-news]').forEach((e) => e.remove())
-    const t = d.createElement('template'); t.innerHTML = (now.kind === 'bar' ? barHtml : popupHtml)(now) || ''
-    for (const e of t.content.children) e.setAttribute('data-news', '')
-    for (const e of t.content.querySelectorAll('dialog')) e.setAttribute('open', '')
-    if (now.kind === 'bar') d.body.prepend(t.content); else d.body.append(t.content)
+    d.querySelectorAll('[data-news-bar], dialog').forEach((e) => e.remove())
+    if (!d.getElementById('news-css')) d.head.append(Object.assign(d.createElement('link'), { id: 'news-css', rel: 'stylesheet', href: '/admin/shared/news.css' }))
+    const t = d.createElement('template')
+    t.innerHTML = now.kind === 'bar' ? barHtml(now) : `<dialog class="gift">${popupHtml(now)}</dialog>`
+    if (now.kind === 'bar') return d.body.prepend(t.content)
+    d.body.append(t.content)
+    const card = d.querySelector('dialog.gift'), photo = card.querySelector('.gift-photo')
+    if (photo) photo.style.objectPosition = `${photo.dataset.x}% ${photo.dataset.y}%`
+    card.showModal()
   }
   frame.addEventListener('load', draw)
   const seen = new ResizeObserver(fit); requestAnimationFrame(() => { fit(); if (box.parentElement) seen.observe(box.parentElement) })
