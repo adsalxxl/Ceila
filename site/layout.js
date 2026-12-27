@@ -1,6 +1,7 @@
 import { T } from '../src/texts.js'
 import { WORDMARK, WORDMARK_BOX } from '../src/lib/wordmark.js'
 import { products, categories } from '../src/lib/catalogue.js'
+import { auto } from '../src/lib/words.js'
 import { networks } from './networks.js'
 
 // What the server knows and the templates need: the built files (server/files.js), the address of the catalogue, the contact details.
@@ -81,7 +82,7 @@ ${footer ? foot() : ''}
   <div class="search-in">
     <div class="drawer-top"><h2 id="search-title">${T.search.title}</h2><button class="head-btn" type="button" data-close aria-label="${T.nav.close}">${icon.close}</button></div>
     <label class="field-label" for="q">${T.search.label}</label>
-    <input class="field search-field" id="q" type="search" autofocus autocomplete="off" spellcheck="false" enterkeyhint="search">
+    <input class="field search-field" id="q" type="search" dir="auto" autofocus autocomplete="off" spellcheck="false" enterkeyhint="search">
     <p class="hint" data-search-count role="status"></p>
     <ul class="search-list" data-search-list></ul>
   </div>
@@ -100,14 +101,14 @@ function reach() {
     c.email && `<a href="mailto:${esc(encodeURI(c.email))}">${esc(c.email)}</a>`,
     c.phone && `<a href="tel:+${digits(c.phone)}" aria-label="${T.footer.phone} ${esc(c.phone)}">${esc(c.phone)}</a>`,
     c.whatsapp && `<a href="https://wa.me/${digits(c.whatsapp)}" rel="noopener">${T.footer.whatsapp} ${esc(c.whatsapp)}</a>`,
-    ...[c.address, c.hours].map((t) => t && `<span dir="auto">${esc(t)}</span>`),
+    ...[c.address, c.hours].map((t) => t && `<span${auto(t)}>${esc(t)}</span>`),
   ].filter(Boolean)
   const links = networks.filter((n) => social[n.id]).map((n) => `<li><a href="${esc(social[n.id])}" rel="noopener" aria-label="${n.name}" title="${n.name}">${n.icon}</a></li>`)
   return `${lines.length ? `<address class="foot-reach" aria-label="${T.footer.contact}">${lines.join('')}</address>` : ''}${links.length ? `<ul class="foot-social" aria-label="${T.footer.social}">${links.join('')}</ul>` : ''}`
 }
 const foot = () => {
-  const link = (href, text, own) => `<li><a href="${href}"${own ? ' dir="auto"' : ''}>${text}</a></li>`
-  const list = kinds().map((c) => link(`/shop/?kind=${c.id}`, esc(c.name), true)), half = Math.ceil(list.length / 2)
+  const link = (href, text) => `<li><a href="${href}"${auto(text)}>${esc(text)}</a></li>`
+  const list = kinds().map((c) => link(`/shop/?kind=${c.id}`, c.name)), half = Math.ceil(list.length / 2)
   return `<footer class="foot">
   <div class="foot-about"><a class="foot-logo" href="/" aria-label="${T.nav.home}">${logo('foot-mark')}</a><p>${T.footer.about}</p>${reach()}</div>
   <ul>${list.slice(0, half).join('')}</ul>

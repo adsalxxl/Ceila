@@ -26,7 +26,12 @@ The owner is not technical. Whatever she saves is on the store at the next page 
 - A product's address (`slug`) comes from its first name and never changes on a rename. Names without Latin letters: `piece-<id>`.
 - Deleting a product is soft: 30 days in "Deleted", can be brought back, then it is removed with its photos.
 - Deleting a tag takes it off all products. Deleting a category that has products is refused (`category_in_use`, with `count`).
-- Texts may be in any language, Arabic too: `dir="auto"` where the owner's words are shown. Always escaped.
+- The operator's ruling, 2026-12-27: "all English only with support to type in arabic or any rtl language if needed." Store and admin are
+  English and left to right, no translation, no switch. What the owner types may be Arabic, Hebrew, Persian or mixed: each such text finds
+  its own direction (`dir="auto"`, `text-align: start`; helpers in `src/lib/words.js`), prices and the layout around it stay put. Always escaped.
+- Arabic letters: Amiri Bold beside DM Serif Display, Vazirmatn beside Hanken Grotesk, loaded only when such letters are on the page; other
+  scripts use the system's face. Search ignores tatweel and short vowels and takes the forms of alef, ة/ه and ى/ي as one letter.
+  The letter beads stay A to Z.
 - Text from the owner is plain text, no HTML.
 
 ## API
@@ -96,6 +101,10 @@ Settings      { contact: { email, phone, whatsapp, address, hours },
 | `/admin/shared/wordmark.js` | `src/lib/wordmark.js` |
 | `/admin/shared/hanken.woff2`, `hanken-ext.woff2` | `@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2`, `...-latin-ext-wght-normal.woff2` |
 | `/admin/shared/serif.woff2` | `@fontsource/dm-serif-display/files/dm-serif-display-latin-400-normal.woff2` |
+| `/admin/shared/arabic.woff2` | Vazirmatn, all weights. `tokens.css` names it `'Vazirmatn Variable'` in `--text` |
+| `/admin/shared/arabic-serif.woff2` | Amiri Bold, declared as weight 400. `tokens.css` names it `'Amiri'` in `--display` |
+
+Give both `@font-face` rules `unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC`.
 
 CSP: `default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self'; manifest-src 'self';
 form-action 'self'; base-uri 'none'; frame-ancestors 'none'`. (`blob:` for photos shown while they are being uploaded.)

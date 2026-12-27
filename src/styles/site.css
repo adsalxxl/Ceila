@@ -11,6 +11,21 @@
   font-weight: 100 900;
   font-display: swap;
 }
+/* Arabic and Persian: fetched only when such letters are on the page. */
+@font-face {
+  font-family: 'Amiri';
+  src: url('@fontsource/amiri/files/amiri-arabic-700-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Vazirmatn Variable';
+  src: url('@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC;
+}
 /* Fallbacks with the measures of the real faces, so nothing moves when they arrive. */
 @font-face {
   font-family: 'Display fallback';
@@ -192,6 +207,8 @@ dialog .qty { background: var(--petal); }
 
 /* Words of the owner: whatever she writes stays in its place */
 .item-name, .item-text, .buy h1, .buy-text, .facts dd, .bag-text a, .search-list b, .foot-reach, .hint { overflow-wrap: break-word; min-inline-size: 0; }
+[dir='auto'] { text-align: start; }
+:root [data-rtl] { line-height: 1.55; letter-spacing: 0; } /* room above and below for the marks; spaced letters would come apart */
 .item-add:disabled { pointer-events: none; }
 .gone { display: inline-block; font-size: var(--t-small); font-weight: 500; line-height: 1.5rem; color: var(--berry); }
 .search-list .gone { display: block; }

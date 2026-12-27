@@ -4,6 +4,7 @@ import { products, bySlug, categories, tags, shipping, money, focus } from './ca
 import { baseOf, decode, nameOf } from './design.js'
 import { savedDesign, onBag, keyOf, priceOfLine, soldOut, bagCount, bagTotal, setQty, addLine, MAX_QTY } from './store.js'
 import { flatStrand } from './flat.js'
+import { auto, apart, fold } from './words.js'
 import { beadRow } from './figure.js'
 
 export const $ = (s, el = document) => el.querySelector(s)
@@ -40,7 +41,7 @@ document.addEventListener('click', (e) => {
   const t = $('span', b) || b
   t.textContent = T.product.inBag
   b.classList.add('is-in')
-  say(`${bySlug[b.dataset.addSlug].name}. ${T.product.added}`)
+  say(`${apart(bySlug[b.dataset.addSlug].name)}. ${T.product.added}`)
   clearTimeout(b.timer)
   b.timer = setTimeout(() => { t.textContent = T.product.add; b.classList.remove('is-in') }, 2400)
 })
@@ -53,7 +54,7 @@ function sums() {
   const goods = bagTotal(), { price, note } = shipping, known = price !== null && bagCount() > 0
   return `<div>${known ? row(T.bag.goods, money(goods)) + row(T.bag.shipping, price ? money(price) : T.bag.free) : ''}
     <p class="bag-total"><span>${T.bag.total}</span><span>${money(goods + (known ? price : 0))}</span></p>
-    ${price === null ? `<p class="hint">${T.bag.later}</p>` : ''}${note ? `<p class="hint" dir="auto">${esc(note)}</p>` : ''}</div>`
+    ${price === null ? `<p class="hint">${T.bag.later}</p>` : ''}${note ? `<p class="hint"${auto(note)}>${esc(note)}</p>` : ''}</div>`
 }
 onBag((lines, ok = true) => {
   const n = bagCount()
@@ -70,9 +71,9 @@ onBag((lines, ok = true) => {
         const href = p ? `/product/${p.slug}/` : `/make/?d=${l.design}`
         return `<li class="bag-line${soldOut(l) ? ' is-gone' : ''}" data-key="${esc(keyOf(l))}">
           <a class="shot${d ? ' is-made' : ''}" href="${href}" tabindex="-1" aria-hidden="true">${p ? thumb(p) : l.pic ? `<img src="${esc(l.pic)}" alt="">` : flatStrand(d, 160, 200)}</a>
-          <div class="bag-text"><a href="${href}" dir="auto">${esc(name)}</a><span>${money(priceOfLine(l) * l.qty)}</span></div>
+          <div class="bag-text"><a href="${href}"${auto(name)}>${esc(name)}</a><span>${money(priceOfLine(l) * l.qty)}</span></div>
           <div class="bag-do">${soldOut(l) ? `<span class="gone">${T.bag.soldOut}</span>` : `<div class="qty" role="group" aria-label="${T.product.qty}"><button type="button" data-do="less" aria-label="${T.product.less}"${l.qty < 2 ? ' disabled' : ''}>−</button><output>${l.qty}</output><button type="button" data-do="more" aria-label="${T.product.more}"${l.qty >= MAX_QTY ? ' disabled' : ''}>+</button></div>`}
-          <button type="button" class="link" data-do="remove" aria-label="${T.bag.remove} ${esc(name)}">${T.bag.remove}</button></div></li>`
+          <button type="button" class="link" data-do="remove" aria-label="${T.bag.remove} ${esc(apart(name))}">${T.bag.remove}</button></div></li>`
       }).join('')}</ul>
       <div class="bag-end">${sums()}
       <button class="btn" type="button" disabled>${T.bag.checkout}</button><p class="hint">${ok ? T.bag.note : T.bag.full}</p></div>`
@@ -95,13 +96,13 @@ bag.addEventListener('click', (e) => {
 const q = $('#q')
 const list = $('[data-search-list]')
 const named = (list, ids) => list.filter((x) => ids.includes(x.id)).map((x) => x.name).join(' ')
-const words = (p) => `${p.name} ${p.text} ${named(categories, [p.kind])} ${named(tags, p.tagIds)} ${p.handmade ? T.shop.handmade : ''} ${p.customisable ? T.shop.customisable : ''}`.toLowerCase()
+const words = (p) => fold(`${p.name} ${p.text} ${named(categories, [p.kind])} ${named(tags, p.tagIds)} ${p.handmade ? T.shop.handmade : ''} ${p.customisable ? T.shop.customisable : ''}`)
 const search = () => {
-  const terms = q.value.toLowerCase().split(/\s+/).filter(Boolean)
-  const score = (p) => terms.filter((t) => p.name.toLowerCase().includes(t)).length
+  const terms = fold(q.value).split(/\s+/).filter(Boolean)
+  const score = (p) => terms.filter((t) => fold(p.name).includes(t)).length
   const found = products.filter((p) => terms.every((t) => words(p).includes(t.length > 4 ? t.replace(/(ies|y|s)$/, '') : t))).sort((a, b) => score(b) - score(a))
-  $('[data-search-count]').textContent = !terms.length ? '' : found.length ? T.search.count(found.length) : T.search.none(q.value.trim())
-  list.innerHTML = (terms.length ? found : products.slice(0, 4)).map((p) => `<li><a href="/product/${p.slug}/"><span class="shot">${thumb(p)}</span><span><b dir="auto">${esc(p.name)}</b>${p.customisable ? T.shop.from(money(p.price)) : money(p.price)}${p.soldOut ? `<span class="gone">${T.shop.soldOut}</span>` : ''}</span></a></li>`).join('')
+  $('[data-search-count]').textContent = !terms.length ? '' : found.length ? T.search.count(found.length) : T.search.none(apart(q.value.trim()))
+  list.innerHTML = (terms.length ? found : products.slice(0, 4)).map((p) => `<li><a href="/product/${p.slug}/"><span class="shot">${thumb(p)}</span><span><b${auto(p.name)}>${esc(p.name)}</b>${p.customisable ? T.shop.from(money(p.price)) : money(p.price)}${p.soldOut ? `<span class="gone">${T.shop.soldOut}</span>` : ''}</span></a></li>`).join('')
 }
 q.addEventListener('input', search)
 q.addEventListener('keydown', (e) => { if (e.key === 'Enter') $('a', list)?.click() })

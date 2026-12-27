@@ -9,8 +9,8 @@
   --leaf: #4f5b22;
   --thread: #ecc3c2; /* the only line there is: thin, between a line of controls and what it controls */
 
-  --display: 'DM Serif Display', 'Display fallback', Georgia, serif;
-  --text: 'Hanken Grotesk Variable', 'Hanken fallback', system-ui, sans-serif;
+  --display: 'DM Serif Display', 'Amiri', 'Display fallback', Georgia, serif;
+  --text: 'Hanken Grotesk Variable', 'Vazirmatn Variable', 'Hanken fallback', system-ui, sans-serif;
 
   --t-small: 0.9375rem;
   --t-body: 1.0625rem;
