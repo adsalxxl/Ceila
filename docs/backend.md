@@ -89,10 +89,11 @@ Settings      { contact: { email, phone, whatsapp, address, hours },
 - `onHome`: shown under "Ready to go as they are" on the home page, in store order, at most 6; the first is the large card.
 
 ## Files of the admin
-`/admin` leads to `/admin/`. `/admin/*` serves the folder `admin/` as it is, and four things it shares with the store:
+`/admin` leads to `/admin/`. `/admin/*` serves the folder `admin/` as it is, and what it shares with the store:
 | Address | File |
 |---|---|
 | `/admin/shared/tokens.css` | `src/styles/tokens.css` |
+| `/admin/shared/wordmark.js` | `src/lib/wordmark.js` |
 | `/admin/shared/hanken.woff2`, `hanken-ext.woff2` | `@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2`, `...-latin-ext-wght-normal.woff2` |
 | `/admin/shared/serif.woff2` | `@fontsource/dm-serif-display/files/dm-serif-display-latin-400-normal.woff2` |
 
