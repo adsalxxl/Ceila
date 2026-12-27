@@ -134,10 +134,12 @@ export const starter = (base) => (base === 'necklace' ? withName(hero, '').desig
 // On the home page the strand spells the shop's name until she types her own. /make/ starts without letters.
 export const HERO_NAME = 'CEILA'
 export const heroStart = () => withName(hero, HERO_NAME).design
-export const fromProduct = (slug) => {
-  const kind = bySlug[slug]?.kind
-  if (slug === 'pearl-cherry-necklace') return { base: 'necklace', metal: 'gold', pieces: read('pearl*13 cherry pearl*13') }
-  if (slug === 'name-bracelet') return { base: 'bracelet', metal: 'gold', pieces: read('pearl*8 small-pearl*2 pearl*8') }
+// Two products of the first stock are photographed with a strand of their own.
+const OWN = { 'pearl-cherry-necklace': ['necklace', 'pearl*13 cherry pearl*13'], 'name-bracelet': ['bracelet', 'pearl*8 small-pearl*2 pearl*8'] }
+/** The strand a customisable product starts with: its own, or the one of its category. */
+export const fromProduct = (slug, kind = bySlug[slug]?.kind) => {
+  const [base, pieces] = Object.hasOwn(OWN, slug) ? OWN[slug] : []
+  if (base && (!kind || kind === base)) return { base, metal: 'gold', pieces: read(pieces) }
   return baseOf(kind) ? starter(kind) : null
 }
 

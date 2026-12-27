@@ -101,6 +101,19 @@ CSP: `default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; 
 form-action 'self'; base-uri 'none'; frame-ancestors 'none'`. (`blob:` for photos shown while they are being uploaded.)
 Screens are addressed behind a `#` (`/admin/#/products/12`), the server never sees them.
 
+### Details settled while building
+- Run it: `ADMIN_USERNAME=owner ADMIN_PASSWORD=<8 or more> PORT=8080 DATA_DIR=./.data npm run serve` (builds, then serves store, API and `admin/`).
+- Ids: products and tags are whole numbers, categories and photos are strings. Unknown fields in a body are ignored, so a whole
+  `Product` can be sent back.
+- Every write needs the `Content-Type` header, also one without a body (copy, restore, DELETE).
+- Categories: an equal name (any case) answers 409 `exists`. Products under "Deleted" count for `category_in_use`, because they can come back.
+- `price` is ignored while a product is customisable. When that is switched off without a new price, the last one stays.
+- A wrong current password in `PUT /password` is 400 `invalid` with `fields.current`; it counts as a try. A new password has 8 characters or more.
+- The address of a copy (`copy-of-...`) is made anew when the hidden copy gets its own name for the first time.
+- More than 6 products may be marked `onHome`; the first 6 in store order are shown.
+- "Made by hand" on the home page shows the newest visible handmade product with a photo as the card, and the next newest as the large picture.
+- HEIC answers 415 `heic`, other files 415 `not_a_picture`, too many bytes or pixels 413 `too_large`.
+
 ## Store side
 - Shop: filter by tag beside the categories, only tags in use, `?tag=<id>`; tags on the product page link there. Search finds tags.
 - Footer on every page, and on phones: contact details and social links, only what is filled in.
