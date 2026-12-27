@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
@@ -34,6 +34,14 @@ test('photos: taken in, turned, made small, refused', async (t) => {
   is((await s.call('GET', '/products/2')).body.photos.length, 1)
   bad(await s.call('PATCH', '/products/2', { photos: Array.from({ length: 9 }, (_, n) => ({ id: `x${n}` })) }), 400, 'invalid', 'photos')
   for (const url of ['/photos/..%2Fceila.db', '/photos/../ceila.db', '/photos/', '/photos/nix.webp']) is((await s.raw('GET', url)).status, 404, url)
+})
+
+test('a photo the database does not take leaves no files', async (t) => {
+  const s = await open(t), files = () => readdirSync(join(s.dir, 'photos')).length, before = files()
+  const db = new DatabaseSync(join(s.dir, 'ceila.db'))
+  db.exec("CREATE TRIGGER full BEFORE INSERT ON photos BEGIN SELECT raise(ABORT, 'database or disk is full'); END"); db.close()
+  bad(await s.upload(await picture().jpeg().toBuffer()), 500, 'broken')
+  is(files(), before)
 })
 
 test('clearing up: products after 30 days, loose photos after 15', async (t) => {

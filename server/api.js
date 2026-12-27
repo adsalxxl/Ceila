@@ -2,7 +2,7 @@
 import multipart from '@fastify/multipart'
 import * as check from './check.js'
 import { Problem } from './problem.js'
-import { MAX_BYTES, takeIn } from './photos.js'
+import { MAX_BYTES, drop, takeIn } from './photos.js'
 
 const originOf = (req) => { const o = URL.parse(req.headers.origin || ''); return !!o && /^https?:$/.test(o.protocol) && o.host === req.headers.host }
 
@@ -63,7 +63,10 @@ export async function api(app, { shop, dir, sessions, tries, changed }) {
   app.post('/photos', { config: { type: 'multipart/form-data' }, bodyLimit: MAX_BYTES + 1e5 }, async (req, reply) => {
     const file = await req.file()
     if (!file || file.fieldname !== 'photo') throw new Problem(400, 'invalid', 'Choose a photo first.')
-    return reply.code(201).send(shop.addPhoto(await takeIn(dir, await file.toBuffer())))
+    const photo = await takeIn(dir, await file.toBuffer())
+    let added
+    try { added = shop.addPhoto(photo) } catch (e) { await drop(dir, photo.id); throw e } // files without a row would stay for ever
+    return reply.code(201).send(added)
   })
 
   app.get('/categories', async () => ({ categories: shop.categories() }))
