@@ -21,7 +21,6 @@ COPY site ./site
 COPY server ./server
 COPY admin ./admin
 COPY --from=build /app/dist ./dist
-VOLUME /data
 EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s CMD wget -qO /dev/null http://127.0.0.1/healthz || exit 1
 # Starts as root only to make the volume its own, then goes on as "node": server/step-down.js

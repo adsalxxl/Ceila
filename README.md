@@ -24,8 +24,9 @@ npm test                                                  # API and store pages
 An empty database is filled once with the first stock (`src/data/products.json` and its photographs), never again.
 
 Container: `docker build -t ceila . && docker run -p 8080:80 -v ceila:/data -e ADMIN_USERNAME=... -e ADMIN_PASSWORD=... ceila`.
-**Everything the owner makes is in `/data`: without a volume there it is gone with the next deploy.** The program starts as root
-only to take over the volume, then runs as `node`.
+**Everything the owner makes is in `/data`: without a volume there it is gone with the next deploy.** The program starts without one
+too, and then writes `WARNING: NO VOLUME AT /data` to its log: look there after the first deploy. It starts as root only to take over the
+volume, then runs as `node`.
 
 ## Back up, restore, password
 
