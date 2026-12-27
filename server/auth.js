@@ -58,8 +58,11 @@ export function tries() {
 }
 export function addressOf(req, trustCf) {
   const ip = (trustCf && req.headers['cf-connecting-ip']) || req.ip
-  // One home has a whole /64 of IPv6 addresses.
-  return isIPv6(ip) && !ip.startsWith('::') ? ip.split(':').slice(0, 4).join(':') : ip
+  if (!isIPv6(ip) || ip.startsWith('::')) return ip
+  // One home has a whole /64 of IPv6 addresses: the first four groups, with the zeros put back that "::" and a short group leave out.
+  const [front, back] = ip.split('::').map((s) => s.split(':'))
+  const groups = back ? [...front, ...Array(Math.max(0, 8 - front.length - back.length)).fill('0'), ...back] : front
+  return groups.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(':')
 }
 
 const digest = (token) => createHash('sha256').update(token).digest('hex')

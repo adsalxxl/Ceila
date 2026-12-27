@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
-import { tries } from '../server/auth.js'
+import { addressOf, tries } from '../server/auth.js'
 import { LOGIN, bad, is, open, same } from './help.js'
 
 test('sign-in, session, password', async (t) => {
@@ -52,6 +52,13 @@ test('limits on tries: per address, many at once are counted', async (t) => {
   s.cookie = ''
   for (let n = 0; n < 8; n++) await s.signIn(wrong, from(`2001:db8:1:1::${n + 1}`))
   bad(await s.signIn(LOGIN, from('2001:db8:1:1::99')), 429, 'too_many')
+})
+
+test('IPv6 addresses are counted by their /64, however short they are written', () => {
+  const of = (ip) => addressOf({ headers: { 'cf-connecting-ip': ip } }, true)
+  for (const ip of ['2001:db8::1', '2001:db8::ffff:1', '2001:DB8:0:0:1:2:3:4', '2001:0db8:0000:0000::9', '2001:db8:0:0:5::', '2001:db8::1.2.3.4']) is(of(ip), '2001:db8:0:0', ip)
+  is(of('2001:db8:0:1::1'), '2001:db8:0:1'); is(of('2001:db8:1::1'), '2001:db8:1:0'); is(of('2001::5:6:7:8:9'), '2001:0:0:5')
+  for (const ip of ['192.0.2.1', '::1', '::ffff:192.0.2.1']) is(of(ip), ip)
 })
 
 test('limits on tries: 1000 together, which do not touch a device that has signed in before', () => {
