@@ -8,9 +8,9 @@ const TICK = 1 / 240 // one step of the motion, whatever the screen's rate
 const GLIDE = 0.075 // seconds: how a curve and the room of a piece follow their goal (two passes, so they start softly too)
 const MARGIN = 2.6 // units of canvas around the strand
 
-const pictures = new Map()
+export const pictures = new Map()
 /** Loads a picture once; resolves also when it is missing, the strand then goes on without it. */
-function picture(src) {
+export function picture(src) {
   let p = pictures.get(src)
   if (!p) {
     const img = new Image()
@@ -23,7 +23,7 @@ function picture(src) {
   return p
 }
 /** The picture brought near the size it is drawn at, so that drawing is cheap and fine lines do not shimmer. */
-function sized(p, scale) {
+export function sized(p, scale) {
   let step = 1
   while (step > scale * 1.9) step /= 2
   if (step === 1) return p.img
@@ -346,7 +346,7 @@ export function mountNecklace(el, { design, shape = 'hero', onPick, onRest, onFr
   const watch = new ResizeObserver(resize)
   watch.observe(frame)
   if (frame !== el) watch.observe(el)
-  const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake() }, { rootMargin: '80px' })
+  const seen = new IntersectionObserver((seen) => { visible = seen.at(-1).isIntersecting; if (visible) wake() }, { rootMargin: '80px' })
   seen.observe(frame)
 
   // Pointer. The page scrolls on every upright swipe (touch-action), a clear sideways pull or a tap is for the strand.

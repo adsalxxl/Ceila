@@ -10,3 +10,9 @@ export const apart = (text) => (RTL.test(text) ? `\u2068${text}\u2069` : text)
     Persian ones; every digit is 0 to 9. */
 export const fold = (text) => text.normalize('NFKD').replace(/[\p{Mn}\u0640\u200b-\u200f]/gu, '').toLowerCase()
   .replace(/ٱ/g, 'ا').replace(/ة/g, 'ه').replace(/[ىی]/g, 'ي').replace(/ک/g, 'ك').replace(/[٠-٩۰-۹]/g, (d) => d.charCodeAt(0) & 15)
+
+/** The last day of a sale in words: "Until Sunday". Days are written 2027-01-31. */
+export function until(day, today) {
+  const at = (d) => Date.parse(`${d}T12:00:00Z`), left = Math.round((at(day) - at(today)) / 864e5), say = (o) => new Intl.DateTimeFormat('en-GB', { ...o, timeZone: 'UTC' }).format(at(day))
+  return left <= 0 ? 'Only today' : left === 1 ? 'Until tomorrow' : left < 7 ? `Until ${say({ weekday: 'long' })}` : `Until ${say({ day: 'numeric', month: 'long', ...(day.slice(0, 4) === today.slice(0, 4) ? {} : { year: 'numeric' }) })}`
+}

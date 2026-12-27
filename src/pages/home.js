@@ -5,6 +5,7 @@ import { saveDesign } from '../lib/store.js'
 import { wireName } from '../lib/name-input.js'
 import { mountNecklace } from '../necklace/index.js'
 import { mountFlight } from '../lib/logo-flight.js'
+import { mountStrand } from '../lib/charm-strand.js'
 
 const hero = $('[data-hero]')
 const loop = $('[data-loop]', hero)
@@ -103,4 +104,7 @@ $('[data-hero-form]').addEventListener('submit', (e) => {
   saveDesign(mine)
   location.href = `/make/?d=${encode(mine)}`
 })
-if (import.meta.env.DEV || new URLSearchParams(location.search).has('probe')) window.__hero = { neck, flight }
+const charms = $('[data-charms]')
+const strand = charms && mountStrand(charms)
+
+if (import.meta.env.DEV || new URLSearchParams(location.search).has('probe')) window.__hero = { neck, flight, strand }

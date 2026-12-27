@@ -222,7 +222,7 @@ test('addresses and headers', async (t) => {
   for (const e of ['br', 'gzip']) is((await s.raw('GET', '/shop/', { headers: { 'accept-encoding': e } })).headers['content-encoding'], e)
   const css = await s.raw('GET', '/admin/shared/tokens.css')
   is(css.status, 200); assert.match(css.headers['content-security-policy'], /script-src 'self';.*frame-ancestors 'none'/); is(css.headers['cache-control'], 'no-store'); is(css.headers['x-robots-tag'], 'noindex')
-  for (const f of ['hanken.woff2', 'hanken-ext.woff2', 'serif.woff2']) is((await s.raw('GET', `/admin/shared/${f}`)).status, 200)
+  for (const f of ['prices.js', 'hanken.woff2', 'hanken-ext.woff2', 'serif.woff2']) is((await s.raw('GET', `/admin/shared/${f}`)).status, 200)
   for (const u of ['/', '/api/admin/session', '/icon.svg', '/admin/shared/tokens.css']) is((await s.raw('GET', u)).headers['x-content-type-options'], 'nosniff')
   same((await s.raw('GET', '/healthz')).body, { ok: true })
 })

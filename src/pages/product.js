@@ -1,14 +1,15 @@
 import { T } from '../texts.js'
 import { $, $$, openDialog, say } from '../lib/shell.js'
-import { addLine, MAX_QTY } from '../lib/store.js'
-import { money } from '../lib/catalogue.js'
+import { addLine, todayFor, MAX_QTY } from '../lib/store.js'
+import { money, bySlug } from '../lib/catalogue.js'
 
 const root = $('[data-product]')
 const slug = root.dataset.product
 const form = $('[data-buy]', root)
 const out = $('[data-qty]', form)
 const add = $('[data-add]', form)
-const price = $('[data-price]', form)
+const now = $('[data-now]', form), was = $('[data-was]', form)
+const most = Math.min(MAX_QTY, bySlug[slug]?.left ?? MAX_QTY)
 let line = () => ({ slug })
 let ready = () => true
 let picture = async () => null
@@ -19,8 +20,9 @@ form.addEventListener('click', (e) => {
   if (!step) return
   out.textContent = qty() + +step.dataset.step
   $('[data-step="-1"]', form).disabled = qty() <= 1
-  $('[data-step="1"]', form).disabled = qty() >= MAX_QTY
+  $('[data-step="1"]', form).disabled = qty() >= most
 })
+if (most < 2) { const b = $('[data-step="1"]', form); if (b) b.disabled = true }
 let timer
 form.addEventListener('submit', async (e) => {
   e.preventDefault()
@@ -69,14 +71,17 @@ if (stage) {
     const n = design.pieces.findIndex(D.isLetter)
     if (n >= 0) design = D.recoloured(design, n, form.letters.value)
     neck.setDesign(design)
-    price.textContent = money(D.priceOf(design))
-    $('[data-more]', form).href = `/make/?d=${D.encode(design)}`
+    // The sale of the product goes along while she builds.
+    const full = D.priceOf(design)
+    now.textContent = money(todayFor(slug, full))
+    if (was) was.textContent = money(full)
+    $('[data-more]', form).href = `/make/?from=${slug}&d=${D.encode(design)}`
   }
   form.addEventListener('change', (e) => { if (e.target.type === 'radio') update() })
   if (input.value) input.dispatchEvent(new Event('input'))
   else update()
   if (location.hash === '#your-name') input.focus()
-  line = () => ({ design: D.encode(design) })
+  line = () => ({ slug, design: D.encode(design) })
   ready = () => {
     if (name || !slug.startsWith('name-')) return true
     input.focus()

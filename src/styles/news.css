@@ -1,0 +1,45 @@
+/* The owner's news. HTML in src/lib/news.js; shared with the admin's previews: classes only. */
+
+/* One line of satin above everything. The picture repeats without a seam (scripts/studio/ribbons.py). */
+.bar { position: relative; display: flex; align-items: center; min-block-size: 2.75rem; padding-inline: max(3rem, env(safe-area-inset-left)); color: #fff6f1; background: #c01b50 url('/studio/sale/bar-cherry.webp') 50% 50% / auto 100% repeat-x; box-shadow: inset 0 -1px 0 rgb(80 0 32 / 0.22), inset 0 1px 0 rgb(255 214 224 / 0.2); font: 400 0.9375rem / 1.35 var(--text, sans-serif); overflow: hidden; }
+.bar.is-blush { color: var(--wine, #4a0a22); background-color: #f4c9c9; background-image: url('/studio/sale/bar-blush.webp'); box-shadow: inset 0 -1px 0 rgb(150 40 66 / 0.14); }
+.bar-in { flex: 1; min-inline-size: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 1rem; padding-block: 0.3rem; }
+.bar-text { margin: 0; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+.bar-text b { font-weight: 600; }
+.bar-text :is(b, span) { display: inline-block; }
+.bar-go { display: inline-flex; align-items: center; min-block-size: 2.75rem; margin-block: -0.3rem; color: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; white-space: nowrap; }
+.bar-close { position: absolute; inset-block: 0; inset-inline-end: max(0.25rem, env(safe-area-inset-right)); display: grid; place-items: center; inline-size: 2.75rem; min-block-size: 2.75rem; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.bar :focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+
+/* A code to copy: written on a slip of paper */
+.news-code { display: inline-flex; align-items: center; gap: 0.6rem; min-block-size: 2.75rem; padding: 0; border: 0; background: none; color: var(--wine, #4a0a22); font: inherit; cursor: pointer; }
+.news-code b { font-weight: 600; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
+.bar .news-code { gap: 0; block-size: 2.15rem; min-block-size: 0; }
+.bar .news-code b { padding: 0.18rem 0.6rem; border-radius: 3px 0 0 3px; background: #fbeee4; box-shadow: 0 1px 2px rgb(80 0 32 / 0.35); }
+.bar .news-copy { padding: 0.18rem 0.6rem; border-radius: 0 3px 3px 0; background: #f4ddd0; box-shadow: 0 1px 2px rgb(80 0 32 / 0.35); }
+.news-copy { font-weight: 500; }
+
+/* The popup: a card of pearl stock with a band of satin round it, laid on the table */
+.gift { position: fixed; inset: 0; margin: auto; inline-size: min(27rem, 100vw - 2rem); max-inline-size: none; block-size: fit-content; max-block-size: calc(100dvh - 2rem); padding: 0; border: 0; overflow: visible; background: none; color: var(--wine, #4a0a22); }
+.gift::backdrop { background: rgb(122 18 56 / 0.28); }
+.gift-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); max-block-size: calc(100dvh - 2rem); overflow: auto; border-radius: 1.1rem; background: #fff9f6; border: 1.5px solid var(--edge-line, #e8b9bf); box-shadow: 1.4rem 2.2rem 3.4rem -1.2rem rgb(110 16 48 / 0.5); font: 400 1.0625rem / 1.5 var(--text, sans-serif); }
+.gift-photo { inline-size: 100%; block-size: auto; aspect-ratio: 3 / 2; max-block-size: 38dvh; object-fit: cover; }
+.gift-band { block-size: 2.4rem; background: url('/studio/sale/bar-cherry.webp') 30% 50% / auto 100% repeat-x; box-shadow: 0 3px 7px -1px rgb(110 16 48 / 0.36), 0 1px 1px rgb(110 16 48 / 0.3); }
+.gift-card.is-blush .gift-band { background-image: url('/studio/sale/bar-blush.webp'); }
+.gift-card:not(.has-photo) .gift-band { margin-block-start: 3.4rem; }
+.gift-text:focus { outline: 0; }
+.gift-text { display: grid; gap: 0.75rem; justify-items: start; padding: 1.5rem clamp(1.25rem, 6vw, 2rem) clamp(1.5rem, 6vw, 2rem); }
+.gift-text > * { max-inline-size: 100%; overflow-wrap: anywhere; }
+.gift-text p { margin: 0; white-space: pre-line; }
+.gift-title { margin: 0; font: 400 clamp(1.75rem, 1.4rem + 1.6vw, 2.25rem) / 1.12 var(--display, serif); color: var(--berry, #7a1238); text-wrap: balance; }
+.gift-title[data-rtl] { line-height: 1.5; }
+.gift-close { position: absolute; z-index: 1; inset-block-start: 0.35rem; inset-inline-end: 0.35rem; display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: #fff9f6; color: var(--berry, #7a1238); cursor: pointer; }
+.gift .news-code { gap: 0.9rem; padding-inline: 1.15rem 1rem; background: #fbeee4; border-radius: 4px; box-shadow: 0.15rem 0.3rem 0.5rem -0.1rem rgb(150 40 66 / 0.4); }
+.gift .news-copy { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.gift .gift-go { margin-block-start: 0.35rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .gift[open] .gift-card { animation: gift-lands 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .gift[open]::backdrop { animation: gift-dims 0.4s both; }
+  @keyframes gift-lands { from { opacity: 0; transform: translateY(1.6rem) rotate(-2.2deg) scale(1.03); box-shadow: 3rem 5rem 5rem -1rem rgb(110 16 48 / 0.2); } }
+  @keyframes gift-dims { from { opacity: 0; } }
+}

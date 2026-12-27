@@ -47,7 +47,7 @@ export async function unmix(file, w, h, blur = 1.6, floor = .03) {
 const small = async (img, file, max, alpha) => { let b; for (let q = 86; q >= 30; q -= 8) { b = await img.clone().webp({ quality: q, alphaQuality: alpha ?? Math.max(82, q), effort: 4, smartSubsample: true }).toBuffer(); if (b.length <= max) break } fs.writeFileSync(file, b); return b.length }
 
 const r2 = (v) => +v.toFixed(2)
-const metas = fs.readdirSync(raw).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5))
+const metas = (fs.existsSync(raw) ? fs.readdirSync(raw) : []).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5))
 const pieces = {}, heavy = []
 const memo = root + 'scripts/studio/out/cut/', self = fs.statSync(new URL(import.meta.url)).mtimeMs; fs.mkdirSync(memo, { recursive: true })
 const one = async (key) => {

@@ -46,7 +46,7 @@ export function mountFlight({ svg, link, head, hero, loop, neck, first, calm, in
 
   const measure = () => {
     const s = svg.getBoundingClientRect(), l = loop.getBoundingClientRect(), y = scrollY
-    at = { S: s.width / WORDMARK_BOX[0], x: s.left, y: s.top, lx: l.left, ly: l.top + y, H: hero.offsetHeight, w: innerWidth }
+    at = { S: s.width / WORDMARK_BOX[0], x: s.left, y: s.top - head.getBoundingClientRect().top, bar: hero.getBoundingClientRect().top + y, lx: l.left, ly: l.top + y, H: hero.offsetHeight, w: innerWidth }
   }
   const byScroll = () => clamp(((scrollY - base) / at.H - FROM) / (TO - FROM))
   const aim = () => { goal = name || focus ? 1 : byScroll() }
@@ -54,6 +54,7 @@ export function mountFlight({ svg, link, head, hero, loop, neck, first, calm, in
   function show(P) {
     const root = document.documentElement
     if (calm) { link.classList.toggle('is-home', P > 0.5); head.style.setProperty('--aside', P > 0.5 ? 0 : -1); return }
+    const top = at.y + Math.max(0, at.bar - scrollY) // below the news bar, as long as that is in the window
     const boxes = P < 1 ? neck.letterBoxes().filter((b) => b.logo) : []
     letters.forEach((o, i) => {
       const way = P * (1 + GAP * (n - 1)) - i * GAP, q = way > 0.9995 ? 1 : clamp(way)
@@ -71,7 +72,7 @@ export function mountFlight({ svg, link, head, hero, loop, neck, first, calm, in
       const g = o.m.glyph, u = b.unit / UNIT, c = Math.cos(b.angle), s = Math.sin(b.angle)
       const gx = (g.x + g.w / 2 - o.m.cx) * u, gy = (g.y + g.h / 2 - o.m.cy) * u
       const x0 = at.lx + b.x + gx * c - gy * s, y0 = at.ly - scrollY + b.y + gx * s + gy * c
-      const x1 = at.x + o.cx * at.S, y1 = at.y + o.cy * at.S
+      const x1 = at.x + o.cx * at.S, y1 = top + o.cy * at.S
       const e = q * q * (3 - 2 * q)
       // The arc: off sideways over the table, then up into the corner.
       const kx = mix(x1, x0, 0.22), ky = mix(y0, y1, 0.06)
@@ -80,10 +81,10 @@ export function mountFlight({ svg, link, head, hero, loop, neck, first, calm, in
       const x = a * x0 + m * kx + z * x1, y = a * y0 + m * ky + z * y1
       const k0 = u / o.f, k = k0 * Math.pow(at.S / k0, e) * (1 + 0.2 * lift)
       const turn = (b.angle * (1 - e) - 0.16 * Math.sin(Math.PI * e)) * (180 / Math.PI)
-      const t = `translate(${(x - at.x) / at.S} ${(y - at.y) / at.S}) rotate(${turn}) scale(${k / at.S}) translate(${-o.cx} ${-o.cy})`
+      const t = `translate(${(x - at.x) / at.S} ${(y - top) / at.S}) rotate(${turn}) scale(${k / at.S}) translate(${-o.cx} ${-o.cy})`
       o.all.setAttribute('transform', t)
       const off = lift * b.unit * 0.9
-      o.dark.setAttribute('transform', `translate(${(x + off - at.x) / at.S} ${(y + off * 1.1 - at.y) / at.S}) scale(${(k * (1 + 0.25 * lift)) / at.S}) translate(${-o.cx} ${-o.cy})`)
+      o.dark.setAttribute('transform', `translate(${(x + off - at.x) / at.S} ${(y + off * 1.1 - top) / at.S}) scale(${(k * (1 + 0.25 * lift)) / at.S}) translate(${-o.cx} ${-o.cy})`)
       o.dark.setAttribute('opacity', 1 - smooth(0.02, 0.6, q))
       o.bead.setAttribute('opacity', 1 - smooth(0.22, 0.68, q))
       o.ink.setAttribute('opacity', smooth(0, 0.14, q))
@@ -99,7 +100,7 @@ export function mountFlight({ svg, link, head, hero, loop, neck, first, calm, in
 
   // The header gets a ground of its own as soon as something passes below it. At the top it lies on the table.
   // There the necklace comes in where the wordmark moves the links to: small windows do without them until she scrolls.
-  const ground = () => { head.classList.toggle('has-ground', scrollY > 6); hero.classList.toggle('is-hers', name); head.classList.toggle('is-hers', name && scrollY <= 6) }
+  const ground = () => { const y = scrollY - (at?.bar || 0); head.classList.toggle('has-ground', y > 6); hero.classList.toggle('is-hers', name); head.classList.toggle('is-hers', name && y <= 6) }
   let shown = -1, last = -1
   function step(dt) {
     if (!at) return false

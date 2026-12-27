@@ -3,7 +3,7 @@
    line the name lies on. The canvas and the server's picture (site/hero.js) both read them, so neither can drift. */
 .hero {
   --shape: wide;
-  --h: max(100svh, 35rem);
+  --h: max(100svh - var(--bar, 0px), 35rem);
   --w: min(0.92 * var(--h), 72vw);
   --cx: 50%;
   --name: calc(var(--h) - 0.315 * var(--w) - 0.02 * var(--h));
@@ -84,7 +84,7 @@
 }
 /* Phones upright: the field comes below, in reach of the thumb */
 @media (max-width: 599.9px) and (max-aspect-ratio: 5/4) {
-  .hero { --h: max(100svh, 30rem); --shape: tall; --w: min(88vw, 0.66 * var(--h)); --name: min(1.5 * var(--w), var(--h) - 0.33 * var(--w) - 5.6rem); --size: calc(0.133 * var(--w)); }
+  .hero { --h: max(100svh - var(--bar, 0px), 30rem); --shape: tall; --w: min(88vw, 0.66 * var(--h)); --name: min(1.5 * var(--w), var(--h) - 0.33 * var(--w) - 5.6rem); --size: calc(0.133 * var(--w)); }
   .still-mid { display: none; }
   .still-tall { display: block; }
   .hero-words { inset-block-start: calc(var(--name) - 0.56 * var(--w) - 2.02 * var(--size)); }
@@ -103,7 +103,7 @@
 @media (max-width: 599.9px) and (max-aspect-ratio: 5/4) and (max-height: 639.9px) { .prop-dish, .prop-beads-2 { display: none; } .prop-spool { --s: 0.36; --x: -0.68; } }
 /* Low and wide: the loop at one side, the words beside it */
 @media (max-height: 559.9px) and (min-aspect-ratio: 5/4) {
-  .hero { --h: max(100svh, 21rem); --shape: wide; --w: min(0.92 * var(--h), 47vw); --cx: 67.5%; --size: min(0.13 * var(--h), var(--words) / 8.1); --words: calc(67.5vw - var(--w) / 2 - var(--edge) - 1.5rem); }
+  .hero { --h: max(100svh - var(--bar, 0px), 21rem); --shape: wide; --w: min(0.92 * var(--h), 47vw); --cx: 67.5%; --size: min(0.13 * var(--h), var(--words) / 8.1); --words: calc(67.5vw - var(--w) / 2 - var(--edge) - 1.5rem); }
   .hero-words { left: var(--edge); inline-size: var(--words); text-align: start; inset-block-start: calc(var(--h) / 2 + var(--head) / 2 - 2.2 * var(--size) - 1rem); }
   .hero h1 span { white-space: nowrap; }
   .hero-form { left: var(--edge); --form: min(var(--words), 27rem); inset-block-start: calc(var(--h) / 2 + var(--head) / 2 + 0.25rem); }

@@ -35,7 +35,13 @@ export const todayFor = (slug, price) => {
   return sale ? withSale(cents(price), sale.kind === 'price' ? { ...sale, value: cents(sale.value) } : sale) / 100 : price
 }
 /** Sold out since she put it in: it stays in sight, but is not counted. */
-export const soldOut = (l) => !!bySlug[l.slug]?.soldOut
+export const soldOut = (l) => heard.get(keyOf(l)) ?? !!bySlug[l.slug]?.soldOut
+/** What the shop has said since this page was made (the lines of a Quote) counts from now on: for the count, the total and the order. */
+const heard = new Map()
+export function hear(quote) {
+  for (const l of quote.lines) heard.set(keyOf(l), l.soldOut)
+  watchers.forEach((fn) => fn(lines, true))
+}
 const counted = () => lines.filter((l) => !soldOut(l))
 export const bagCount = () => counted().reduce((n, l) => n + l.qty, 0)
 export const bagTotal = () => counted().reduce((n, l) => n + l.qty * cents(priceOfLine(l)), 0) / 100
@@ -69,6 +75,7 @@ const plain = (list) => list.map(({ slug, design, qty }) => ({ slug, design, qty
 export const checkBag = (coupon = '') => ask('/check', { lines: plain(lines), coupon: coupon || undefined })
 
 const TRY = 'ceila.order'
+let last = read(TRY)
 /** Sends everything that is not sold out: { name, phone, address, note, coupon, total } and `website`, the field nobody sees. Gives { number, whatsapp }
     and takes what was ordered out of the bag. total is the one she saw; when it is not right any more the Error has code 'changed' and the new quote. */
 export async function sendOrder({ name, phone, address, note = '', coupon = '', total, website = '' }) {
@@ -76,10 +83,10 @@ export async function sendOrder({ name, phone, address, note = '', coupon = '', 
   // The same order twice (a second tap, an answer that was lost) has the same key; anything changed makes it another one.
   // What is kept is a sum of it, not her address.
   const of = String([...JSON.stringify(body)].reduce((h, c) => (Math.imul(h, 31) + c.codePointAt(0)) | 0, 7))
-  let last = read(TRY)
   if (last?.of !== of || typeof last.key !== 'string') { last = { of, key: [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('') }; write(TRY, last) }
   const answer = await ask('/orders', { ...body, key: last.key })
-  try { localStorage.removeItem(TRY) } catch { /* then the next order differs anyway */ }
+  last = null
+  try { localStorage.removeItem(TRY) } catch { /* nothing was kept then */ }
   const gone = new Set(sent.map(keyOf))
   lines = lines.filter((l) => !gone.has(keyOf(l)))
   save()
