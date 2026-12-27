@@ -85,32 +85,62 @@ p { text-wrap: pretty; }
 .shot { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--round); background: linear-gradient(115deg, #fae3e0, #f6d3d1 60%, #f2c9c8); }
 .shot img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
 
-/* The grid of things to buy, the same everywhere. Four lines per piece, each shared by the whole row:
-   picture, name, price and button, the handmade mark. */
-.goods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); }
+/* The card a piece is sold on: pearl stock, a rose edge, the photograph mounted in it. Its shadow falls where all shadows
+   fall here, to the lower right. */
+.card { position: relative; min-inline-size: 0; padding: var(--mat); border-radius: var(--card-round); background: var(--pearl); border: 1.5px solid var(--edge-line); box-shadow: 0.5rem 0.9rem 1.6rem -0.9rem rgb(150 40 66 / 0.34); transition: border-color 0.2s, box-shadow 0.2s; }
+.card .shot { border-radius: calc(var(--card-round) - var(--mat) * 0.75); }
+@media (hover: hover) { .card:hover { border-color: #cf7f92; box-shadow: 0.7rem 1.2rem 2rem -0.8rem rgb(150 40 66 / 0.42); } }
+
+/* The shelf of cards, the same everywhere. Four lines per card, each shared by the whole row: picture, name, words, price and button. */
+.goods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--shelf); margin-block-end: calc(var(--shelf) * -1); }
 @media (min-width: 700px) { .goods { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .goods { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.item { position: relative; display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; min-inline-size: 0; padding-block-end: clamp(1.75rem, 3vw, 2.75rem); }
-.item-name { margin-block-start: 0.8rem; font-weight: 500; line-height: 1.35; }
+.goods > .card { margin-block-end: var(--shelf); }
+.goods > .item { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
+.card-top { position: relative; }
+.item-name { padding: 0.95rem 0.45rem 0; font: 400 1.375rem / 1.18 var(--display); color: var(--berry); text-wrap: balance; }
 .item-name a { text-decoration: none; }
-.item-name a::after { content: ''; position: absolute; inset: 0; }
+.item-name a::after { content: ''; position: absolute; inset: 0; border-radius: var(--card-round); }
 .item-name a:focus-visible { outline: 0; }
-.item-name a:focus-visible::after { outline: 2px solid var(--berry); outline-offset: 4px; border-radius: var(--round); }
-.item-row { display: flex; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; min-block-size: 2.75rem; }
-.item-price { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.item-add { position: relative; z-index: 1; min-inline-size: 2.75rem; min-block-size: 2.75rem; padding: 0; color: var(--berry); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--berry) 45%, transparent); text-underline-offset: 0.35em; white-space: nowrap; }
-a.item-add { display: inline-flex; align-items: center; }
-.item-add:hover { text-decoration-color: currentColor; }
-.item-add.is-in { text-decoration-color: transparent; }
-.made { display: inline-flex; align-items: center; gap: 0.35em; min-block-size: 1.5rem; margin-block-start: -0.35rem; color: var(--leaf); font-size: var(--t-small); line-height: 1.5rem; }
+.item-name a:focus-visible::after { outline: 2px solid var(--berry); outline-offset: 3px; }
+.item-text { padding: 0.3rem 0.45rem 0; font-size: 1rem; line-height: 1.4; }
+.item-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem 0.9rem; padding: 0.85rem 0.15rem 0.2rem 0.45rem; }
+.item-price { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.item-price small { font-size: 0.9375rem; font-weight: 400; }
+.item-add.btn { position: relative; z-index: 1; gap: 0.5rem; min-block-size: 2.9rem; padding: 0.4rem 1.15rem; white-space: nowrap; }
+.item-add svg { flex: none; }
+.item-add.is-in { background: var(--berry); }
+/* Handmade: a small seal on the photograph */
+.made { position: absolute; inset-block-start: 0.6rem; inset-inline-start: 0.6rem; display: inline-flex; align-items: center; gap: 0.35em; padding: 0.2rem 0.7rem 0.2rem 0.5rem; border-radius: 99px; background: var(--pearl); color: var(--leaf); font-size: var(--t-small); font-weight: 500; line-height: 1.5rem; }
 .leaf { flex: none; color: var(--leaf); }
+/* Letter beads where other cards have words: this one takes a name */
+.beads { display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.beads img { flex: 0 1 var(--bead, 2.35rem); min-inline-size: 0; inline-size: var(--bead, 2.35rem); block-size: auto; filter: drop-shadow(0.12rem 0.2rem 0.14rem rgb(130 30 56 / 0.36)); }
+.beads .is-pearl { flex-basis: calc(var(--bead, 2.35rem) * 0.56); }
+.beads img:nth-child(3n + 2) { rotate: -4deg; }
+.beads img:nth-child(3n) { rotate: 3deg; translate: 0 3%; }
+.item-text.has-beads { display: flex; align-items: center; padding-block-start: 0.4rem; }
+.item-text .beads { inline-size: 100%; justify-content: flex-start; --bead: 2.2rem; }
+.whole { white-space: nowrap; }
 .shot .is-second { opacity: 0; transition: opacity 0.35s; }
 html:not(.is-pointing) .shot .is-second { display: none; } /* not loaded before a pointer or the keyboard comes near */
 @media (hover: hover) { .item:hover .is-second { opacity: 1; } }
 .item:focus-within .is-second { opacity: 1; }
 @media (hover: none) { .shot .is-second { display: none; } }
-@media (max-width: 359.9px) { .item-row { flex-direction: column; align-items: flex-start; gap: 0; } }
-@media (max-width: 419.9px) { .item-name, .item-price, .item-add { font-size: 0.9375rem; } }
+/* Narrow cards: the button gets a line of its own, as wide as the card */
+@media (max-width: 559.9px), (min-width: 700px) and (max-width: 859.9px), (min-width: 1100px) and (max-width: 1279.9px) {
+  .goods .item-row { flex-direction: column; align-items: stretch; padding-inline: 0; }
+  .goods .item-price { padding-inline: 0.45rem; }
+}
+@media (max-width: 559.9px) {
+  .goods .item-name { font-size: 1.1875rem; padding-inline: 0.3rem; }
+  .goods .item-text { font-size: 0.9375rem; line-height: 1.35; padding-inline: 0.3rem; }
+  .goods .item-text .beads { --bead: 1.6rem; }
+  .goods .item-price { font-size: 1.125rem; padding-inline: 0.3rem; }
+  .goods .item-row { padding-block: 0.45rem 0; }
+  .goods .item-add.btn { padding-inline: 0.5rem; }
+  .goods .made { inset-block-start: 0.4rem; inset-inline-start: 0.4rem; padding: 0.05rem 0.55rem 0.05rem 0.4rem; font-size: 0.875rem; }
+}
 
 /* Footer: the table goes on, and ends */
 .foot { background: linear-gradient(var(--petal), var(--blush) 9rem); padding: clamp(3.5rem, 6vw, 5.5rem) var(--edge) clamp(1.75rem, 3vw, 2.75rem); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem var(--gap); }

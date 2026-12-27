@@ -5,6 +5,7 @@ const form = $('[data-filters]')
 const shelf = $('[data-shelf]')
 const empty = $('[data-empty]')
 const items = $$('.item', shelf)
+const own = $('[data-own]', shelf)
 
 const fromUrl = () => {
   const q = new URLSearchParams(location.search)
@@ -19,7 +20,9 @@ const show = () => {
   const list = items.filter((i) => (!kind || i.dataset.kind === kind) && (!form.handmade.checked || 'handmade' in i.dataset) && (!form.customisable.checked || 'customisable' in i.dataset))
   const by = form.sort.value
   if (by) list.sort((a, b) => (by === 'low' ? 1 : -1) * (a.dataset.price - b.dataset.price))
-  shelf.replaceChildren(...list)
+  shelf.replaceChildren(...list, own)
+  // The card for her own piece takes what is left of the last row, whatever the number of columns.
+  for (const c of [2, 3, 4]) own.style.setProperty(`--s${c}`, c - (list.length % c))
   shelf.dataset.n = list.length
   shelf.hidden = !list.length
   empty.hidden = !!list.length

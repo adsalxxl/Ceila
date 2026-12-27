@@ -44,6 +44,7 @@ export const T = {
     sort: 'Sort by',
     sorts: { chosen: 'In our order', low: 'Lowest price first', high: 'Highest price first' },
     count: (n) => (n === 1 ? '1 piece' : `${n} pieces`),
+    own: { title: 'Not here? String it yourself.', text: 'Start with your name, then add the beads and charms you like.', go: 'Make yours' },
     empty: { title: 'Nothing matches all of that', text: 'Take one filter off, or string the piece you had in mind yourself.', reset: 'Show everything', make: 'Make yours' },
   },
 
@@ -56,6 +57,8 @@ export const T = {
     addThis: (name) => `Add ${name} to bag`,
     inBag: 'In your bag',
     make: 'Make it yours',
+    makeThis: (name) => `Make it yours: ${name}`,
+    yours: 'yours',
     made: 'Made of',
     fits: 'Made for',
     how: 'Made',

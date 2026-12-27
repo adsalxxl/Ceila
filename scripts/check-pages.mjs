@@ -47,8 +47,11 @@ const grid = (sel) => {
       if (Math.abs(p.width / p.height - 0.8) > 0.01) wrong.push(`picture is not 4:5: ${i.dataset.slug}`)
       cols.add(Math.round(p.left)); rows.set(k, [...(rows.get(k) || []), i])
     }
+    // Cards of a row: one top, one foot
+    const tops = new Map(); for (const i of items) { const b = i.getBoundingClientRect(), k = Math.round(b.top); tops.set(k, [...(tops.get(k) || []), Math.round(b.bottom)]) }
+    for (const f of tops.values()) if (Math.max(...f) - Math.min(...f) > 1) wrong.push(`cards of a row end at ${[...new Set(f)]}`)
     if (!lead && cols.size > getComputedStyle(g).gridTemplateColumns.split(' ').length) wrong.push(`pictures on ${cols.size} left edges`)
-    for (const row of rows.values()) for (const part of ['.item-name', '.item-price', '.made']) {
+    for (const row of rows.values()) for (const part of ['.item-name', '.item-price', '.item-add']) {
       const y = new Set(row.map((i) => Math.round(i.querySelector(part).getBoundingClientRect().top)))
       if (y.size > 1) wrong.push(`${part} not on one line: ${[...y]}`)
     }
@@ -71,7 +74,7 @@ async function check(browser, size) {
     list(await page.evaluate(common)); list(await page.evaluate(grid, '.goods')); await shot('shop')
     const want = width >= 1100 ? 4 : width >= 700 ? 3 : 2
     expect(await page.evaluate(() => getComputedStyle(document.querySelector('.goods')).gridTemplateColumns.split(' ').length) === want, `not ${want} columns`)
-    if (size === '1440x900') expect(await page.evaluate(() => document.querySelector('.item .made').getBoundingClientRect().bottom < innerHeight), 'first row is not whole in the window')
+    if (size === '1440x900') expect(await page.evaluate(() => document.querySelector('.item').getBoundingClientRect().bottom < innerHeight), 'first row is not whole in the window')
     await page.locator('.item-add').first().click()
     expect(await page.textContent('[data-bag-count]') === '1', 'nothing in the bag after adding from the grid')
     await page.locator('.kind', { hasText: 'Bracelets' }).click()
@@ -92,6 +95,7 @@ async function check(browser, size) {
       list(await page.evaluate(common)); list(await page.evaluate(grid, '.goods')); await shot(slug)
       const b = await page.evaluate(() => { const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return { top: b.top, bottom: b.bottom } }; return { add: r('[data-add]'), facts: r('.facts') } })
       expect(b.add.bottom <= height && b.add.top > 0, 'the button is out of reach')
+      expect(await page.evaluate(() => { const m = document.querySelector('.buy .made'); if (!m) return true; const a = m.getBoundingClientRect(), h = document.querySelector('.buy h1').getBoundingClientRect(); return a.top >= h.bottom - 1 }), 'the handmade mark lies on the name')
       if (wide && width > 1000) expect(b.facts.bottom <= height, `the buy column ends at ${Math.round(b.facts.bottom)}`)
       if (named) {
         await page.click('[data-add]'); await page.waitForSelector('#bag[open]'); await page.waitForTimeout(400)

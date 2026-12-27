@@ -73,7 +73,9 @@ Leaf #4F5B22 only for the small handmade mark. Gold only as material in pictures
 12 columns, 1280 px content width, one left edge, one vertical rhythm. Everything lines up: pictures of one ratio (4:5), names
 on one line, prices on one line. Generous but never empty: at 1440x900 no window without something to look at.
 Products are PHOTOGRAPHED on the table, full-frame pictures with light, shadow and one or two props, never cut-outs.
-Small radius 4 px on pictures, pills only for buttons and fields. No cards, no borders, no grey shadow.
+Every product is on a card (the owner's ruling, 2026-12-27): pearl stock, a rose edge, the photograph mounted in it, name, words,
+price and a real button; the shadow is rosy and falls to the lower right. Cards that take a name show letter beads: "yours", or her
+name once she has typed one. The last card of the shop fills its row and leads to /make/.
 
 ## Words
 "Pick the pieces. We'll string them." Plain, warm, sentence case. No invented facts: "pearl beads" not "genuine freshwater pearls",

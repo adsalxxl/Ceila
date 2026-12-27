@@ -2,8 +2,9 @@
 import { T } from '../texts.js'
 import { products, bySlug, pictures, money } from './catalogue.js'
 import { baseOf, decode, nameOf } from './design.js'
-import { onBag, keyOf, priceOfLine, bagCount, bagTotal, setQty, addLine, MAX_QTY } from './store.js'
+import { savedDesign, onBag, keyOf, priceOfLine, bagCount, bagTotal, setQty, addLine, MAX_QTY } from './store.js'
 import { flatStrand } from './flat.js'
+import { beadRow } from './figure.js'
 
 export const $ = (s, el = document) => el.querySelector(s)
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)]
@@ -27,16 +28,21 @@ const thumb = (p) => { const im = pictures(p)[0]; return im ? `<img src="${im.sm
 // The second pictures of a grid are fetched when a pointer or the keyboard first gets there.
 for (const e of ['pointerover', 'focusin']) document.addEventListener(e, (x) => { if (x.target.closest?.('.goods')) document.documentElement.classList.add('is-pointing') }, { passive: true })
 
+// Once she has typed a name, the pieces that can carry it do.
+const hers = nameOf(savedDesign() || { pieces: [] }).toLowerCase()
+if (hers) for (const e of $$('[data-beads]')) e.innerHTML = beadRow(hers)
+
 // Straight from a grid into the bag, without leaving the grid
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-add-slug]')
   if (!b) return
   addLine({ slug: b.dataset.addSlug })
-  b.textContent = T.product.inBag
+  const t = $('span', b) || b
+  t.textContent = T.product.inBag
   b.classList.add('is-in')
   say(`${bySlug[b.dataset.addSlug].name}. ${T.product.added}`)
   clearTimeout(b.timer)
-  b.timer = setTimeout(() => { b.textContent = T.product.add; b.classList.remove('is-in') }, 2400)
+  b.timer = setTimeout(() => { t.textContent = T.product.add; b.classList.remove('is-in') }, 2400)
 })
 
 // Bag

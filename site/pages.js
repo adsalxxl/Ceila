@@ -6,23 +6,29 @@ import { flatStrand } from '../src/lib/flat.js'
 import { pieceFigure } from '../src/lib/figure.js'
 import { layout, esc, icon } from './layout.js'
 import { heroSection, heroPreload } from './hero.js'
+import { nameBeads } from '../src/lib/figure.js'
 
 const LEAF = icon.leaf.replace('width="20" height="20"', 'width="17" height="17"')
 const mark = (p) => (p.handmade ? `<span class="made">${LEAF}${T.product.handmade}</span>` : '')
 const price = (p) => (p.customisable ? T.shop.from(money(p.price)) : money(p.price))
 const img = (im, alt = '', { eager = false, cls = '', sizes = '' } = {}) => (im ? `<img${cls ? ` class="${cls}"` : ''} src="${im.src}" width="${im.width}" height="${im.height}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${sizes ? ` srcset="${im.small} 600w, ${im.src} ${im.width}w" sizes="${sizes}"` : ''}>` : '')
+const BAG = icon.bag ? icon.bag.replace(/width="\d+" height="\d+"/, 'width="19" height="19"') : ''
 const COLUMN = '(min-width: 1100px) 23vw, (min-width: 700px) 31vw, 47vw', HALF = '(min-width: 700px) 46vw, 94vw'
+
+const unbroken = (s) => esc(s).replace(/gold-tone/gi, '<span class="whole">$&</span>')
+/** The one thing to do with a piece: into the bag, or to where she puts her name on it. */
+const buy = (p) => (p.customisable
+  ? `<a class="item-add btn" href="/product/${p.slug}/#your-name" aria-label="${esc(T.product.makeThis(p.name))}">${T.product.make}</a>`
+  : `<button class="item-add btn" type="button" data-add-slug="${p.slug}" aria-label="${esc(T.product.addThis(p.name))}">${BAG}<span>${T.product.add}</span></button>`)
 
 /** One piece in the grid: see .goods in site.css. */
 const item = (p, { eager = false, sizes = COLUMN } = {}) => {
   const [a, b] = pictures(p)
-  return `<li class="item" data-slug="${p.slug}" data-kind="${p.kind}" data-price="${p.price}"${p.handmade ? ' data-handmade' : ''}${p.customisable ? ' data-customisable' : ''}>
-  <span class="shot">${img(a, T.product.view(p.name, 0), { eager, sizes })}${img(b, '', { cls: 'is-second', sizes })}</span>
+  return `<li class="item card" data-slug="${p.slug}" data-kind="${p.kind}" data-price="${p.price}"${p.handmade ? ' data-handmade' : ''}${p.customisable ? ' data-customisable' : ''}>
+  <div class="card-top"><span class="shot">${img(a, T.product.view(p.name, 0), { eager, sizes })}${img(b, '', { cls: 'is-second', sizes })}</span>${mark(p)}</div>
   <span class="item-name"><a href="/product/${p.slug}/">${esc(p.name)}</a></span>
-  <span class="item-row"><span class="item-price">${price(p)}</span>${p.customisable
-    ? `<a class="item-add" href="/product/${p.slug}/#your-name" tabindex="-1" aria-hidden="true">${T.product.make}</a>`
-    : `<button class="item-add" type="button" data-add-slug="${p.slug}" aria-label="${esc(T.product.addThis(p.name))}">${T.product.add}</button>`}</span>
-  ${mark(p) || '<span class="made"></span>'}
+  ${p.customisable ? `<p class="item-text has-beads"><span class="sr">${esc(p.brief)}</span>${nameBeads(T.product.yours)}</p>` : `<p class="item-text">${unbroken(p.brief)}</p>`}
+  <div class="item-row"><span class="item-price">${price(p)}</span>${buy(p)}</div>
 </li>`
 }
 
@@ -53,18 +59,25 @@ function home() {
     <p>${H.handmade.text}</p>
     <a class="link" href="/shop/?handmade=1">${H.handmade.link}</a>
   </div>
-  <div class="hand-lily">
-    <a class="shot" href="/product/${lily.slug}/" tabindex="-1" aria-hidden="true">${img(pictures(lily)[0], '', { sizes: COLUMN })}</a>
-    <p><a class="hand-name" href="/product/${lily.slug}/">${lily.name}</a><span>${money(lily.price)}</span><span>${H.handmade.lily}</span></p>
+  <div class="hand-lily item card">
+    <div class="card-top"><span class="shot">${img(pictures(lily)[0], '', { sizes: COLUMN })}</span>${mark(lily)}</div>
+    <div class="hand-info"><span class="item-name"><a href="/product/${lily.slug}/">${lily.name}</a></span><p class="item-text">${lily.text}</p><div class="item-row"><span class="item-price">${money(lily.price)}</span>${buy(lily)}</div></div>
   </div>
 </section>
 
 <section class="part" aria-labelledby="make-title">
   <div class="part-top"><h2 id="make-title">${H.bases.title}</h2><p>${H.bases.text}</p></div>
-  <ul class="kinds-of">${['necklace', 'bracelet', 'bag-charm', 'phone-strap'].map((id) => `<li><a href="/make/?base=${id}"><span class="shot">${img(shot(`kind-${id}`), '', { sizes: COLUMN })}</span><b>${BASES.find((b) => b.id === id).name}</b><span>${T.bases[id]}</span></a></li>`).join('')}</ul>
+  <ul class="kinds-of">${['necklace', 'bracelet', 'bag-charm', 'phone-strap'].map((id) => `<li class="card"><a href="/make/?base=${id}"><span class="shot">${img(shot(`kind-${id}`), '', { sizes: COLUMN })}</span><b>${BASES.find((b) => b.id === id).name}</b><span>${T.bases[id]}</span></a></li>`).join('')}</ul>
 </section>`,
   })
 }
+
+/** The last card of the shelf fills its row: whoever found nothing strings it herself. */
+const ownCard = () => `<li class="own card" data-own style="--s4:3;--s3:2;--s2:1"><div class="own-in">
+  <img class="own-ribbon" src="/studio/props/ribbon-1.webp" alt="" loading="lazy"><img class="own-dish" src="/studio/props/dish.webp" alt="" loading="lazy">
+  <div class="own-text"><h2>${T.shop.own.title}</h2><p>${T.shop.own.text}</p><a class="btn" href="/make/">${T.shop.own.go}</a></div>
+  ${nameBeads(T.product.yours)}
+</div></li>`
 
 function shop() {
   const kinds = Object.entries(T.shop.kinds)
@@ -87,7 +100,7 @@ function shop() {
     <span class="select"><select name="sort" aria-label="${T.shop.sort}"><option value="">${T.shop.sorts.chosen}</option><option value="low">${T.shop.sorts.low}</option><option value="high">${T.shop.sorts.high}</option></select></span>
   </form>
   <script>if (location.search) document.documentElement.classList.add("is-filtering")</script>
-  <ul class="goods" data-shelf>${products.map((p, i) => item(p, { eager: i < 4 })).join('')}</ul>
+  <ul class="goods" data-shelf>${products.map((p, i) => item(p, { eager: i < 4 })).join('')}${ownCard()}</ul>
   <div class="empty" data-empty hidden><h2>${T.shop.empty.title}</h2><p>${T.shop.empty.text}</p><p class="row"><button class="btn" type="button" data-reset>${T.shop.empty.reset}</button><a class="link" href="/make/">${T.shop.empty.make}</a></p></div>
 </section>`,
   })

@@ -13,10 +13,10 @@
 .buy > * { min-inline-size: 0; }
 .buy h1 { font-size: clamp(2rem, 1.5rem + 1.45vw, 2.75rem); }
 .buy-price { display: flex; align-items: center; gap: 1.25rem; font-size: 1.375rem; line-height: 1.5rem; margin-block-start: -0.35rem; font-variant-numeric: tabular-nums; }
-.buy-price .made { margin: 0; }
+.buy-price .made { position: static; }
 .buy-text { font-size: var(--t-lead); max-inline-size: 34rem; }
 .buy-yours { display: grid; gap: 0.65rem; justify-items: start; }
-.buy-strand { position: relative; inline-size: 100%; block-size: clamp(9.5rem, 21svh, 14rem); border-radius: var(--round); overflow: hidden; background: linear-gradient(115deg, #fdeeec, #f9dfdc 45%, #f2c9c8); }
+.buy-strand { position: relative; inline-size: 100%; block-size: clamp(9.5rem, 21svh, 14rem); border-radius: var(--card-round); overflow: hidden; background: linear-gradient(115deg, #fdeeec, #f9dfdc 45%, #f2c9c8); }
 .buy-yours .hint { margin: -0.25rem 0 0; }
 .choices { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; }
 .choice { display: flex; align-items: center; gap: 0.6rem; }
@@ -53,7 +53,7 @@
     grid-template-columns: clamp(42%, var(--tall) * 0.8, 53%) minmax(0, 1fr); }
   .gallery { margin: 0; }
   .gallery-in { grid-auto-flow: row; grid-auto-columns: auto; gap: var(--gap); overflow: visible; }
-  .gallery .shot { border-radius: var(--round); max-block-size: none; }
+  .gallery .shot { border-radius: var(--card-round); max-block-size: none; }
   .gallery-at { display: none; }
   .buy { position: sticky; inset-block-start: var(--head); align-self: start; max-inline-size: 38rem; padding-block: 0.25rem 1.5rem; gap: clamp(0.8rem, 1.9svh, 1.25rem); }
   /* Little to choose: the few lines stand beside the middle of the picture. */

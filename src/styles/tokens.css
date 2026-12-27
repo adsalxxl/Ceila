@@ -23,6 +23,10 @@
   --gap: clamp(0.75rem, 1.7vw, 1.75rem);
   --section: clamp(4.5rem, 8.5vw, 8rem);
   --round: 4px;
+  --shelf: clamp(0.75rem, 1.6vw, 1.5rem);
+  --mat: clamp(0.45rem, 0.75vw, 0.65rem);
+  --card-round: clamp(0.9rem, 1.3vw, 1.25rem);
+  --edge-line: #e8b9bf;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @media (max-width: 599.9px), (max-height: 559.9px) { :root { --head: 3.75rem; } }
