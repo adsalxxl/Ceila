@@ -28,6 +28,17 @@ export const SHOPS = {
     await SHOPS.empty(call)
     await call('POST', '/products', { name: 'سوار لؤلؤ مع حبات زجاجية حمراء', categoryId: 'bracelet', price: 24.5, brief: 'وصف قصير', onHome: true, handmade: true })
   },
+  /** Arabic, and Arabic mixed with English, wherever the owner can write. */
+  async arabic(call) {
+    const by = await find(call), id = async (path, name) => (await call('POST', path, { name })).id
+    const rings = await id('/categories', 'خواتم وأساور'), gift = await id('/tags', 'هديّة'), mixed = await id('/tags', 'New جديد')
+    await call('PATCH', '/categories/necklace', { name: 'قلادات Necklaces' })
+    await call('PATCH', `/products/${by('cherry-bag-charm').id}`, { name: 'تعليقة كرز زُجاجيّة للحقيبة', brief: 'حبّتا كرز من الزجاج وورقة ذهبية اللون.', text: 'حبّتا كرز من الزجاج مع ورقة ذهبية اللون، على مشبك يُناسب معظم أحزمة الحقائب.\n\nالطول ١٢ سم تقريبًا (12 cm).', made: 'زجاج، ومعدن ذهبي اللون', fits: 'معظم الحقائب', categoryId: rings, tagIds: [gift, mixed], handmade: true })
+    await call('PATCH', `/products/${by('heart-necklace').id}`, { name: 'Glass heart قلادة القلب', brief: 'A heart on a chain, قلب أحمر.', text: 'A cherry-red glass heart. قلادة بقلب زجاجي أحمر، 45 cm.', made: 'Glass, زجاج', fits: 'هدية لصديقة, or for you', tagIds: [gift] })
+    await call('PATCH', `/products/${by('name-bracelet').id}`, { name: 'سوار باسمكِ', tagIds: [mixed] })
+    await call('PATCH', `/products/${by('bow-bag-charm').id}`, { name: 'תליון פפיון עם פנינים', brief: 'פפיון זהוב עם חרוזי פנינה.' })
+    await call('PATCH', '/settings', { contact: { whatsapp: '+44 7700 900000', address: 'شارع المثال ١٢، الطابق 3\nدمشق', hours: 'السبت – الخميس، 9:00 to 17:00' }, shipping: { price: 4.5, note: 'التوصيل خلال ٢ إلى ٤ أيام (2 to 4 days).' } })
+  },
   async many(call) {
     const { products } = await call('GET', '/products')
     const more = []

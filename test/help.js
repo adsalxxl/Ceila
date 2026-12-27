@@ -1,6 +1,8 @@
+import assert from 'node:assert/strict'
 import { cpSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import sharp from 'sharp'
 import { buildApp } from '../server/app.js'
 
 export const LOGIN = { username: 'owner', password: 'only-for-tests-1' }
@@ -35,3 +37,7 @@ export async function open(t, { dir = newDir(), ...more } = {}) {
   await shop.signIn()
   return shop
 }
+
+export const is = assert.equal, same = assert.deepEqual
+export const picture = (o = {}) => sharp({ create: { width: 1600, height: 2000, channels: 3, background: '#c81d5c', ...o } })
+export const bad = (r, status, code, field) => { is(r.status, status, r.text); is(r.body.error.code, code); assert.match(r.body.error.message, /\.$/); if (field) assert.ok(r.body.error.fields[field], r.text) }
