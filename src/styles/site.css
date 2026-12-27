@@ -204,6 +204,14 @@ dialog .qty { background: var(--petal); }
 .order textarea.field { display: block; resize: vertical; }
 .order-trap { position: absolute; inset-inline-start: -200vw; inline-size: 1px; block-size: 1px; overflow: hidden; }
 .order-says { white-space: pre-line; }
+/* On a low screen the whole bag scrolls, and only the button stays */
+@media (max-height: 47rem) {
+  .bag-view[data-view='bag'] { overflow-y: auto; margin-inline: -0.5rem; padding-inline: 0.5rem; }
+  .bag-lines { flex: none; min-block-size: 0; overflow: visible; margin-inline: 0; padding-inline: 0; }
+  .bag-view[data-view='bag'] .bag-end { margin-block-start: auto; }
+  .bag-end > .btn[data-order] { position: sticky; inset-block-end: 0; box-shadow: 0 0 0 0.5rem var(--pearl); }
+}
+.order-parts { margin-block-start: 0.35rem; }
 .order .bag-end { border-block-start: 1px solid var(--thread); }
 .btn[aria-disabled] { background: var(--blush); color: var(--wine); cursor: progress; }
 .done { display: grid; justify-items: start; gap: 0.9rem; padding-block: 1.25rem 2rem; overflow-y: auto; }
@@ -243,6 +251,7 @@ dialog .qty { background: var(--petal); }
 .search-list { --mat: 0.55rem; }
 .search-list .ptag { margin-block: 0.3rem 0.15rem; }
 .bag-line { --mat: 0.6rem; }
+@media (min-width: 24rem) { .bag-price .ptag.is-long .ptag-paper { flex-direction: row; align-items: baseline; } }
 .bag-line.is-gone .shot { opacity: 0.55; }
 .bag-sum small { margin-inline-start: 0.6rem; font-size: var(--t-small); }
 .bag-sum { display: flex; justify-content: space-between; gap: 1rem; margin-block-end: 0.35rem; font-variant-numeric: tabular-nums; }

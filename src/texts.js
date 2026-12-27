@@ -159,7 +159,7 @@ export const T = {
       price: (name, a, b) => `${name} was ${a}, now it is ${b}.`,
       changed: 'Something in your bag has changed. Look it over once more, then send your order.',
     },
-    done: { title: 'Order sent', thanks: (name) => `Thank you, ${name}.`, number: 'Order', next: 'We have your order and get in touch with you to arrange payment and delivery.', keep: 'Keep the number, in case you want to ask about it.', chat: 'Write to us about it', chatOn: 'Write to us about it on WhatsApp', on: 'Keep looking around' },
+    done: { title: 'Order sent', thanks: (name) => `Thank you, ${name}.`, number: 'Order', here: 'We have your order.', next: 'We have your order and get in touch with you to arrange payment and delivery.', keep: 'Keep the number, in case you want to ask about it.', chat: 'Write to us about it', chatOn: 'Write to us about it on WhatsApp', on: 'Keep looking around' },
     open: (n) => (n === 0 ? 'Bag, empty' : n === 1 ? 'Bag, 1 piece' : `Bag, ${n} pieces`),
     full: 'This browser cannot store the bag. It will be empty after a reload.',
   },

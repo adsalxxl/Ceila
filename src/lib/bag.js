@@ -35,11 +35,12 @@ function sums() {
 }
 const row = (what, sum, cls = '') => `<p class="bag-sum${cls}"><span>${what}</span><span>${sum}</span></p>`
 const minus = (n) => `−${money(n)}`
+/** The lines above the total, the total, and what the shop says about shipping. */
 function sumsHtml() {
   const s = sums(), some = bagCount() > 0, plain = s.shipping === null && !s.sale && !s.coupon
-  return `${plain || !some ? '' : row(B.goods, money(s.before)) + (s.sale ? row(B.sale, minus(s.sale)) : '')}${s.coupon ? row(`${esc(s.coupon.code)}<small>${esc(s.coupon.says)}</small>`, minus(s.coupon.off)) : ''}${some && s.shipping !== null ? row(B.shipping, s.shipping ? money(s.shipping) : B.free) : ''}
-    <p class="bag-total"><span>${B.total}</span><span data-sum>${money(s.total)}</span></p>
-    ${s.shipping === null && some ? `<p class="hint">${B.later}</p>` : ''}${shipping.note ? `<p class="hint"${auto(shipping.note)}>${esc(shipping.note)}</p>` : ''}`
+  return [`${plain || !some ? '' : row(B.goods, money(s.before)) + (s.sale ? row(B.sale, minus(s.sale)) : '')}${s.coupon ? row(`${esc(s.coupon.code)}<small>${esc(s.coupon.says)}</small>`, minus(s.coupon.off)) : ''}${some && s.shipping !== null ? row(B.shipping, s.shipping ? money(s.shipping) : B.free) : ''}`,
+    `<p class="bag-total"><span>${B.total}</span><span data-sum>${money(s.total)}</span></p>`,
+    `${s.shipping === null && some ? `<p class="hint">${B.later}</p>` : ''}${shipping.note ? `<p class="hint"${auto(shipping.note)}>${esc(shipping.note)}</p>` : ''}`]
 }
 const thumb = (p) => { const im = p.photos[0]; return im ? `<img src="${im.small}" alt="" width="${im.width}" height="${im.height}"${focus(im)} loading="lazy">` : '' }
 function lineHtml(l) {
@@ -68,8 +69,9 @@ body.innerHTML = `<div class="bag-view" data-view="bag"></div>${orders.open ? `<
     ${[['name', 'text', 'name', 80], ['phone', 'tel', 'tel', 40], ['address', '', 'street-address', 300], ['note', '', 'off', 500]].map(([k, type, fill, max]) => `<div class="ask-one"><label for="order-${k}">${B.form[k]}</label>${type ? `<input class="field" id="order-${k}" name="${k}" type="${type}" maxlength="${max}" autocomplete="${fill}"${k === 'phone' ? ' dir="ltr" inputmode="tel"' : ' dir="auto"'}${k === 'note' ? '' : ' required'} aria-describedby="order-${k}-wrong">` : `<textarea class="field" id="order-${k}" name="${k}" rows="${k === 'address' ? 3 : 2}" maxlength="${max}" autocomplete="${fill}" dir="auto"${k === 'note' ? '' : ' required'} aria-describedby="order-${k}-wrong"></textarea>`}<p class="hint field-wrong" id="order-${k}-wrong"></p></div>`).join('')}
     <div class="order-trap" aria-hidden="true"><label for="order-website">Website</label><input id="order-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
     ${orders.says ? `<p class="order-says"${auto(orders.says)}>${esc(orders.says)}</p>` : ''}
+    <div class="order-parts" data-form-parts></div>
   </div>
-  <div class="bag-end"><div data-form-sums></div><p class="field-wrong" data-order-says role="alert"></p><button class="btn" type="submit">${B.send}</button></div>
+  <div class="bag-end"><div data-form-total></div><p class="field-wrong" data-order-says role="alert"></p><button class="btn" type="submit">${B.send}</button></div>
 </form>` : ''}<div class="bag-view" data-view="done" hidden></div>`
 const view = Object.fromEntries($$('[data-view]', body).map((v) => [v.dataset.view, v])), form = view.order
 
@@ -79,11 +81,11 @@ function draw() {
   const at = $('.bag-lines', view.bag)?.scrollTop
   view.bag.innerHTML = lines.length
     ? `${notes.length ? `<div class="bag-news" role="status">${notes.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}<ul class="bag-lines">${lines.map(lineHtml).join('')}</ul>
-      <div class="bag-end">${orders.open && bagCount() ? couponHtml() : ''}<div>${sumsHtml()}</div>
+      <div class="bag-end">${orders.open && bagCount() ? couponHtml() : ''}<div>${sumsHtml().join('')}</div>
       ${orders.open ? `<button class="btn" type="button" data-order${bagCount() ? '' : ' disabled'}>${B.order}</button>${ok ? '' : `<p class="hint">${B.full}</p>`}` : `<button class="btn" type="button" disabled>${B.checkout}</button><p class="hint">${ok ? B.note : B.full}</p>`}</div>`
     : `${notes.length ? `<div class="bag-news" role="status">${notes.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}<div class="bag-empty"><p class="bag-none">${B.empty}</p><p>${B.emptyText}</p><p class="row"><a class="btn" href="/shop/">${B.shop}</a><a class="link" href="/make/">${B.make}</a></p></div>`
   if (at) $('.bag-lines', view.bag).scrollTop = at
-  if (form) $('[data-form-sums]', form).innerHTML = sumsHtml()
+  if (form) { const [parts, total, says] = sumsHtml(); $('[data-form-parts]', form).innerHTML = parts + says; $('[data-form-total]', form).innerHTML = total }
   if (had) { const c = $('#coupon'); if (c) { c.value = had[0]; c.focus({ preventScroll: true }); c.setSelectionRange(had[1], had[1]) } } else if (focus) {
     const row = $$('[data-key]', view.bag).find((r) => r.dataset.key === focus[0]), same = row && $(`[data-do="${focus[1]}"]:not(:disabled)`, row)
     ;(same || (row && $('[data-do="more"]:not(:disabled), [data-do="less"]:not(:disabled)', row)) || $('a.btn, [data-do], [data-order]', view.bag))?.focus({ preventScroll: true })
@@ -202,7 +204,7 @@ function done() {
   const D = B.done
   view.done.innerHTML = `<div class="done"><p class="bag-none" tabindex="-1">${D.thanks(esc(apart(sent.name)))}</p>
     <p class="done-tag"><span class="ptag is-large"><span class="ptag-paper"><span class="ptag-now"><small>${D.number}</small> <b>${esc(sent.number)}</b></span></span><i class="ptag-thread"></i></span></p>
-    <p>${D.next}</p>${orders.says ? `<p${auto(orders.says)}>${esc(orders.says)}</p>` : ''}<p>${D.keep}</p>
+    <p>${orders.says ? D.here : D.next}</p>${orders.says ? `<p class="order-says"${auto(orders.says)}>${esc(orders.says)}</p>` : ''}<p>${D.keep}</p>
     ${sent.whatsapp ? `<a class="btn done-chat" href="${esc(sent.whatsapp)}" target="_blank" rel="noopener" aria-label="${D.chatOn}">${SIGNS.whatsapp}<span>${D.chat}</span></a>` : ''}
     <button type="button" class="link" data-close>${D.on}</button></div>`
   go('done')
