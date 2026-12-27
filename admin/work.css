@@ -190,7 +190,7 @@
 
 /* Sales */
 .head-line .count { min-inline-size: 0; }
-@media (max-width: 359.9px) { .head-line { column-gap: 0.5rem; } }
+@media (max-width: 359.9px) { .head-line { column-gap: 0.5rem; } .save-do .btn { padding-inline: 0.9rem; } }
 .head-tools { display: flex; gap: 0.4rem; margin-inline-start: auto; }
 .head-line .head-tools .tool { margin: 0; }
 .sale-box { display: grid; }

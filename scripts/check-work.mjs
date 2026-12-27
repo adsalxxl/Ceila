@@ -79,7 +79,7 @@ const WORK = {
     await part('write down a sale', async () => {
       const was = (await product(t, 'Cherry bag charm')).stock
       await write(); await sound(); await $('.pick-item').filter({ hasText: 'Cherry bag charm' }).click(); await press('One more: Cherry bag charm').catch(() => $('.stepper .round').last().click()); await page.getByLabel(/^Price for one/).fill('٢٠'); await sound(); await t.save(); await said('It is written down')
-      await is((await product(t, 'Cherry bag charm')).stock, was - 2, 'two less in Stock'); const { orders } = await call('GET', '/orders'); await is([orders[0].total, orders[0].pieces, orders[0].source], [40, 2, 'manual'], 'in the list')
+      await is((await product(t, 'Cherry bag charm')).stock, was - 2, 'two less in Stock'); const { orders } = await call('GET', '/orders'); await is([orders[0].total, orders[0].pieces, orders[0].source], [40, 2, 'owner'], 'in the list')
       await write(); await $('.pick-item.is-also').click(); await label('What was it?').fill('بروش قديم'); await page.getByLabel(/^Price for one/).fill('15'); await t.save(); await said('It is written down'); await $('.is-orders .row').first().waitFor()
     })
     await part('no line, a lost answer, the session gone', async () => {
@@ -148,7 +148,7 @@ const WORK = {
     })
     await part('coupons', async () => {
       await go('#/coupons/new', '.save-bar'); await t.save(); await text('Type a code'); await press('Make one up'); await yes(/^[A-Z0-9-]{4,}$/.test(await label('Code').inputValue()), 'a code made up')
-      await label('Code').fill('gift5'); await press('Amount', $('.picks').first()); await label('How much off').locator('visible=true').fill('٥'); await label('Only for orders of at least').fill('30'); await $('.coupon-says').filter({ hasText: 'GIFT5' }).filter({ hasText: '$5 off' }).filter({ hasText: '$30' }).waitFor(); await sound(); await t.save(); await said('GIFT5 is ready')
+      await label('Code').fill('gift5'); await press('Amount', $('.picks').first()); await label('How much off').locator('visible=true').fill('٥'); await label('Only for orders of at least').fill('30'); await $('.coupon-back').filter({ hasText: 'GIFT5' }).filter({ hasText: '$5 off' }).filter({ hasText: '$30' }).waitFor(); await sound(); await t.save(); await said('GIFT5 is ready')
       await sound(); const { lines } = { lines: [{ productId: (await product(t, 'Glass heart necklace')).id, slug: 'heart-necklace', qty: 1 }] }, c = await t.send('/check', { lines, coupon: 'gift5' }); await is(c.discount ?? c.off ?? c.coupon?.off, 5, 'it works in the bag')
       await quiet(); await press('More for GIFT5'); await $('dialog.menu').getByText('Switch off', { exact: true }).click(); await said('is switched off'); await quiet(); await press('More for GIFT5'); await $('dialog.menu').getByText('Delete', { exact: true }).click(); await press('Delete coupon', $('dialog.ask')); await said('is deleted')
       await is((await call('GET', '/coupons')).coupons.some((x) => x.code === 'GIFT5'), false, 'gone')
@@ -163,7 +163,7 @@ const WORK = {
     await part('numbers', async () => {
       await go('#/numbers', '.num-hero'); await sound(); for (const d of ['7 days', '90 days', 'A year', '30 days']) { await press(d); await $('.num-hero').filter({ hasText: d === 'A year' ? 'year' : d }).waitFor() }
       const n = await call('GET', '/numbers?days=30'); await yes((await $('.num-hero').textContent()).replace(/\D/g, '').startsWith(String(Math.floor(n.sales.now ?? n.sales))), 'the sum the server gives')
-      await yes((await $('.num-hero').boundingBox()).y < 300, 'the sum is seen first'); await press('Show as a list'); await $('.chart-list').waitFor(); await sound()
+      await yes((await $('.num-hero').boundingBox()).y < 300, 'the sum is seen first'); await $('.chart-list summary').click(); await $('.chart-list table').waitFor(); await sound()
     })
   },
 }
