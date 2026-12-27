@@ -11,7 +11,8 @@ test('sign-in, session, password', async (t) => {
   const got = await s.signIn()
   const [session, device] = got.headers['set-cookie']
   for (const part of ['HttpOnly', 'SameSite=Strict', 'Secure', 'Path=/']) for (const c of [session, device]) assert.ok(c.split('; ').includes(part), part)
-  assert.match(session, /Max-Age=2592000;/); assert.match(device, /Max-Age=31536000;/)
+  assert.match(session, /^__Host-ceila_session=.*Max-Age=2592000;/); assert.match(device, /^__Host-ceila_device=.*Max-Age=31536000;/)
+  is((await s.call('GET', '/session', undefined, { headers: { cookie: s.cookie.replaceAll('__Host-', '') } })).body.signedIn, false)
   same((await s.call('GET', '/session')).body, { signedIn: true, user: 'owner' })
   const mine = s.cookie
   s.cookie = ''

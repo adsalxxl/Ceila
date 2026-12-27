@@ -65,7 +65,8 @@ export function addressOf(req, trustCf) {
 const digest = (token) => createHash('sha256').update(token).digest('hex')
 
 export function sessions(db, { secure, trustCf }) {
-  const SESSION = 'ceila_session', DEVICE = 'ceila_device'
+  // With __Host- the browser takes the cookie only from this very address, not from a neighbour under the same domain.
+  const [SESSION, DEVICE] = ['ceila_session', 'ceila_device'].map((n) => (secure ? `__Host-${n}` : n))
   const name = () => db.prepare('SELECT username FROM owner').get()?.username ?? null
   const cookie = (which, value, age) => `${which}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${secure ? '; Secure' : ''}`
   /** The hash of what the browser holds; without a cookie one that is never in a table. */

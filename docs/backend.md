@@ -133,7 +133,7 @@ Screens are addressed behind a `#` (`/admin/#/products/12`), the server never se
 ## Security
 - One owner account. First start: created from `ADMIN_USERNAME` and `ADMIN_PASSWORD` in the environment; later changes there do nothing
   (`npm run set-password` in the container resets it). scrypt, random session token stored hashed, cookie `HttpOnly; SameSite=Strict;
-  Secure` in production, 30 days. `TRUST_CF=1`: address from `cf-connecting-ip`.
+  Secure` and named `__Host-...` in production, 30 days. `TRUST_CF=1`: address from `cf-connecting-ip`.
 - Tries at the password, per 15 minutes: 8 per address and 1000 from everywhere together. A sign-in also leaves a second cookie of
   the same kind (365 days, a new one each time, stored hashed): "this device has signed in before". Such a device, and one that is signed
   in, has 8 tries of its own and none of the other limits, so strangers cannot lock the owner out. The cookie opens nothing by itself.
