@@ -52,7 +52,9 @@ export async function shopScreen() {
     cost.el.hidden = m !== 'fixed'
     before.textContent = signFirst(cur) ? sign(cur) : ''; after.textContent = signFirst(cur) ? '' : sign(cur); before.hidden = !before.textContent; after.hidden = !after.textContent
     const line = (a, b, cls) => h('div', { class: cls }, h('dt', {}, a), h('dd', {}, b))
-    fill(bag, line(S.goods, money(g, cur)), line(S.shippingRow, m === 'free' ? S.freeRow : n === null ? (m === 'open' ? S.openRow : money(0, cur)) : money(n, cur)), note.value.trim() && h('div', { class: 'bag-note' }, h('dt', { class: 'sr' }, S.note), h('dd', { dir: 'auto' }, note.value.trim())), line(S.total, money(g + (n || 0), cur), 'is-total'))
+    const known = m !== 'open'
+    fill(bag, known && line(S.goods, money(g, cur)), known && line(S.shippingRow, m === 'free' ? S.freeRow : money(n || 0, cur)), line(S.total, money(g + (n || 0), cur), 'is-total'),
+      !known && h('div', { class: 'bag-note' }, h('dt', { class: 'sr' }, S.shippingRow), h('dd', {}, S.openRow)), note.value.trim() && h('div', { class: 'bag-note' }, h('dt', { class: 'sr' }, S.note), h('dd', { dir: 'auto' }, note.value.trim())))
   }
   write(null)
 

@@ -98,7 +98,7 @@ export const T = {
     social: 'Social links', socialText: 'Type your @name or paste the address of your page. Then tap the link to test it.', test: (n) => `Test the ${n} link`,
     networks: { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', snapchat: 'Snapchat', pinterest: 'Pinterest', youtube: 'YouTube', x: 'X', telegram: 'Telegram' }, socialWrong: (n) => `This is not a ${n} name or address. Try your @name.`,
     shipping: 'Shipping', fixed: 'One price for every order', free: 'Free', open: 'Not decided yet', shippingPrice: 'Price of shipping', needShipping: 'Write what shipping costs, for example 5.', note: 'A line about shipping', noteHint: 'Optional, shown in the bag. For example: Sent within 3 days.',
-    bag: 'How the bag will look', goods: 'Goods', shippingRow: 'Shipping', total: 'Total', freeRow: 'Free', openRow: 'Added later',
+    bag: 'How the bag will look', goods: 'Goods', shippingRow: 'Shipping', total: 'Total', freeRow: 'Free', openRow: 'Shipping is added later.',
     currency: 'Currency', currencyText: 'Only the sign changes. Your prices keep their numbers.', currencyCommon: 'Often used', currencyAll: 'All currencies',
     emailWrong: 'This does not look like an email address.', phoneWrong: 'Write the number with its country code, for example +1 555 010 0199.', saved: 'Saved. The store shows it now.',
   },
