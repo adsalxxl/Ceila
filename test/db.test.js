@@ -3,7 +3,7 @@ import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
-import { backup, now } from '../server/db.js'
+import { backup, now, tx } from '../server/db.js'
 import { is, open, same } from './help.js'
 
 const today = () => `ceila-${now().slice(0, 10)}.db`
@@ -40,4 +40,12 @@ test('no half copies are left in the backups', async (t) => {
   const full = { prepare: () => ({ run(part) { writeFileSync(part, 'half'); throw new Error('disk full') } }) }
   assert.throws(() => backup(full, s.dir, 'x'), /disk full/)
   same(readdirSync(copies), [today()])
+})
+
+test('a transaction that the database has ended itself still gives the real error', () => {
+  const db = new DatabaseSync(':memory:')
+  db.exec('CREATE TABLE a (b)')
+  assert.throws(() => tx(db, () => { db.exec('INSERT INTO a VALUES (1)'); db.exec('ROLLBACK'); throw new Error('database or disk is full') }), /disk is full/)
+  assert.throws(() => tx(db, () => { db.exec('INSERT INTO a VALUES (1)'); throw new Error('no') }), /no/)
+  is(db.isTransaction, false); is(db.prepare('SELECT count(*) AS n FROM a').get().n, 0)
 })

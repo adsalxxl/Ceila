@@ -46,7 +46,7 @@ export function tx(db, work) {
     db.exec('COMMIT')
     return out
   } catch (e) {
-    db.exec('ROLLBACK')
+    if (db.isTransaction) db.exec('ROLLBACK') // a full disk has ended it already
     throw e
   }
 }
