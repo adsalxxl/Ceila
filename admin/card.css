@@ -12,7 +12,7 @@
 .stage .item-add.btn { gap: 0.5rem; min-block-size: 2.9rem; padding: 0.4rem 1.15rem; white-space: nowrap; }
 .stage .item-add.is-out { background: var(--blush); color: var(--wine); }
 .stage .made { position: absolute; inset-block-end: 0.6rem; inset-inline-start: 0.6rem; display: inline-flex; align-items: center; gap: 0.35em; padding: 0.2rem 0.7rem 0.2rem 0.5rem; border-radius: 99px; background: var(--pearl); color: var(--leaf); font-size: var(--t-small); font-weight: 500; line-height: 1.5rem; }
-.stage [dir='auto'] { text-align: start; }
+.stage [dir='auto'] { text-align: left; }
 .stage [data-rtl] { line-height: 1.55; letter-spacing: 0; }
 .stage .item-price small { font-size: 0.9375rem; font-weight: 400; }
 .stage .ptag-paper { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; line-height: 1.22; }

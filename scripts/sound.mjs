@@ -6,7 +6,7 @@ export function SOUND() {
   for (const e of document.querySelectorAll('a, button, input, select, textarea, summary')) {
     if (!e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || e.closest('.sr') || e.matches('.sr, .skip') || e.disabled) continue
     const b = (e.closest('label') || e).getBoundingClientRect(), after = getComputedStyle(e, '::after')
-    const grown = after.position === 'absolute' && (e.matches('.row-name') || parseFloat(after.top) < 0) // the area to press is larger than the words
+    const grown = after.position === 'absolute' && (e.matches('.row-name') || parseFloat(after.height) >= 43.5) // the area to press is larger than the words
     if (b.width && !grown && (b.height < 43.5 || b.width < 43.5)) bad.push(`small target ${Math.round(b.width)}x${Math.round(b.height)}: ${(e.getAttribute('aria-label') || e.textContent || e.name).trim().slice(0, 40)}`)
     if (!(e.getAttribute('aria-label') || e.textContent.trim() || e.labels?.length)) bad.push(`no name: ${e.outerHTML.slice(0, 80)}`)
   }

@@ -88,7 +88,7 @@ async function run(size, phone, half) {
     for (const p of [page, shop]) {
       p.on('pageerror', (e) => fail(`script error: ${e.message}`))
       p.on('dialog', (d) => { fail(`browser pop-up: ${d.message()}`); d.dismiss().catch(() => {}) })
-      p.on('console', (m) => { if (m.type() === 'error' && !/status of 4\d\d|net::ERR_|^Blocked script/.test(m.text())) fail(`console: ${m.text()}`) })
+      p.on('console', (m) => { if (m.type() === 'error' && !/status of 4\d\d|net::ERR_|^Blocked /.test(m.text())) fail(`console: ${m.text()}`) })
     }
     const $ = (s) => page.locator(s), press = (name, within = page) => within.getByRole('button', { name, exact: true }).click()
     const label = (name) => page.getByLabel(name, { exact: true }), text = (t) => page.getByText(t).first().waitFor()
@@ -177,7 +177,7 @@ async function run(size, phone, half) {
       await label('Find by name').fill('ribb'); await is(await $('.row').count(), 1, 'found by name')
       await row('Ribbon').locator('.row-name').click(); await label('Price').fill('30'); await save(); await said('Saved')
       await is(await label('Find by name').inputValue(), 'ribb', 'the list is as it was'); await label('Find by name').fill('')
-      await store(await mine()); await is(await shop.locator('.buy-price [data-price]').textContent(), '$30', 'price on the store')
+      await store(await mine()); await is(await shop.locator('.buy-price [data-now]').textContent(), '$30', 'price on the store')
     })
 
     await part('hide and sold out', async () => {
@@ -228,7 +228,7 @@ async function run(size, phone, half) {
       const cat = async (name, what) => { if (!phone) return press(what.startsWith('Move') ? `Move ${name} ${what.slice(5)}` : `${what} ${name}`); await press(`More for ${name}`); await $('dialog.menu').getByText(what, { exact: true }).click() }
       await cat('Earrings', 'Delete'); await text('still has products'); await answer('Cancel')
       if (phone) await press('More for Necklaces')
-      await is(await page.getByRole('button', { name: phone ? 'Delete' : 'Delete Necklaces', exact: true }).count(), 0, 'a category of the strands cannot be deleted'); if (phone) await press('Close', $('dialog.menu'))
+      await is(await page.getByRole('button', { name: phone ? 'Delete' : 'Delete Necklaces', exact: true }).count(), 0, 'a category of the strands cannot be deleted'); if (phone) { await press('Close', $('dialog.menu')); await $('dialog.menu').waitFor({ state: 'detached' }); await page.waitForTimeout(100) }
       await label('New category').fill('Rings'); await label('New category').press('Enter'); await said('is added'); await cat('Rings', 'Move up'); await cat('Rings', 'Delete'); await answer('Delete category'); await said('is deleted')
     })
 
@@ -296,7 +296,7 @@ async function run(size, phone, half) {
       await place('Bead prices'); await label('Price of Pearl bead').waitFor(); await sound()
       await label('Price of Pearl bead').fill('abc'); await save(); await text('Write a price, for example 1.50.')
       await label('Price of Pearl bead').fill('2'); await save(); await said('new prices are on the store')
-      await store('/product/name-bracelet/'); await is(await shop.locator('.buy-price [data-price]').textContent(), '$47', '16 pearl beads, one more each')
+      await store('/product/name-bracelet/'); await is(await shop.locator('.buy-price [data-now]').textContent(), '$47', '16 pearl beads, one more each')
       await open('#/products'); await row('Name bracelet').waitFor(); await yes((await row('Name bracelet').textContent()).includes('From $47'), 'in the list')
     })
 

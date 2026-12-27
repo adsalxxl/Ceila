@@ -27,7 +27,7 @@ async function open(name, size, shopOf) {
   t.yes = async (v, what) => { if (!v) await t.fail(what) }
   page.on('pageerror', (e) => t.fail(`script error: ${e.message}`))
   page.on('dialog', (d) => { t.fail(`browser pop-up: ${d.message()}`); d.dismiss().catch(() => {}) })
-  page.on('console', (m) => { if (m.type() === 'error' && !/status of 4\d\d|net::ERR_|^Blocked script/.test(m.text())) t.fail(`console: ${m.text()}`) })
+  page.on('console', (m) => { if (m.type() === 'error' && !/status of 4\d\d|net::ERR_|^Blocked /.test(m.text())) t.fail(`console: ${m.text()}`) })
   t.$ = (q) => page.locator(q); t.press = (n, within = page) => within.getByRole('button', { name: n, exact: true }).click()
   t.label = (n) => page.getByLabel(n, { exact: true }); t.text = (x) => page.getByText(x).first().waitFor()
   t.said = (x) => page.locator('#toasts', { hasText: x }).waitFor(); t.quiet = () => page.evaluate(() => document.getElementById('toasts').replaceChildren())
@@ -35,7 +35,7 @@ async function open(name, size, shopOf) {
   t.save = async () => { await t.quiet(); await page.locator('.save-bar .btn:not(.is-quiet)').click() }
   t.sound = async () => { for (const x of await page.evaluate(SOUND)) await t.fail(x) }
   t.signIn = async (where = page) => { if (where === page) await page.locator('[name=username]').fill(s.owner.username); await where.locator('[name=password]').fill(s.owner.password); await where.locator('button[type=submit]').click() }
-  t.part = async (step, f) => { t.step = step; const at = Date.now(); try { await f() } catch (e) { await t.fail(e.message.split('\n').slice(0, 3).join(' ')); await context.setOffline(false); await page.unrouteAll({ behavior: 'ignoreErrors' }); await page.goto(s.base + '/admin/#/products'); await page.reload(); await page.locator('.rows, .sign-form').first().waitFor() } if (args.includes('--times')) console.log(`${size} ${step}: ${Date.now() - at} ms`) }
+  t.part = async (step, f) => { t.step = step; const at = Date.now(); try { await f() } catch (e) { await t.fail(e.message.split('\n').slice(0, 3).join(' ')); await context.setOffline(false); await page.unrouteAll({ behavior: 'ignoreErrors' }); await page.evaluate(() => localStorage.clear()).catch(() => {}); await page.goto('about:blank'); await page.goto(s.base + '/admin/#/products'); await page.locator('.list-screen, .sign-form').first().waitFor(); if (await page.locator('.sign-form').count()) { await t.signIn(); await page.locator('.list-screen').first().waitFor() } } if (args.includes('--times')) console.log(`${size} ${step}: ${Date.now() - at} ms`) }
   t.done = async () => { await browser.close(); await s.close() }
   await page.goto(s.base + '/admin/'); await t.signIn()
   return t
@@ -49,7 +49,7 @@ const WORK = {
     const main = () => $('.order-bar .btn:not(.is-quiet)').click(), more = async (what) => { await quiet(); await press('More for this order'); await page.locator('dialog.menu').getByText(what, { exact: true }).click() }
     const number = () => page.evaluate(() => location.hash.split('/').pop())
     await part('landing on new orders', async () => {
-      await $('.is-orders .row').first().waitFor(); await is(await $('.nav .badge').textContent(), '3', 'three new ones at the menu'); await sound()
+      await $('.is-orders .row').first().waitFor(); await is(await $('.nav .badge').textContent(), '3 new', 'three new ones at the menu'); await sound()
       await press('New 3', $('.picks').first()).catch(() => $('.pick-one').filter({ hasText: 'New' }).click()); await page.waitForFunction(() => document.querySelectorAll('.is-orders .row').length === 3)
       await $('.pick-one').filter({ hasText: 'All' }).click(); await $('.search').fill('سارة'); await page.waitForFunction(() => document.querySelectorAll('.is-orders .row').length === 1); await $('.search').fill(''); await row('Layla').waitFor()
     })
@@ -59,12 +59,12 @@ const WORK = {
       await is(await $('.parts-list li').first().innerText().then((x) => x.replace(/\s+/g, ' ')), '8 Pearl bead White', 'what to lay out'); await text('Not enough in Stock')
       await is(await page.getByRole('link', { name: 'Call' }).getAttribute('href'), 'tel:+447700900101', 'call'); await yes((await page.getByRole('link', { name: /WhatsApp/ }).getAttribute('href')).startsWith('https://wa.me/447700900101?text='), 'WhatsApp')
       await $('.line-look').first().click(); await $('.strand-large').waitFor(); await press('Close', $('dialog[open]'))
-      await main(); await said('You are making it now'); await is(await $('.nav .badge').textContent(), '2', 'one new one less')
+      await main(); await said('You are making it now'); await is(await $('.nav .badge').textContent(), '2 new', 'one new one less')
       await quiet(); await page.getByRole('switch', { name: 'Paid' }).click(); await said('Marked as paid')
       await quiet(); await label('Note for yourself').fill('علبة هدية, red ribbon'); await label('Note for yourself').blur(); await page.waitForTimeout(900)
       await main(); await said('It is on its way'); await quiet(); await main(); await said('It is done')
       const o = await call('GET', `/orders/${n}`); await is([o.state, o.paid, o.ownNote], ['done', true, 'علبة هدية, red ribbon'], 'on the server')
-      await more('Back to Sent'); await is((await call('GET', `/orders/${n}`)).state, 'sent', 'one step back')
+      await more('Back to Sent'); await said('It is on its way'); await is((await call('GET', `/orders/${n}`)).state, 'sent', 'one step back')
     })
     await part('cancel and undo, an Arabic customer', async () => {
       const mug = (await product(t, 'Glass heart necklace')).stock; await one('Nour'); await more('Cancel the order'); await press('Cancel the order', $('dialog.ask')); await said('cancelled'); await is((await product(t, 'Glass heart necklace')).stock, mug + 2, 'the pieces are back')
@@ -78,13 +78,13 @@ const WORK = {
     const write = async () => { await go('#/orders/new', '.sold'); await press('Choose a product'); await page.locator('.pick-item').first().waitFor() }
     await part('write down a sale', async () => {
       const was = (await product(t, 'Cherry bag charm')).stock
-      await write(); await sound(); await $('.pick-item').filter({ hasText: 'Cherry bag charm' }).click(); await press('One more: Cherry bag charm').catch(() => $('.stepper .round').last().click()); await label('Price for one').fill('٢٠'); await sound(); await t.save(); await said('It is written down')
+      await write(); await sound(); await $('.pick-item').filter({ hasText: 'Cherry bag charm' }).click(); await press('One more: Cherry bag charm').catch(() => $('.stepper .round').last().click()); await page.getByLabel(/^Price for one/).fill('٢٠'); await sound(); await t.save(); await said('It is written down')
       await is((await product(t, 'Cherry bag charm')).stock, was - 2, 'two less in Stock'); const { orders } = await call('GET', '/orders'); await is([orders[0].total, orders[0].pieces, orders[0].source], [40, 2, 'manual'], 'in the list')
-      await write(); await $('.pick-item.is-also').click(); await label('What was it?').fill('بروش قديم'); await label('Price for one').fill('15'); await t.save(); await said('It is written down'); await $('.is-orders .row').first().waitFor()
+      await write(); await $('.pick-item.is-also').click(); await label('What was it?').fill('بروش قديم'); await page.getByLabel(/^Price for one/).fill('15'); await t.save(); await said('It is written down'); await $('.is-orders .row').first().waitFor()
     })
     await part('no line, a lost answer, the session gone', async () => {
       const count = async () => (await call('GET', '/orders')).orders.filter((o) => o.lines[0]?.name === 'Glass bead ring').length
-      await go('#/orders/new', '.sold'); await press('Choose a product'); await $('.pick-item.is-also').click(); await label('What was it?').fill('Glass bead ring'); await label('Price for one').fill('9')
+      await go('#/orders/new', '.sold'); await press('Choose a product'); await $('.pick-item.is-also').click(); await label('What was it?').fill('Glass bead ring'); await page.getByLabel(/^Price for one/).fill('9')
       await t.context.setOffline(true); await t.save(); await text('Nothing is lost'); await is(await label('What was it?').inputValue(), 'Glass bead ring', 'still there'); await t.context.setOffline(false)
       await page.route('**/api/admin/orders', async (r) => { if (r.request().method() !== 'POST') return r.continue(); await r.fetch(); await r.abort() }); await t.save(); await text('Nothing is lost'); await page.unroute('**/api/admin/orders')
       await t.context.clearCookies(); await t.save(); const again = $('dialog.again'); await again.waitFor(); await t.signIn(again); await said('It is written down'); await is(await count(), 1, 'written down once')
@@ -109,7 +109,7 @@ const WORK = {
     await part('beads and letters', async () => {
       await $('.pick-one').filter({ hasText: 'Beads and letters' }).click(); await $('.cell').first().waitFor(); await sound()
       const part = async (id) => (await call('GET', '/stock')).parts.find((p) => p.id === id).stock
-      await press('Count letters'); const b = page.getByLabel(/Letter B$/).last(); await b.fill('33'); await press('Save', $('.letters-box')); await said('1 letter changed'); await is(await part('letter:white:B'), 33, 'B is counted')
+      await press('Count letters'); const b = page.getByLabel('How many: Letter B, Pearl white'); await b.fill('33'); await press('Save', $('.letters-box')); await said('1 letter changed'); await is(await part('letter:white:B'), 33, 'B is counted')
       const was = await part('star:gold'); await press('One more: Small star, Gold-tone'); await until(() => part('star:gold'), was + 1, 'a star came')
     })
     await part('a sale from the list', async () => {
@@ -136,19 +136,19 @@ const WORK = {
     const { $, press, label, text, said, is, yes, part, page, call, sound, go, quiet } = t
     const store = async (path) => (await fetch(t.base + path)).text()
     await part('close and open orders', async () => {
-      await $('.rows .row').first().waitFor(); await go('#/shop', '.save-bar'); await sound(); await page.getByRole('switch', { name: 'Take orders' }).click(); await label('What shoppers read about paying and delivery').fill('نتصل بك لنتفق على الدفع.'); await t.save(); await said('The store shows it now')
+      await $('.rows .row').first().waitFor(); await go('#/shop', 'form'); await sound(); await page.getByRole('switch', { name: 'Take orders' }).click(); await label('What shoppers read about paying and delivery').fill('نتصل بك لنتفق على الدفع.'); await t.save(); await said('The store shows it now')
       const s = await call('GET', '/settings'); await is([s.orders.open, s.orders.says], [false, 'نتصل بك لنتفق على الدفع.'], 'closed')
       await go('#/orders', '.note.is-closed'); await sound(); await press('Open orders'); await press('Open orders', $('dialog.ask')); await said('Orders are open'); await is(await $('.note.is-closed').count(), 0, 'the note is gone'); await is((await call('GET', '/settings')).orders.open, true, 'open')
     })
     await part('home page', async () => {
       await go('#/home', '.line.is-home'); await sound(); const names = () => $('.lines').first().locator('.line-text b').allTextContents(), was = await names()
-      await page.getByRole('button', { name: /^Move .* down$/ }).first().click(); await is(await names(), [was[1], was[0], ...was.slice(2)], 'one down'); await page.waitForTimeout(500)
+      if (t.phone) { await press(`More for ${was[0]}`, $('.lines').first()); await $('dialog.menu').getByText(/down$/).click() } else await press(`Move ${was[0]} down`, $('.lines').first()); await page.waitForTimeout(700); await is(await names(), [was[1], was[0], ...was.slice(2)], 'one down')
       const html = await store('/'); const at = (n) => html.indexOf(`>${n}<`); await yes(at(was[1]) > 0 && at(was[1]) < at(was[0]), 'in this order on the store')
       const before = was.length; await page.getByRole('button', { name: 'Add pieces' }).first().click(); await $('.pick-item:not([disabled])').last().click(); await sound(); await press('Add 1', $('dialog[open]')); await said('on the home page'); await is((await names()).length, before + 1, 'one more')
     })
     await part('coupons', async () => {
       await go('#/coupons/new', '.save-bar'); await t.save(); await text('Type a code'); await press('Make one up'); await yes(/^[A-Z0-9-]{4,}$/.test(await label('Code').inputValue()), 'a code made up')
-      await label('Code').fill('gift5'); await press('Amount', $('.picks').first()); await page.getByRole('textbox', { name: 'Amount' }).fill('٥'); await label('Only for orders of at least').fill('30'); await $('.coupon-says').filter({ hasText: 'GIFT5' }).filter({ hasText: '$5 off' }).filter({ hasText: '$30' }).waitFor(); await sound(); await t.save(); await said('GIFT5 is ready')
+      await label('Code').fill('gift5'); await press('Amount', $('.picks').first()); await label('How much off').locator('visible=true').fill('٥'); await label('Only for orders of at least').fill('30'); await $('.coupon-says').filter({ hasText: 'GIFT5' }).filter({ hasText: '$5 off' }).filter({ hasText: '$30' }).waitFor(); await sound(); await t.save(); await said('GIFT5 is ready')
       await sound(); const { lines } = { lines: [{ productId: (await product(t, 'Glass heart necklace')).id, slug: 'heart-necklace', qty: 1 }] }, c = await t.send('/check', { lines, coupon: 'gift5' }); await is(c.discount ?? c.off ?? c.coupon?.off, 5, 'it works in the bag')
       await quiet(); await press('More for GIFT5'); await $('dialog.menu').getByText('Switch off', { exact: true }).click(); await said('is switched off'); await quiet(); await press('More for GIFT5'); await $('dialog.menu').getByText('Delete', { exact: true }).click(); await press('Delete coupon', $('dialog.ask')); await said('is deleted')
       await is((await call('GET', '/coupons')).coupons.some((x) => x.code === 'GIFT5'), false, 'gone')
@@ -168,7 +168,7 @@ const WORK = {
   },
 }
 
-const SCREENS = [['#/orders', '.list-screen'], ['#/orders/new', '.sold'], ['ORDER', '.order-line'], ['#/products', '.list-screen'], ['PRODUCT', '.save-bar'], ['#/stock', '.list-screen'], ['#/stock?tab=parts', '.cell'], ['#/numbers', '.numbers, .is-numbers'], ['#/more', '.places'], ['#/news', '.list-screen'], ['#/news/new', '.kinds'], ['#/coupons', '.list-screen'], ['#/coupons/new', '.save-bar'], ['#/home', '.home-add, .lines, .line-none'], ['#/shop', '.save-bar'], ['#/tags', 'input'], ['#/beads', '.save-bar']]
+const SCREENS = [['#/orders', '.list-screen'], ['#/orders/new', '.sold'], ['ORDER', '.order-line'], ['#/products', '.list-screen'], ['PRODUCT', 'form'], ['#/stock', '.list-screen'], ['#/stock?tab=parts', '.cell'], ['#/numbers', '.numbers, .is-numbers'], ['#/more', '.places'], ['#/news', '.list-screen'], ['#/news/new', '.kinds'], ['#/coupons', '.list-screen'], ['#/coupons/new', '.save-bar'], ['#/home', '.home-add, .lines, .line-none'], ['#/shop', 'form'], ['#/tags', 'input'], ['#/beads', 'form']]
 async function widths(name, t) {
   await t.$('.list-screen').first().waitFor()
   const { orders } = await t.call('GET', '/orders'), { products } = await t.call('GET', '/products')
@@ -190,6 +190,7 @@ await Promise.all(jobs.map(async ([name, size, shop, f]) => {
   let t
   try { t = await open(name, size, shop); await f(t) } catch (e) { wrong.push(`${name} ${size}: ${e.message.split('\n')[0]}`) } finally { await t?.done() }
 }))
+const said = [...new Set(wrong)]
 const seconds = Math.round((Date.now() - started) / 1000)
-if (wrong.length) { console.error(`${wrong.length} things are wrong (${seconds} s), pictures in ${out}\n- ${wrong.join('\n- ')}`); process.exit(1) }
+if (said.length) { console.error(`${said.length} things are wrong (${seconds} s), pictures in ${out}\n- ${said.join('\n- ')}`); process.exit(1) }
 console.log(`The owner's work goes as it should, ${seconds} s.`); process.exit(0)

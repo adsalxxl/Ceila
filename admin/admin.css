@@ -188,8 +188,8 @@ input + .affix-sign { padding-inline: 0 0.9rem; }
 @media (prefers-reduced-motion: no-preference) { @keyframes breathe { 50% { opacity: 0.5; } } .bone { animation: breathe 1.4s ease-in-out infinite; } }
 
 /* Product form */
-.form { display: grid; }
-.form-main { display: grid; gap: 1.5rem; padding-block-end: 2rem; min-inline-size: 0; }
+.form { display: grid; grid-template-columns: minmax(0, 1fr); }
+.form-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block-end: 2rem; min-inline-size: 0; }
 .form-main > div:empty { display: none; }
 .form-main > section { display: grid; gap: 0.5rem; }
 .pair { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr); gap: 0.75rem; align-items: start; }

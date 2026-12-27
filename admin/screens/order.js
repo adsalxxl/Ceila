@@ -28,7 +28,7 @@ function piece(l, on) {
       h('div', { class: 'line-name' }, l.productId && on ? h('a', { href: `#/products/${l.productId}`, dir: 'auto' }, l.name) : h('b', { dir: 'auto' }, l.name), h('span', { class: 'line-sum' }, l.was > l.price && h('s', {}, money(l.was * l.qty)), ' ', money(l.sum))),
       many(l.qty), lettersOf(l),
       parts.length > 0 && h('div', { class: 'parts-list' }, h('h3', {}, O.parts, l.qty > 1 && h('small', {}, O.eachOf(l.qty))),
-        h('ul', {}, parts.map((p) => h('li', {}, partPicture(p), h('span', { class: 'part-count' }, String(p.count)), h('span', {}, partName(p), h('small', {}, p.colourName))))))))
+        h('ul', {}, parts.map((p) => h('li', {}, partPicture(p), h('span', { class: 'part-count' }, String(p.count)), h('span', {}, partName(p), ' ', h('small', {}, p.colourName))))))))
 }
 
 export async function orderScreen({ id }) {
