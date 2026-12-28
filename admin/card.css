@@ -1,9 +1,9 @@
 /* The store's card, for the preview: sale.css is shared, the rest is .shot, .card, .item, .made of src/styles/site.css at the width of a wide shop.
    When that changes, this changes: scripts/check-admin.mjs compares the two. */
 .stage { --card-round: 1.1rem; --mat: 0.65rem; }
-.stage .shot { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: calc(var(--card-round) - var(--mat) * 0.75); background: linear-gradient(115deg, #fae3e0, #f6d3d1 60%, #f2c9c8); }
+.stage .shot { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: calc(var(--card-round) - var(--mat) * 0.75); background: linear-gradient(115deg, #fae3e0, #f6d3d1 60%, #f2c9c8); }
 .stage .shot img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
-.stage .card { position: relative; inline-size: 100%; max-inline-size: 18.5rem; padding: var(--mat); border-radius: var(--card-round); background: var(--pearl); border: 1.5px solid var(--edge-line); box-shadow: 0.5rem 0.9rem 1.6rem -0.9rem rgb(150 40 66 / 0.34); }
+.stage .card { position: relative; inline-size: 100%; max-inline-size: 22rem; padding: var(--mat); border-radius: var(--card-round); background: var(--pearl); border: 1.5px solid var(--edge-line); box-shadow: 0.5rem 0.9rem 1.6rem -0.9rem rgb(150 40 66 / 0.34); }
 .stage .card-top { position: relative; }
 .stage .item-name { display: block; padding: 0.95rem 0.45rem 0; font: 400 1.375rem / 1.18 var(--display); color: var(--berry); text-wrap: balance; overflow-wrap: anywhere; }
 .stage .item-text { padding: 0.3rem 0.45rem 0; font-size: 1rem; line-height: 1.4; overflow-wrap: anywhere; }

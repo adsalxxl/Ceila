@@ -1,13 +1,16 @@
-/* A page that sells: the pictures at the left, everything needed to buy at the right, whole within the first window. */
+/* A page that sells: one large picture with the others small below it, everything needed to buy at the right, whole within the first window. */
 .prod { padding: 0 var(--edge); }
-.gallery { position: relative; margin-inline: calc(var(--edge) * -1); }
-.gallery-in { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.gallery .shot { inline-size: 100%; border-radius: 0; scroll-snap-align: start; cursor: zoom-in; }
-.gallery .shot:focus-visible { outline-offset: -6px; }
-.gallery-at { position: absolute; inset-block-end: 0.75rem; inset-inline: 0; inline-size: fit-content; margin-inline: auto; padding: 0.4rem 0.6rem; border-radius: 99px; background: var(--pearl); display: flex; gap: 0.45rem; pointer-events: none; }
-.gallery-at i { inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: var(--blush); transition: background-color 0.2s; }
-.gallery-at i.is-on { background: var(--berry); }
-.is-small .gallery .shot { max-block-size: 70svh; margin-inline: auto; }
+.gallery { position: relative; min-inline-size: 0; margin-inline: calc(var(--edge) * -1); }
+.gallery-in { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.gallery-in .shot { inline-size: 100%; border-radius: 0; scroll-snap-align: start; scroll-snap-stop: always; cursor: zoom-in; }
+.gallery-in:focus-visible, .gallery-in .shot:focus-visible { outline-offset: -6px; }
+/* Eight fit side by side on a large window; on a phone the row scrolls. */
+.thumbs { position: relative; display: flex; gap: clamp(0.5rem, 0.8vw, 0.75rem); margin: 0.5rem 0 0; padding: 0.25rem var(--edge); overflow-x: auto; scrollbar-width: none; }
+.thumbs li { flex: 0 1 6.5rem; min-inline-size: 4.5rem; }
+.thumbs .shot { border-radius: 0.5rem; }
+.thumbs .shot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(150 40 66 / 0.14); transition: box-shadow 0.2s; }
+.thumbs .shot:hover::after { box-shadow: inset 0 0 0 1.5px var(--cherry); }
+.thumbs .shot[aria-current]::after { box-shadow: inset 0 0 0 2.5px var(--cherry), inset 0 0 0 4.5px var(--pearl); }
 
 .buy { display: grid; gap: 1.1rem; align-content: start; padding-block: 1.5rem 0; }
 .buy > * { min-inline-size: 0; }
@@ -39,7 +42,7 @@
 
 .also { padding: var(--section) var(--edge) calc(var(--section) * 0.35); }
 .also h2 { margin-block-end: clamp(1.25rem, 2.4vw, 2.25rem); }
-@media (min-width: 700px) and (max-width: 1099.9px) { .also .item:nth-child(4) { display: none; } }
+@media (min-width: 700px) { .also .item:nth-child(4) { display: none; } }
 
 /* Phones, also held sideways: the button is always in reach of the thumb. */
 @media (max-width: 799.9px), (max-height: 559.9px) {
@@ -47,34 +50,28 @@
   .foot { padding-block-end: 6.5rem; }
 }
 @media (min-width: 800px) {
-  .prod { display: grid; column-gap: clamp(2rem, 5vw, 5.5rem); padding-block-start: 0.5rem;
-    /* The large picture is as tall as the window allows, never narrower than four tenths. */
-    --tall: calc(100svh - var(--head) - 2.25rem);
-    grid-template-columns: clamp(42%, var(--tall) * 0.8, 53%) minmax(0, 1fr); }
-  .gallery { margin: 0; }
-  .gallery-in { grid-auto-flow: row; grid-auto-columns: auto; gap: var(--gap); overflow: visible; }
-  .gallery .shot { border-radius: var(--card-round); max-block-size: none; }
-  .gallery-at { display: none; }
+  .prod { display: grid; column-gap: clamp(2rem, 4.4vw, 4rem); padding-block-start: 0.5rem;
+    /* The large picture is as wide as the window's height allows for it and its thumbnails, between half and six tenths of the column. */
+    --col: calc(100vw - 2 * var(--edge));
+    --pic: clamp(0.5 * var(--col), (100svh - var(--head) - 2.25rem - var(--row, 6.25rem)) * 4 / 3, 0.61 * var(--col));
+    grid-template-columns: var(--pic) minmax(0, 1fr); }
+  .is-single { --row: 0rem; }
+  .gallery { margin-inline: 0; }
+  .gallery-in { border-radius: var(--card-round); }
+  .gallery-in .shot { border-radius: var(--card-round); }
+  .thumbs { margin-block-start: 0.75rem; padding: 0.25rem 0; }
   .buy { position: sticky; inset-block-start: var(--head); align-self: start; max-inline-size: 38rem; padding-block: 0.25rem 1.5rem; gap: clamp(0.8rem, 1.9svh, 1.25rem); }
   /* Little to choose: the few lines stand beside the middle of the picture. */
-  .is-plain .buy { min-block-size: min(var(--tall), 53vw); align-content: center; gap: 1.35rem; }
+  .is-plain .buy { min-block-size: calc(var(--pic) * 0.75); align-content: center; gap: 1.35rem; }
   .is-plain .facts { gap: 0.6rem; }
-  .is-small { grid-template-columns: min(42%, 32rem) minmax(0, 1fr); }
-  .is-small .buy { min-block-size: min(52vw, 40rem); }
+  .is-small { --pic: min(0.5 * var(--col), 40rem); }
 }
-/* Wide windows: both pictures side by side. */
-@media (min-width: 1700px) {
-  .prod { grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); }
-  .gallery-in { grid-template-columns: 1fr 1fr; }
-  .is-plain .buy { min-block-size: 0; align-self: center; }
-  .is-single { grid-template-columns: 38rem minmax(0, 1fr); }
-  .is-single .gallery-in { grid-template-columns: 1fr; }
-}
+@media (min-width: 800px) and (max-width: 1099.9px) { .prod { --pic: calc(0.5 * var(--col)); } }
 
 /* A closer look */
 .closer { inline-size: 100vw; block-size: 100dvh; max-inline-size: none; max-block-size: none; background: var(--blush); }
 .closer-in { inline-size: 100%; block-size: 100%; overflow: auto; cursor: zoom-out; outline: none; }
-.closer-in img { inline-size: max(100vw, 1200px); max-inline-size: none; block-size: auto; }
+.closer-in img { inline-size: max(100vw, 1600px); max-inline-size: none; block-size: auto; }
 .is-small ~ .closer .closer-in { display: grid; place-items: center; }
 .is-small ~ .closer img { inline-size: 800px; }
 .closer .head-btn { position: fixed; z-index: 1; inset-block-start: 0.75rem; inset-inline-end: 0.75rem; background: var(--pearl); margin: 0; }

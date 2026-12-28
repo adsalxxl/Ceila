@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { BASES, PIECES } from '../src/lib/pieces.js'
 import { tx } from './db.js'
 import { seedPhoto } from './photos.js'
+import { VIEW } from './pictures.js'
 import { keyOf } from './shop.js'
 
 const CATEGORIES = { 'bag-charm': 'Bag charms', necklace: 'Necklaces', bracelet: 'Bracelets', earrings: 'Earrings', 'phone-strap': 'Phone straps', home: 'For the home' }
@@ -16,7 +17,7 @@ export async function seed(db, dir, pictures) {
   const photos = {}
   for (const { slug } of products) {
     photos[slug] = []
-    for (const n of [1, 2]) { const f = join(pictures, `${slug}-${n}.webp`); if (existsSync(f)) photos[slug].push(await seedPhoto(dir, f)) }
+    for (const n of [1, 2]) { const f = join(pictures, `${slug}-${n}.webp`); if (!existsSync(f)) continue; const [x, y] = VIEW[`${slug}-${n}`] || [50, 50]; photos[slug].push({ ...await seedPhoto(dir, f), x, y }) }
   }
   const start = Date.now()
   tx(db, () => {

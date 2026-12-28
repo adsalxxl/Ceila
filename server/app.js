@@ -9,6 +9,7 @@ import { api } from './api.js'
 import { firstOwner, sessions, tries } from './auth.js'
 import { nightlyBackup, openDb } from './db.js'
 import { pages, store as openStore } from './pages.js'
+import { freshPictures } from './pictures.js'
 import { Problem } from './problem.js'
 import { shopApi } from './public.js'
 import { seed } from './seed.js'
@@ -23,6 +24,7 @@ export async function buildApp({ dir, dist = join(root, 'dist'), owner = {}, sec
   const db = openDb(dir)
   app.addHook('onClose', async () => db.close())
   await seed(db, dir, join(dist, 'studio/products'))
+  await freshPictures(db, dir, join(dist, 'studio/products'))
   await firstOwner(db, owner, app.log)
   const shop = openShop(db, dir), store = openStore(shop, dist)
 

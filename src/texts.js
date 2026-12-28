@@ -68,7 +68,7 @@ export const T = {
     fits: 'Made for',
     how: 'Made',
     byHand: 'By hand, so no two are quite alike',
-    pictures: 'Pictures',
+    pictures: 'Pictures', pictureN: (n, all) => `Picture ${n} of ${all}`,
     closer: (view) => `Look closer: ${view}`,
     yourName: 'Your name',
     namePlaceholder: 'Type your name',

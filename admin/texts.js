@@ -63,13 +63,13 @@ export const T = {
 
   product: {
     newTitle: 'New product', editTitle: 'Edit product',
-    photos: 'Photos', photosHint: 'The first photo is the main one. Hold and drag to change the order, tap a photo to adjust it.', photosEmpty: 'Bright daylight and a plain background work best.',
+    photos: 'Photos', photosHint: 'The first photo is the main one. Hold and drag to change the order, tap a photo to adjust it.', photosEmpty: 'Hold the phone on its side: landscape photos fit best. Bright daylight and a plain background help.',
     pick: 'Add photos', pickMore: 'Add more', take: 'Take a photo', drop: 'or drop them here', dropNow: 'Drop your photos here',
     main: 'Main photo', photoN: (i, all) => `Photo ${i} of ${all}`, adjustN: (i, all) => `Adjust photo ${i} of ${all}`, waiting: 'Getting ready', sending: (p) => `${p}%`, sendingLabel: (p) => `Uploading, ${p} percent`, failed: 'Not uploaded',
     full: (n) => `A product can have ${n} photos. The others were left out.`,
     heic: (f) => `“${own(f)}” is an iPhone photo in a format this browser cannot open. Add it from the iPhone itself, or save it as JPEG first.`,
     notPhoto: (f) => `“${own(f)}” is not a photo we can use. Use JPEG, PNG or WebP.`, tooLarge: (f) => `“${own(f)}” is too large. Photos can be up to 15 MB.`, photoFailed: (f) => `“${own(f)}” was not uploaded. Tap it to try again.`,
-    adjust: 'Adjust photo', adjustHint: 'Drag the photo until the best part is in the frame. The store shows exactly this.', adjustFits: 'The whole photo fits in the frame.', acrossLabel: 'Move the photo left or right', downLabel: 'Move the photo up or down',
+    adjust: 'Adjust photo', adjustHint: 'Drag the photo until the best part is in the frame. The store shows exactly this. Landscape photos fit best.', adjustFits: 'The whole photo fits in the frame, which is 4:3.', acrossLabel: 'Move the photo left or right', downLabel: 'Move the photo up or down',
     makeMain: 'Make it the main photo', isMain: 'This is the main photo', earlier: 'Earlier', later: 'Later', removePhoto: 'Remove photo', photoRemoved: 'Photo removed',
     name: 'Name', price: 'Price', category: 'Category', choose: 'Choose a category', newCategory: 'New category', newCategoryTitle: 'New category', newCategoryName: 'What is it called?', newCategoryGo: 'Add category',
     tags: 'Tags', tagsHint: 'Shoppers can filter by these. Type a new one, or tap one you have.', tagsPlaceholder: 'Type a tag', addTag: (n) => `Add “${own(n)}”`, addNewTag: (n) => `Add new tag “${own(n)}”`, removeTag: (n) => `Take off the tag ${own(n)}`, tagAdded: (n) => `Tag ${own(n)} added`, tagRemoved: (n) => `Tag ${own(n)} taken off`,
