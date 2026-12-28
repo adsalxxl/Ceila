@@ -8,6 +8,7 @@ import { mkdirSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import sharp from 'sharp'
 
 const args = process.argv.slice(2)
 const opt = (name) => { const i = args.indexOf(name); return i < 0 ? null : args.splice(i, 2)[1] }
@@ -401,6 +402,9 @@ async function busy({ page, width, go, expect, bag, sums, shown, shot, at, fail 
   // The phone: where the shop is at first; a number that says its country sets it; what she chose stays
   const land = () => page.inputValue('.order [name=country]')
   expect(await page.waitForFunction(() => document.querySelector('.order [name=country]').value === 'GB', null, { timeout: 5000 }).catch(() => null) && await page.locator('.order [name=country] option').count() > 230, `the country starts as "${await land()}"`)
+  // The code is written over the select: it can be read at rest, under the pointer, while the list has the focus, and beside a number being typed
+  const code = page.locator('.order .is-code'), dark = async (how) => { await page.waitForTimeout(250); const b = await code.boundingBox(), { channels } = await sharp(await page.screenshot({ clip: { x: b.x + 14, y: b.y + 12, width: b.width - 54, height: b.height - 24 } })).stats(); expect(channels[1].min < 90, `the country code cannot be read ${how}`) }
+  await code.scrollIntoViewIfNeeded(); await dark('at rest'); await code.hover(); await dark('under the pointer'); await page.focus('.order [name=country]'); await dark('with the focus'); await page.mouse.move(2, 2); await dark('with the focus alone'); await page.focus('#order-phone'); await dark('beside the number')
   await page.fill('#order-phone', '٠٠٩٦٣ ٩٣٣ ١١١'); expect(await land() === 'SY', `00963 is taken for ${await land()}`)
   await page.fill('#order-email', 'layla@example'); await page.click('.order [type=submit]'); await page.waitForTimeout(100)
   expect(await page.evaluate(() => ['email', 'phone'].map((k) => document.getElementById(`order-${k}-wrong`).textContent).join('|')) === 'Write an email address like name@example.com.|This number does not look complete. Look at it once more, and at its country.', 'a wrong email or half a number is not said'); await look(); await shot('busy-form-wrong')

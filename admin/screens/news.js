@@ -16,8 +16,8 @@ const wordsOf = (n) => n.title || n.text
 /* A page of the store in a small window, without its scripts; the news is put into it by the store's own code. */
 const SIZES = { phone: [390, 700], computer: [1280, 760] }
 function preview() {
-  let size = matchMedia('(min-width: 1120px)').matches ? 'computer' : 'phone', now = null
-  const frame = h('iframe', { src: '/shop/', title: N.preview, sandbox: 'allow-same-origin', tabindex: '-1', scrolling: 'no', loading: 'eager' }), box = h('div', { class: 'glass' }, frame)
+  let size = matchMedia('(min-width: 1120px)').matches ? 'computer' : 'phone', now = null, drawn = ''
+  const frame = h('iframe', { src: '/shop/', title: N.preview, sandbox: 'allow-same-origin', tabindex: '-1', inert: true, scrolling: 'no', loading: 'eager' }), box = h('div', { class: 'glass' }, frame)
   const pick = picks({ label: N.preview, options: [['phone', N.phone], ['computer', N.computer]], value: size, onchange: (s) => { size = s; fit() } })
   const fit = () => {
     const [w, hi] = SIZES[size], room = box.parentElement?.clientWidth || 320, scale = Math.min(size === 'phone' ? 0.82 : 1, room / w)
@@ -26,17 +26,22 @@ function preview() {
   function draw() {
     const d = frame.contentDocument
     if (!d?.body || !now || !d.querySelector('main')) return
-    d.querySelectorAll('[data-news-bar], dialog').forEach((e) => e.remove())
     if (!d.getElementById('news-css')) d.head.append(Object.assign(d.createElement('link'), { id: 'news-css', rel: 'stylesheet', href: '/admin/shared/news.css' }))
-    const t = d.createElement('template')
-    t.innerHTML = now.kind === 'bar' ? barHtml(now) : `<dialog class="gift">${popupHtml(now)}</dialog>`
-    if (now.kind === 'bar') return d.body.prepend(t.content)
-    d.body.append(t.content)
-    const card = d.querySelector('dialog.gift'), photo = card.querySelector('.gift-photo')
+    const isBar = now.kind === 'bar', html = isBar ? barHtml(now) : popupHtml(now)
+    let card = d.querySelector('dialog.gift')
+    if (html === drawn && (isBar ? d.querySelector('[data-news-bar]') : card)) return
+    drawn = html
+    d.querySelectorAll(isBar ? '[data-news-bar], dialog' : '[data-news-bar], dialog:not(.gift)').forEach((e) => e.remove())
+    if (isBar) { const t = d.createElement('template'); t.innerHTML = html; return d.body.prepend(t.content) }
+    // The card stays open and only its words change: a dialog that opens takes the cursor out of the field she is typing in.
+    const at = document.activeElement
+    if (!card) { card = d.createElement('dialog'); card.className = 'gift'; d.body.append(card) }
+    card.innerHTML = html
+    const photo = card.querySelector('.gift-photo')
     if (photo) photo.style.objectPosition = `${photo.dataset.x}% ${photo.dataset.y}%`
-    card.showModal()
+    if (!card.open) { card.showModal(); if (document.activeElement !== at) at?.focus({ preventScroll: true }) }
   }
-  frame.addEventListener('load', draw)
+  frame.addEventListener('load', () => { drawn = ''; draw() })
   const seen = new ResizeObserver(fit); requestAnimationFrame(() => { fit(); if (box.parentElement) seen.observe(box.parentElement) })
   return { el: h('div', { class: 'glass-box' }, pick.el, h('div', { class: 'glass-room' }, box)), show: (n) => { now = n; draw() }, fit, stop: () => seen.disconnect() }
 }

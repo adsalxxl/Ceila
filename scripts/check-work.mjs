@@ -205,7 +205,9 @@ const WORK = {
       await is((await call('GET', '/coupons')).coupons.some((x) => x.code === 'GIFT5'), false, 'gone')
     })
     await part('news', async () => {
-      await go('#/news', '.running'); await sound(); await go('#/news/new', '.kinds'); await $('.kind').filter({ hasText: 'Card that comes up' }).click(); await label('Headline').fill('عيد سعيد'); await label('Text').fill('خصم ١٠٪ على كل القطع.')
+      await go('#/news', '.running'); await sound(); await go('#/news/new', '.kinds'); await $('.kind').filter({ hasText: 'Card that comes up' }).click(); 
+      // Letter by letter, as a person types: the preview must never take the cursor out of the field.
+      for (const [name, words] of [['Headline', 'عيد سعيد'], ['Text', 'خصم ١٠٪ على كل القطع.']]) { await label(name).click(); await page.keyboard.type(words, { delay: 15 }); await yes(await label(name).inputValue() === words, `typed into ${name}: ${await label(name).inputValue()}`) }
       await label('Coupon to show').selectOption({ index: 1 }); await $('input[type=file]').setInputFiles([PHOTO]); await $('.one-photo img').waitFor(); await label('Button').selectOption({ label: 'To the shop' }); await sound()
       if (t.phone) await press('Preview'); await page.frameLocator('iframe').getByText('عيد سعيد').first().waitFor(); if (t.phone) { await sound(); await press('Close', $('dialog[open]')) }
       await t.save(); await said('It is on the store'); await $('.running').filter({ hasText: 'عيد سعيد' }).waitFor(); await yes((await store('/')).includes('عيد سعيد') || (await store('/api/shop/news').catch(() => '')).includes('عيد سعيد'), 'on the store')

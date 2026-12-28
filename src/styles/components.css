@@ -47,7 +47,8 @@ textarea.field { display: block; resize: vertical; }
 .field-join { display: grid; grid-template-columns: auto minmax(0, 1fr); }
 .field-join > .select .field { inline-size: auto; max-inline-size: 9.5rem; border-start-end-radius: 0; border-end-end-radius: 0; }
 .field-join > .field { border-start-start-radius: 0; border-end-start-radius: 0; margin-inline-start: -1px; inline-size: calc(100% + 1px); }
-.field-join :is(.field:hover, .field:focus-visible, [aria-invalid='true']) { position: relative; z-index: var(--z-part); }
+/* The one she is at lies on top with its whole edge. The select is raised as a whole, so that its sign and what is written over it stay in front. */
+.field-join > :is(.field:hover, .field:focus-visible, [aria-invalid='true'], .select:hover, .select:focus-within) { position: relative; z-index: var(--z-part); }
 
 /* Something to choose from a list. Bare in a line of filters; with .field on the select it is a field. */
 .select { position: relative; display: block; min-inline-size: 0; }
