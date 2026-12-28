@@ -3,6 +3,7 @@ import { cpSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import sharp from 'sharp'
 import { build } from 'vite'
 import { buildApp } from '../server/app.js'
 
@@ -35,6 +36,13 @@ export async function serve(change, { port = 0 } = {}) {
     return r.status === 204 ? null : r.json()
   }
   const sql = (text, ...values) => { const db = new DatabaseSync(join(dir, 'ceila.db')); try { return db.prepare(text).run(...values) } finally { db.close() } }
-  await change?.(call, { send, sql })
+  /** A photo of one colour; answers with what the server made of it. */
+  const photo = async (width, height, background) => {
+    const f = new FormData(); f.append('photo', new Blob([await sharp({ create: { width, height, channels: 3, background } }).jpeg().toBuffer()], { type: 'image/jpeg' }), 'photo.jpg')
+    const r = await fetch(`${base}/api/admin/photos`, { method: 'POST', headers: { origin: base, cookie }, body: f })
+    if (!r.ok) throw new Error(`photo: ${r.status} ${await r.text()}`)
+    return r.json()
+  }
+  await change?.(call, { send, sql, photo })
   return { base, call, send, sql, owner, close: () => app.close() }
 }

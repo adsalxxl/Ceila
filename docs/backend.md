@@ -75,9 +75,9 @@ Product       { id, slug, url, name, categoryId, price, brief, text, made, fits,
                 onHome, tagIds: [], photos: [Photo], createdAt, updatedAt, deletedAt }
 ProductInput  { name*, categoryId*, price* (not when customisable), brief, text, made, fits, handmade, customisable, soldOut,
                 hidden, onHome, tagIds, photos: [{ id, x, y }] }          * needed on POST
-Photo         { id, url, small, width, height, x, y }    x, y: 0 to 100, the point kept in view when cropped to 4:5; default 50, 50
+Photo         { id, url, small, width, height, x, y }    x, y: 0 to 100, the point kept in view when cropped to 4:3; default 50, 50
 Settings      { contact: { email, phone, whatsapp, address, hours },
-                social: { instagram, facebook, tiktok, snapchat, pinterest, youtube, x, telegram },
+                social: { instagram, facebook, tiktok, snapchat, pinterest, youtube, x, telegram }, each { url, icon, says, text },
                 shipping: { price, note }, currency }
 ```
 - `fields` names what is wrong by its path in the body: `name`, `photos`, `social.instagram`, `shipping.price`, `bases.necklace`, `pieces.pearl`.
@@ -86,7 +86,7 @@ Settings      { contact: { email, phone, whatsapp, address, hours },
 - `x`, `y` of a photo are used as they are for `object-position: x% y%`.
 - Limits: name 80, brief 90, text 1200, made and fits 160, tag and category name 40, 8 photos per product, 15 MB per photo.
 - `photos[0]` is the main one, `photos[1]` appears on hover. JPEG, PNG, WebP, AVIF, GIF (first frame); HEIC answers 415 with a sentence that helps.
-- `social.*` accepts a full address, `@name` or `name`, and is stored as a full https address of that network. Empty: not shown.
+- `social.*` accepts a full address, `@name` or `name`, and is stored as a full https address of that network. Empty: not shown. Icon and text of a link: `docs/round-2.md`, round 3.
   Names become `www.instagram.com/<name>`, `www.facebook.com/<name>`, `www.tiktok.com/@<name>`, `www.snapchat.com/add/<name>`,
   `www.pinterest.com/<name>`, `www.youtube.com/@<name>`, `x.com/<name>`, `t.me/<name>`. An address of another site is refused.
   Pinterest's country addresses (`pinterest.de`, `pinterest.co.uk`, ...) are listed one by one in `server/check.js`.

@@ -49,8 +49,10 @@ export async function shopScreen({ query }) {
       text.el.hidden = !says.checked
       shows[`social.${n}.says`].error(nobody(n) ? S.nobody : '')
       see.parentNode.hidden = nobody(n) || (says.checked && !text.value.trim())
-      if (!see.parentNode.hidden) see.replaceChildren(document.importNode(new DOMParser().parseFromString(footLink({ ...networks.find((x) => x.id === n), url: l.url, icon: icon.checked, says: says.checked, text: text.value.trim() }, false), 'text/html').body.firstChild, true))
-      for (const k of ['href', 'aria-label', 'title', 'rel']) see.querySelector('a').removeAttribute(k)
+      if (see.parentNode.hidden) continue
+      // Only a picture of the link: nothing to tap, and nothing to hear.
+      const a = document.importNode(new DOMParser().parseFromString(footLink({ ...networks.find((x) => x.id === n), url: l.url, icon: icon.checked, says: says.checked, text: text.value.trim() }, false), 'text/html').body.firstChild, true)
+      see.replaceChildren(h('span', { class: a.className }, [...a.childNodes]))
     }
   }
   const paintLinks = () => { for (const n of NETS) { const l = socialLink(n, F[`social.${n}`].value); fill(tests[n], l && h('a', { class: 'link', href: l.url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${S.test(S.networks[n])} ${T.common.newTab}` }, h('span', { dir: 'ltr' }, l.show), icon('out', 16))) } }

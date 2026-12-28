@@ -55,6 +55,15 @@ export const SHOPS = {
     }
     await call('PATCH', '/settings', { shipping: { price: 0 } })
   },
+  /** For round 3: a product with eight photos of every shape, four pieces on the strand, a bar, and links with words and without. */
+  async album(call, { photo }) {
+    const by = await find(call), photos = []
+    for (const [n, [w, h]] of [[1600, 1200], [900, 1600], [1600, 900], [1200, 1200], [1000, 1500], [2000, 700], [1200, 900], [700, 1500]].entries()) photos.push({ id: (await photo(w, h, `hsl(${n * 40}, 45%, ${45 + n * 4}%)`)).id })
+    await call('PATCH', `/products/${by('cherry-bag-charm').id}`, { photos })
+    await call('PUT', '/home', { featured: ['cherry-bag-charm', 'name-bracelet', 'lily-bag-charm', 'heart-necklace'].map((s) => by(s).id) })
+    await call('POST', '/news', { kind: 'bar', title: 'Free gift wrap this week', button: { text: 'To the shop', link: '/shop/' }, look: 'cherry' })
+    await call('PATCH', '/settings', { contact: { email: 'hello@example.com', phone: '+44 20 7946 0000' }, social: { instagram: 'example', facebook: { url: 'example', says: true, text: 'صفحتنا على فيسبوك' }, tiktok: { url: 'example', icon: false, says: true, text: '@example' }, youtube: 'example' } })
+  },
   /** Open for orders, with everything round 2 brought: 90 days of sales and visits, orders in every state, sales, coupons, news, stock. */
   async busy(call, { send, sql }) {
     const by = await find(call), id = (slug) => by(slug).id, today = dayIn('Asia/Damascus'), day = (n) => addDays(today, n)

@@ -276,8 +276,14 @@ async function run(size, phone, half) {
       await text('3 things need a look'); await is(await $('[aria-invalid=true]').count(), 3, 'fields marked')
       await label('Email').fill('hello@example.com'); await label('Phone').fill('+1 555 010 0199'); await label('TikTok').fill(''); await label('Instagram').fill('@ceila.test'); await label('Address').fill('شارع الورد ١٢')
       await is(await $('.social-test a').first().getAttribute('href'), 'https://www.instagram.com/ceila.test', 'the link can be tested')
+      // Icon and text: as before by itself; the name of the account is proposed; with neither she is told, and nothing is saved.
+      const icon = page.getByRole('switch', { name: 'Show icon, Instagram' }), words = page.getByRole('switch', { name: 'Show text, Instagram' }), own = label('Text of the link, Instagram'), see = $('.social-look:visible .social-see')
+      await is([await icon.isChecked(), await words.isChecked(), await own.isVisible(), await see.locator('svg').count()], [true, false, false, 1], 'a new link shows its icon'); await is(await $('.social-look:visible').count(), 1, 'switches only where there is an address')
+      await words.click(); await is(await own.inputValue(), '@ceila.test', 'the account is proposed'); await is(await see.textContent(), '@ceila.test', 'the preview'); await sound()
+      await words.click(); await icon.click(); await text('Nobody will see this link'); await save(); await text('One thing needs a look'); await sound()
+      await words.click(); await own.fill(''); await save(); await text('Write the text that shoppers see'); await own.fill('تابعونا هنا'); await is(await see.locator('svg').count(), 0, 'text alone')
       await save(); await said('The store shows it now'); await store('/')
-      const foot = shop.locator('.foot'); for (const x of [foot.getByText('hello@example.com'), foot.getByText('شارع الورد'), foot.locator('a[href="https://www.instagram.com/ceila.test"]'), foot.getByText('+1 555 010 0199')]) await yes(await x.first().isVisible(), `in the footer: ${x}`)
+      const foot = shop.locator('.foot'); for (const x of [foot.getByText('hello@example.com'), foot.getByText('شارع الورد'), foot.locator('a[href="https://www.instagram.com/ceila.test"]').getByText('تابعونا هنا'), foot.getByText('+1 555 010 0199')]) await yes(await x.first().isVisible(), `in the footer: ${x}`)
     })
 
     await part('shipping in the bag', async () => {

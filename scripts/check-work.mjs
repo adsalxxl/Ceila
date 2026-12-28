@@ -141,10 +141,26 @@ const WORK = {
       await go('#/orders', '.note.is-closed'); await sound(); await press('Open orders'); await press('Open orders', $('dialog.ask')); await said('Orders are open'); await is(await $('.note.is-closed').count(), 0, 'the note is gone'); await is((await call('GET', '/settings')).orders.open, true, 'open')
     })
     await part('home page', async () => {
-      await go('#/home', '.line.is-home'); await sound(); const names = () => $('.lines').first().locator('.line-text b').allTextContents(), was = await names()
-      if (t.phone) { await press(`More for ${was[0]}`, $('.lines').first()); await $('dialog.menu').getByText(/down$/).click() } else await press(`Move ${was[0]} down`, $('.lines').first()); await page.waitForTimeout(700); await is(await names(), [was[1], was[0], ...was.slice(2)], 'one down')
+      await go('#/home', '.line.is-home'); await sound(); const names = () => $('.lines:not(.is-parts)').first().locator('.line-text b').allTextContents(), was = await names()
+      if (t.phone) { await press(`More for ${was[0]}`, $('.lines:not(.is-parts)').first()); await $('dialog.menu').getByText(/down$/).click() } else await press(`Move ${was[0]} down`, $('.lines:not(.is-parts)').first()); await page.waitForTimeout(700); await is(await names(), [was[1], was[0], ...was.slice(2)], 'one down')
       const html = await store('/'); const at = (n) => html.indexOf(`>${n}<`); await yes(at(was[1]) > 0 && at(was[1]) < at(was[0]), 'in this order on the store')
       const before = was.length; await page.getByRole('button', { name: 'Add pieces' }).first().click(); await $('.pick-item:not([disabled])').last().click(); await sound(); await press('Add 1', $('dialog[open]')); await said('on the home page'); await is((await names()).length, before + 1, 'one more')
+    })
+    await part('order of the home page', async () => {
+      await go('#/home', '.line.is-part'); await quiet()
+      const names = () => $('.is-part[data-id] b').allTextContents(), start = ['Featured pieces', 'Ready to go as they are', 'Made by hand', 'Make yours'], TITLES = { 'Featured pieces': 'id="strand-title"', 'Ready to go as they are': 'id="ready-title"', 'Made by hand': 'id="hand-title"', 'Make yours': 'id="make-title"' }
+      const seen = async () => { const html = await store('/'); return Object.entries(TITLES).map(([n, m]) => [n, html.indexOf(m)]).filter((x) => x[1] > 0).sort((a, b) => a[1] - b[1]).map((x) => x[0]) }
+      await is(await names(), start, 'the order a shop starts with'); await is(await $('.is-part').first().innerText().then((x) => /Always first/.test(x)) && await $('.is-part.is-fixed button, .is-part.is-fixed input').count(), 0, 'the hero stays where it is')
+      await press('Move Featured pieces down'); await said('The home page has the new order'); const next = [start[1], start[0], start[2], start[3]]
+      await is(await names(), next, 'one down'); await is(await seen(), next, 'on the store'); await is(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Move Featured pieces down', 'the button keeps the focus')
+      await quiet(); await page.getByRole('switch', { name: 'Show Made by hand' }).click(); await said('Made by hand is hidden'); await sound(); await is(await seen(), next.filter((n) => n !== 'Made by hand'), 'hidden on the store')
+      await press('Undo', $('#toasts')); await said('Undone'); await is(await seen(), next, 'back again')
+      // By dragging the last one to the top
+      await quiet(); const a = await $('.is-part[data-id=make] .grip').boundingBox(), b = await $('.is-part[data-id=ready] .grip').boundingBox()
+      await page.mouse.move(a.x + 20, a.y + 20); await page.mouse.down(); for (let k = 1; k <= 14; k++) { await page.mouse.move(a.x + 20, a.y + 20 + ((b.y - a.y) * k) / 14); await page.waitForTimeout(25) } await page.waitForTimeout(150); await page.mouse.up()
+      await said('The home page has the new order'); const dragged = ['Make yours', ...next.slice(0, 3)]; await is(await names(), dragged, 'dragged to the top'); await is(await seen(), dragged, 'dragged, on the store')
+      for (const n of start) { await quiet(); await page.getByRole('switch', { name: `Show ${n}` }).click(); await said(`${n} is hidden`) } await is(await seen(), [], 'all hidden'); await sound()
+      await call('PUT', '/home', { parts: ['featured', 'ready', 'handmade', 'make'].map((id) => ({ id, on: true })) })
     })
     await part('coupons', async () => {
       await go('#/coupons/new', '.save-bar'); await t.save(); await text('Type a code'); await press('Make one up'); await yes(/^[A-Z0-9-]{4,}$/.test(await label('Code').inputValue()), 'a code made up')

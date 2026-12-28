@@ -103,7 +103,7 @@ Quote { lines: [{ slug, design, name, qty, was, price, sum, soldOut, left }], go
 | GET /stock/history?productId=&part=&before= | | `{ entries: [{ at, change, after, why, order }], more }` |
 | GET /coupons, POST, PATCH /:id, DELETE /:id | `{ code, kind: "percent" \| "amount" \| "free-shipping", value, from, until, least, times, on, note }` | with `used`, `state` (`runs`, `waits`, `over`, `used-up`, `off`) |
 | GET /news, POST, PATCH /:id, DELETE /:id | `{ kind: "bar" \| "popup", title, text, button: { text, link }, coupon, photoId, from, until, on, look }` | with `state` as above. Of each kind the newest running one is shown |
-| GET /home, PUT /home | `{ featured: [ids], ready: [ids] }` | what the home page shows and in which order; 12 and 6 at most |
+| GET /home, PUT /home | `{ featured: [ids], ready: [ids], parts: [{ id, on }] }` | what the home page shows and in which order; 12 and 6 at most |
 | GET /numbers?days=7\|30\|90\|365 | | see below |
 ```
 Order { number, source, state, paid, at, name, phone, address, note, ownNote, lines: [OrderLine], goods, coupon, off, shipping, total, short: [part], history: [{ at, what }] }
@@ -144,3 +144,20 @@ Everything new is made of things from the worktable: satin ribbon, thread, jewel
   into the console there; that is meant to be, and the checks leave it out.
 - Numbers: "Looked at, but not bought" leaves out what is in "Sold most often".
 - `scripts/check-work.mjs` does the owner's work on every new screen, then looks at all screens at 320, 390, 820, 940 and 1440 in a busy, an Arabic and an empty shop. It runs beside `check-admin.mjs --no-build`.
+
+# Round 3 (2026-12-28)
+
+What the owner asked: one column of 1366 px, pictures 4:3, one large picture with thumbnails, the order of the home page, the header on top of everything,
+icon and text of social links. The look is in `DESIGN.md`.
+
+- **Home**: GET and PUT /home also have `parts: [{ id, on }]`, ids `featured`, `ready`, `handmade`, `make`, in the order of the page. PUT takes all four or
+  none of them (400 `parts` otherwise). A shop that never set it: this order, all on. The hero is always first and is not in the list. A part that is on but has nothing in it is left out.
+- **Social links**: `settings.social.<network>` is `{ url, icon, says, text }`: address, icon shown, text shown, the text (40 signs). PATCH takes any part of
+  it, or a plain text, which is the address only. A new address starts with the icon alone; an empty one puts all four back to the start. An address with neither icon nor
+  text is refused (`social.<network>.says`), as is a shown text without words (`social.<network>.text`). `src/lib/networks.js` writes the link for the store and for the preview in the admin.
+- **Update of the database** (version 4): stored links become `{ url, icon: true, says: false, text: '' }` and look as before. The copy from before is `backups/before-update-4.db`.
+- **Pictures of the first stock** (`server/pictures.js`): once, at the first start. A photo of a product is changed for its new 4:3 version only when its file is, byte for byte, one
+  that the program laid in (`server/first-pictures.json`), also when the owner had moved its crop. Of the three small given photographs only the crop is set, and only where it still was the middle.
+  The new file has a new name; the old one stays for its orders and is cleared after 15 days when nothing shows it. Photos and crops of the owner stay as they are.
+- **Going back** to the program of round 2 needs that copy of the database: the older program refuses a newer database (steps in `README.md`).
+- Checks: `check-pages.mjs` has the column, the header while scrolling, the thumbnails, every order of the home page and the footer links; `check-work.mjs` the order in the admin; `check-admin.mjs` the social links.

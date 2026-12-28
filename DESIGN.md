@@ -70,7 +70,8 @@ Leaf #4F5B22 only for the small handmade mark. Gold only as material in pictures
 - Everything else, product names too: Hanken Grotesk, 400 and 500. Prices tabular.
 
 ## Order (every page after the hero)
-12 columns, 1280 px content width, one left edge, one vertical rhythm. Everything lines up: pictures of one ratio (4:5), names
+One centred column of at most 1366 px, side margins included (`--most`, `--side`, `--edge` in tokens.css), one left edge from header to
+footer, one vertical rhythm. Only the hero, the charm strand and coloured grounds are as wide as the window. Everything lines up: pictures of one ratio (4:3, landscape), names
 on one line, prices on one line. Generous but never empty: at 1440x900 no window without something to look at.
 Products are PHOTOGRAPHED on the table, full-frame pictures with light, shadow and one or two props, never cut-outs.
 Every product is on a card (the owner's ruling, 2026-12-27): pearl stock, a rose edge, the photograph mounted in it, name, words,
@@ -98,7 +99,7 @@ src/necklace/sprites.json
         "glyph": { "x":..,"y":..,"w":..,"h":.. } } } }             letters only: box of the letter in the bead
 public/studio/props/<name>.webp                    dish, spool, ribbon-1, ribbon-2, cherries-1, cherries-2, beads-1, beads-2 (own shadow inside)
 public/studio/light.webp                           soft window light and shade for the table, to multiply over the ground
-public/studio/products/<slug>-1.webp, -2.webp      1200x1500 full-frame photographs on the table
+public/studio/products/<slug>-1.webp, -2.webp      1600x1200 full-frame photographs on the table, the whole piece in the picture (LAYOUT in products.py)
 public/studio/sprites/{clip,cord,chain}-<metal>.webp   what holds a strand; sizes in src/necklace/fittings.json (scripts/studio/fittings.py, .mjs)
 /studio/small/<name>.webp                          every photograph 600 wide, for the grids; only kind-*.webp, made by vite.config.js. Product photos live in /photos/ (server/photos.js)
 src/necklace/index.js   mountNecklace(el, { design, shape: 'hero'|'arc'|'necklace'|'bracelet'|'bag-charm'|'phone-strap', onPick, reducedMotion })
@@ -107,13 +108,24 @@ src/necklace/index.js   mountNecklace(el, { design, shape: 'hero'|'arc'|'necklac
 Pieces and colours as in src/lib/pieces.js; the `design` object is unchanged.
 
 ## The pages after the hero
-- One grid for everything that is sold (`.goods` in site.css): 2, 3 or 4 columns, picture 4:5, then name, price with button, and
+- One grid for everything that is sold (`.goods` in site.css): 1 column on phones, 2 from 560 px, 3 from 700 px, because a landscape
+  picture needs width; picture 4:3, then name, price with button, and
   handmade mark, each on a line the whole row shares (subgrid). Home, shop and "Goes well with" all use it. Nothing is offset.
-- Product: large picture as tall as the window, buy column complete beside it; from 1700 px both pictures side by side. Pieces that
+- Product: one large picture and below it a row of thumbnails, the shown one marked by a cherry edge; the buy column stays beside it. The
+  picture is as wide as the window's height allows, so that picture, thumbnails and button are in the first window. Click, tap, arrow keys and
+  swipe move the strip, never the page. One picture: no row. Without scripts the thumbnails are links to the pictures. Pieces that
   can be changed have the name field and a close-up of the strand (shape 'arc') in the column, and the price follows.
 - Customiser: the table fills the window, the piece is always in view and the page never scrolls. Below 900 px one step at a time.
   Closed strands lie lower and wider the longer the name, so its letters stay in a readable row; plain beads make room for it.
 - Checks: `node scripts/check-hero.mjs` and `node scripts/check-pages.mjs`.
+
+## Round 3: order, layers, small things
+
+- **Order of the home page** is the owner's (admin, Home page). Every part brings the same air above and below, whatever stands next to it.
+- **Layers.** `main` and every part of a page is a stacking context of its own (`isolation: isolate` in site.css). A z-index inside a part
+  never competes with the header or the filter line; do not raise the header instead.
+- **The lead card** of "Ready to go as they are" is as large as four. Its picture is 4:3 too; the room below goes to a larger name and all its words.
+- **Social links** in the footer: those with words are lines like phone and email, words on the same edge; those with a sign alone share one row below.
 
 ## Sale, sold out, news and the charm strand
 

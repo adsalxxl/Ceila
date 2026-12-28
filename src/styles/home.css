@@ -34,6 +34,7 @@
 .hand-lily .item-row { flex-wrap: wrap; margin-block-start: auto; }
 .hand-lily .item-add { flex: 1 0 auto; }
 @media (max-width: 699.9px) { .hand-text { order: -1; } }
+@media (max-width: 559.9px) { .hand-lily { grid-template-columns: minmax(0, 1fr); } .hand-lily .item-add { flex: 0 0 auto; } }
 @media (min-width: 700px) {
   .hand { grid-template: auto 1fr / 1fr 1fr; }
   .hand-large { grid-row: 1 / 3; }
