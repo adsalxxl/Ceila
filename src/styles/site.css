@@ -111,7 +111,7 @@ html:not(.is-pointing) .shot .is-second { display: none; } /* not loaded before 
   .goods .item-row { flex-direction: column; align-items: stretch; padding-inline: 0; }
   .goods .item-price { flex: 1 0 auto; padding-inline: var(--in); }
 }
-@media (max-width: 345px) { .goods .item-add.btn { padding-inline: var(--sp-4); } .goods .is-long { font-size: var(--t-body); } }
+@media (max-width: 345px) { .goods .item-add.btn { padding-inline: var(--sp-4); } .goods .is-long { font-size: var(--t-body); } .goods .item-row { flex-wrap: wrap; } }
 
 /* Footer: the table goes on, and ends. Three groups on one line: who we are, what there is, how to reach us. */
 .foot { background: linear-gradient(var(--ground), var(--shade) 9rem); padding: clamp(3.5rem, 6vw, 5.5rem) var(--edge) clamp(1.75rem, 3vw, 2.75rem); display: grid; gap: var(--sp-6) var(--sp-7); align-items: start; }
@@ -132,7 +132,7 @@ dialog { border: 0; padding: 0; color: var(--ink); background: var(--surface); }
 dialog::backdrop { background: var(--veil); }
 dialog h2 { font-size: var(--t-sub); }
 /* On a drawer what is filled in lies a little lower */
-dialog .field, dialog .qty, dialog .check input:not(:checked) { background-color: var(--sunken); }
+dialog .field, dialog .qty, dialog .check input:not(.switch, :checked) { background-color: var(--sunken); }
 dialog .field[aria-invalid='true'] { background-color: var(--danger-tint); }
 dialog .qty button:hover { background: var(--shade); }
 .drawer-top { display: flex; align-items: center; justify-content: space-between; }
@@ -216,7 +216,7 @@ dialog .qty button:hover { background: var(--shade); }
 .reach svg { margin-block-start: 0.0625rem; color: var(--heading); }
 .reach > span { white-space: pre-line; overflow-wrap: anywhere; }
 a.reach:hover > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.35em; }
-.foot .foot-social { display: flex; flex-wrap: wrap; margin: 0; margin-inline-start: -0.7rem; }
+.foot .foot-social { display: flex; flex-wrap: wrap; margin: 0; margin-inline-start: calc(var(--sp-3) * -1); }
 .foot-social .is-sign { justify-content: center; border-radius: 50%; color: var(--heading); }
 .foot-social .is-sign:hover { color: var(--action); }
 /* A link with words is a line like the ones above it; signs alone share one row below. */

@@ -1,5 +1,7 @@
 # Ceila, version 2: the worktable
 
+The direction. Colours, type, spacing, components, words and the floor are in `design-system/ceila/MASTER.md`.
+
 Version 1 was rejected by the owner: "everything feels out of order", products and product pages "look very bad". What went
 wrong: cut-out objects floating on one flat pink, an irregular grid, a fat display face used for everything, big empty
 stretches, no light. What stays: the hero concept (a necklace that spells a name) as the guide for the whole site.
@@ -51,40 +53,17 @@ all in the same light, drawn on a 2D canvas along a curve. Photographic on every
   Charms swing. New letters come in from the side along the thread and push the others on. Never jitter, overlap or gaps.
 - Pieces rotate with the curve by at most what keeps the light believable; shadows never rotate, they always fall to the lower right.
 
-## Colour (taken from the reference and the logo)
-| Name | Hex | Use |
-|---|---|---|
-| Petal | #FCEBE9 | page ground, light side |
-| Blush | #F6D3D1 | the table, shade side, picture grounds |
-| Berry | #7A1238 | headlines, icons |
-| Wine | #4A0A22 | reading text |
-| Cherry | #C81D5C | the wordmark, main buttons |
-| Pearl | #FFF9F6 | fields, drawers |
-Leaf #4F5B22 only for the small handmade mark. Gold only as material in pictures.
-
-## Type
-- Display: a refined Didone with ball terminals that belongs to the wordmark but is less heavy than Rozha One. Compare DM Serif
-  Display, Abril Fatface, Gloock, Bodoni Moda (optical sizes) beside the logo and choose. Page headlines only, sentence case.
-- Letter beads: c, e, i, l, a are always the logo's own outlines, in every name. The other 21 lower-case letters come from the face
-  that sits closest beside them, weight and x-height matched. Someone reading "michelle" must not see two alphabets.
-- Everything else, product names too: Hanken Grotesk, 400 and 500. Prices tabular.
+## Type of the beads
+Letter beads: c, e, i, l, a are always the logo's own outlines, in every name. The other 21 lower-case letters come from the face that sits closest
+beside them, weight and x-height matched. Someone reading "michelle" must not see two alphabets.
 
 ## Order (every page after the hero)
-One centred column of at most 1366 px, side margins included (`--most`, `--side`, `--edge` in tokens.css), one left edge from header to
-footer, one vertical rhythm. Only the hero, the charm strand and coloured grounds are as wide as the window. Everything lines up: pictures of one ratio (4:3, landscape), names
-on one line, prices on one line. Generous but never empty: at 1440x900 no window without something to look at.
+One centred column, one left edge from header to footer, one vertical rhythm. Everything lines up: pictures of one ratio, names on one line,
+prices on one line. Generous but never empty: at 1440x900 no window without something to look at.
 Products are PHOTOGRAPHED on the table, full-frame pictures with light, shadow and one or two props, never cut-outs.
 Every product is on a card (the owner's ruling, 2026-12-27): pearl stock, a rose edge, the photograph mounted in it, name, words,
 price and a real button; the shadow is rosy and falls to the lower right. Cards that take a name show letter beads: "yours", or her
 name once she has typed one. The last card of the shop fills its row and leads to /make/.
-
-## Words
-"Pick the pieces. We'll string them." Plain, warm, sentence case. No invented facts: "pearl beads" not "genuine freshwater pearls",
-"glass cherries" not "hand-blown", until the owner confirms. No emoji, no all-caps labels, no middle dots, no arrows after links.
-
-## Floor
-320 to 2560 wide, 360 to 1440 high, AA contrast, keyboard, 44 px targets, logical properties, reduced motion, 60 frames a second on a
-middling phone, home page under 900 KB at first view, noindex stays.
 
 ## Contract
 ```
@@ -122,9 +101,7 @@ Pieces and colours as in src/lib/pieces.js; the `design` object is unchanged.
 ## Round 3: order, layers, small things
 
 - **Order of the home page** is the owner's (admin, Home page). Every part brings the same air above and below, whatever stands next to it.
-- **Layers.** `main` and every part of a page is a stacking context of its own (`isolation: isolate` in site.css). A z-index inside a part
-  never competes with the header or the filter line; do not raise the header instead.
-- **The lead card** of "Ready to go as they are" is as large as four. Its picture is 4:3 too; the room below goes to a larger name and all its words.
+- **The lead card** of "Ready to go as they are" is as large as four. Its picture is 4:3 too; the room below goes to a larger name and all its words. On tablets it lies on its side across the shelf.
 - **Social links** in the footer: those with words are lines like phone and email, words on the same edge; those with a sign alone share one row below.
 
 ## Sale, sold out, news and the charm strand
@@ -132,7 +109,6 @@ Pieces and colours as in src/lib/pieces.js; the `design` object is unchanged.
 - **They are things on the table, not badges.** Satin, paper, thread and gold come from the studio (`scripts/studio/ribbons.py`, path-traced, 6 to 12 kB each, the frame 57 kB); the words on them are real text.
 - **Ribbon.** Satin folded round the top left corner of a card: cherry for a sale ("Sale 15%"), wine for sold out. Sold out wins. On a frame of the strand it is a sash across the lower edge.
 - **Price tag.** Cream paper, a gold eyelet, a cherry thread tied to the edge of the card. The new price first, the old one crossed out by a thread. The paper starts on the same left edge as the words. Beside a button, and on small phones, the two prices lie one above the other. It swings once when it comes into view.
-- **One left edge.** Name, words and price of a card start at one edge, also in Arabic: the letters turn, the edge does not.
 - **Charm strand.** What the owner puts forward hangs from pearls in oval gold frames. Three or more go round and round, two hang side by side over their own words, one hangs alone. No photograph: the first letter of the name. Without scripts it is a row that scrolls.
 - **News.** The bar is a band of satin above the header; the pop-up is a gift card with a ribbon round it, once, after she has looked around.
 - **Bag.** Goods, sale, coupon, shipping, total, in this order. What has changed since is said at the top in words. The form asks for name, phone, address and a note, and keeps what is typed until the order is sent.

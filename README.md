@@ -48,13 +48,15 @@ volume, then runs as `node`.
 |---|---|
 | Server, database, API | `server/`: `app.js` puts it together, `shop.js` reads and writes, `check.js` says what may be typed; `orders.js`, `stock.js`, `promo.js` (coupons, news), `numbers.js`; `api.js` for the admin, `public.js` for the store, with its limits |
 | Every rule about money (sale, coupon, shipping, total) | `src/lib/prices.js`, for server, store and admin |
-| Screens of the admin | `admin/`: plain modules, no build. Words in `texts.js`, frame and sign-in in `main.js`, one file per screen in `screens/`, photos in `photos.js`, the store's card for the preview in `card.js` and `card.css` |
+| Screens of the admin | `admin/`: plain modules, no build. Words in `texts.js`, frame and sign-in in `main.js`, one file per screen in `screens/`, photos in `photos.js`, the preview of the store's card in `card.js`, its stage in `card.css` |
 | Products, prices, contact, shipping | the database, changed in the admin; `src/data/products.json` is only the first stock |
 | Pieces and bases of the customiser | `src/lib/pieces.js` (their prices are in the database) |
 | Every other word on the site | `src/texts.js` |
 | Pages (HTML) and the frame around them | `site/pages.js`, `site/layout.js`, sent by `server/pages.js` |
 | The live data in the browser | `/catalogue/<version>.js`, read by `src/lib/catalogue.js` |
+| Design system: what each token and component is for | `design-system/ceila/MASTER.md`, seen at `/design-system/` (not linked) |
 | Colours, type sizes, spacing | `src/styles/tokens.css` |
+| Buttons, fields, chips and the other components; the card (store and admin) | `src/styles/components.css`, `src/styles/card.css` |
 | Rules of the customiser (limits, order, links) | `src/lib/design.js` |
 | Bag and saved design (localStorage) | `src/lib/store.js` |
 | What the bag shows: coupon, sums, order form, thank you | `src/lib/bag.js` |

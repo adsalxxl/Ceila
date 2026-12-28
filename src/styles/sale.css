@@ -28,7 +28,9 @@
 .ptag-was::after { content: ''; position: absolute; inset: auto -0.2rem; inset-block-start: calc(50% - 0.25rem); block-size: 0.5rem; background: url('/studio/sale/strike.svg') 0 0 / 100% 100%; }
 /* Too long for one line of a narrow card: the old price goes below the new one, and the paper stays close to both. */
 .ptag.is-long .ptag-paper { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; line-height: 1.22; }
-.ptag-until { flex-basis: 100%; font-size: var(--t-small); font-weight: var(--w-text); }
+/* With a last day the paper is as wide as the longer of its two lines */
+.ptag-paper:has(.ptag-until) { display: inline-grid; grid-template-columns: auto 1fr; }
+.ptag-until { grid-column: 1 / -1; white-space: nowrap; font-size: var(--t-small); font-weight: var(--w-text); }
 .ptag.is-large { --tu: 0.875rem; padding-inline-start: calc(var(--tu) * 3.1); }
 .ptag.is-large .ptag-paper { gap: 0 var(--sp-3); padding-block: calc(var(--tu) * 0.55); padding-inline: calc(var(--tu) * 2.05) calc(var(--tu) * 1.1); }
 .ptag.is-large .ptag-thread { inset-block-start: calc(50% - var(--tu) * 1.22); inset-inline-start: 0; inline-size: calc(var(--tu) * 4.58); aspect-ratio: 300 / 153; background-image: url('/studio/sale/loop.webp'); }

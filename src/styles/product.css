@@ -28,7 +28,7 @@
 .buy-go { display: flex; gap: var(--sp-3); }
 .buy-go .btn { flex: 1; }
 .buy-go .qty button { block-size: var(--control); }
-.facts { display: grid; gap: var(--sp-2); }
+.facts { display: grid; gap: var(--sp-1); }
 .facts div { display: grid; grid-template-columns: 6rem 1fr; gap: var(--sp-4); }
 .facts dt { color: var(--heading); font-weight: var(--w-strong); }
 .facts dd { margin: 0; }

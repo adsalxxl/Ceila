@@ -14,7 +14,7 @@
 /* A code to copy: written on a slip of paper */
 .news-code { display: inline-flex; align-items: center; gap: var(--sp-2); min-block-size: var(--touch); padding: 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
 .news-code b { font-weight: var(--w-number); letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
-.bar .news-code { gap: 0; block-size: 2.15rem; min-block-size: 0; }
+.bar .news-code { gap: 0; margin-block: calc(var(--sp-1) * -1); }
 .bar .news-code b { padding: 0.18rem var(--sp-2); border-radius: 3px 0 0 3px; background: var(--paper); box-shadow: 0 1px 2px rgb(80 0 32 / 0.35); }
 .bar .news-copy { padding: 0.18rem var(--sp-2); border-radius: 0 3px 3px 0; background: var(--paper-shade); box-shadow: 0 1px 2px rgb(80 0 32 / 0.35); }
 .news-copy { font-weight: var(--w-strong); }

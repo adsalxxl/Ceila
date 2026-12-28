@@ -50,6 +50,14 @@ const common = () => {
   if (sort?.width && W >= 1180) for (const e of document.querySelectorAll('.filters-in label, .filters-in .select')) if (e.getBoundingClientRect().right > sort.left) wrong.push(`filter lies under the sorting: ${e.textContent.trim().slice(0, 20)}`)
   return [...new Set(wrong)]
 }
+// The mat of every card: as wide on every side its picture lies at. Beside its words that is above, below and before it; over them, before, above and after it.
+const mats = () => [...document.querySelectorAll('.card')].filter((c) => c.checkVisibility() && c.querySelector('.shot')).flatMap((c) => {
+  const s = c.querySelector('.shot').getBoundingClientRect(), b = c.getBoundingClientRect(), words = c.querySelector('.item-name, b')?.getBoundingClientRect()
+  const beside = words && words.left >= s.right - 1, sides = [s.left - b.left, s.top - b.top, beside ? b.bottom - s.bottom : b.right - s.right]
+  return Math.max(...sides) - Math.min(...sides) > 0.75 ? [`the mat is not even: ${sides.map((x) => x.toFixed(1))} px on ${c.dataset.slug || c.className}`] : []
+})
+/** However much is written beside the picture of the handmade card. */
+const longer = () => { const t = document.querySelector('.hand-lily .item-text'); if (t) t.textContent = `${t.textContent} `.repeat(7); return !!t }
 // The grid: columns on one left edge, everything in a row on one line, one ratio, even gaps
 const grid = (sel) => {
   const wrong = []
@@ -128,7 +136,7 @@ async function check(browser, size) {
   const expect = (ok, text) => { if (!ok) fail(text) }
   try {
     await go('shop', '/shop/')
-    list(await page.evaluate(common)); list(await page.evaluate(grid, '.goods')); await shot('shop')
+    list(await page.evaluate(common)); list(await page.evaluate(grid, '.goods')); list(await page.evaluate(mats)); await shot('shop')
     const want = width >= 700 ? 3 : width >= 560 ? 2 : 1
     expect(await page.evaluate(() => getComputedStyle(document.querySelector('.goods')).gridTemplateColumns.split(' ').length) === want, `not ${want} columns`)
     if (size === '1440x900') expect(await page.evaluate(() => document.querySelector('.item').getBoundingClientRect().bottom < innerHeight), 'first row is not whole in the window')
@@ -195,8 +203,10 @@ async function check(browser, size) {
     await page.locator('[data-undo]').click()
     expect(await page.evaluate(() => window.__make.design.pieces.length) === at.n, 'undo does not work')
     await go('lost', '/nothing-here/'); list(await page.evaluate(common)); await shot('lost')
-    await go('home', '/'); list(await page.evaluate(common)); list(await page.evaluate(grid, '.goods'))
+    await go('home', '/'); list(await page.evaluate(common)); list(await page.evaluate(grid, '.goods')); list(await page.evaluate(mats)); expect(await page.evaluate(longer), 'no handmade card'); list(await page.evaluate(mats))
     expect(!await page.evaluate(() => performance.getEntriesByType('resource').some((r) => /amiri|vazirmatn/.test(r.name))), 'Arabic letters are loaded without need')
+    await go('system', '/design-system/'); list(await page.evaluate(common)); // last: it shows an Arabic name
+    list(await page.evaluate(mats)); list(await page.evaluate(grid, '.goods'))
   } catch (e) { fail(`stopped: ${e.message.split('\n')[0]}`) }
   await page.close()
 }
@@ -211,7 +221,7 @@ async function checkOwner(browser, size, steps) {
   const go = async (shop, path, name = path) => {
     where = `${shop} ${name}`
     await page.goto(shops[shop] + path); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(350)
-    for (const w of [...await page.evaluate(common), ...await page.evaluate(grid, '.goods')]) fail(w)
+    for (const w of [...await page.evaluate(common), ...await page.evaluate(grid, '.goods'), ...await page.evaluate(mats)]) fail(w)
     await page.screenshot({ path: join(outDir, `${size}-${shop}-${name.replace(/\W+/g, '') || 'home'}.png`), fullPage: true })
   }
   const shown = () => page.locator('[data-shelf] .item:visible').count()
@@ -309,7 +319,7 @@ async function owner({ page, width, go, expect, bag, sums, shown, shot, at }) {
 
   // Nothing, one, many
   for (const path of ['/', '/shop/']) await go('empty', path)
-  expect(await page.locator('.own').isVisible() && !await page.locator('.empty').isVisible() && !await page.locator('.filters').isVisible(), 'the empty shop is not in order')
+  expect(await page.locator('.own').isVisible() && !await page.locator('[data-empty]').isVisible() && !await page.locator('.filters').isVisible(), 'the empty shop is not in order')
   for (const path of ['/', '/shop/', '/product/piece-14/']) await go('single', path)
   expect(await page.locator('.gallery .shot').count() === 1 && await page.locator('.also').count() === 1, 'the only product is not in order')
   for (const path of ['/', '/shop/', '/product/cherry-bag-charm/']) await go('many', path)
