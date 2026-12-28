@@ -1,11 +1,13 @@
 // The store: pages written on request from the database and kept in memory until the owner saves something, or another process does
 // (a deploy where two run side by side, set-password), or a new day begins in the shop: sales and news end by themselves.
-import { createHash } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fill } from '../src/lib/catalogue.js'
 import { about } from '../site/layout.js'
+import { orderPage } from '../site/order.js'
 import { pageAt } from '../site/pages.js'
+import { addressOf } from './auth.js'
 import { HOME } from './shop.js'
 
 const versionOf = (text) => createHash('sha256').update(text).digest('base64url').slice(0, 16)
@@ -62,20 +64,27 @@ export function store(shop, dist) {
       }
       return pages.get(path)
     },
+    /** The page of one order, for one person: written each time and never kept. order: what shop.followed says, or { state: 'many' }. */
+    order(order, nonce) {
+      current()
+      fill(data)
+      about({ ...built, ...owner, catalogue: `/catalogue/${version}.js` })
+      return orderPage(order, nonce)
+    },
     catalogue() { current(); return { script, version } },
   }
 }
 
-export async function pages(app, { store }) {
-  const send = (req, reply, { html, tag }, status = 200) => {
-    reply.code(status).headers({ 'cache-control': 'no-cache', 'content-security-policy': "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'", vary: 'accept-encoding' })
+export async function pages(app, { store, shop, follow, trustCf }) {
+  const send = (req, reply, { html, tag }, status = 200, more = {}) => {
+    reply.code(status).headers({ 'cache-control': 'no-cache', 'content-security-policy': "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'", vary: 'accept-encoding', ...more })
     if (status === 200) {
       reply.header('etag', `W/${tag}`)
       if ((req.headers['if-none-match'] || '').includes(tag)) return reply.code(304).send()
     }
     return reply.type('text/html; charset=utf-8').send(html)
   }
-  const lost = (req, reply) => send(req, reply, store.page('404'), 404)
+  const lost = (req, reply, more) => send(req, reply, store.page('404'), 404, more)
   const page = (req, reply) => {
     const [path, query] = req.raw.url.split('?')
     // One address per page: with a slash at the end, without index.html.
@@ -85,6 +94,18 @@ export async function pages(app, { store }) {
     return proper === path ? send(req, reply, found) : reply.redirect(proper + (query === undefined ? '' : `?${query}`), 301)
   }
   for (const p of ['/', '/index.html', '/shop', '/shop/', '/shop/index.html', '/make', '/make/', '/make/index.html', '/design-system', '/design-system/', '/product/:slug', '/product/:slug/', '/product/:slug/index.html']) app.get(p, page)
+
+  // The address is the key to this page. So: kept nowhere, told to no other site, found by no search engine, and no script runs on it that
+  // is not ours, whatever a proxy in between puts into the page.
+  const track = (req, reply) => {
+    const nonce = randomBytes(16).toString('base64'), from = [addressOf(req, trustCf)], full = follow.wait(from), order = full ? { state: 'many' } : shop.followed(req.params.token)
+    reply.headers({ 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer' })
+    if (!order) { follow.take(from); return lost(req, reply, { 'cache-control': 'no-store' }) }
+    if (full) reply.code(429).header('retry-after', full)
+    return reply.headers({ 'cache-control': 'no-store', 'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'` })
+      .type('text/html; charset=utf-8').send(store.order(order, nonce))
+  }
+  for (const p of ['/order/:token', '/order/:token/']) app.get(p, track)
 
   app.get('/catalogue/:version.js', async (req, reply) => {
     const { script, version } = store.catalogue()

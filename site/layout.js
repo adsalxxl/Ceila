@@ -37,15 +37,19 @@ const BAR = `(d=>{const b=document.querySelector("[data-news-bar]");let k;try{k=
 
 const FONTS = ['@fontsource/dm-serif-display/files/dm-serif-display-latin-400-normal.woff2', '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2'].map((f) => `node_modules/${f}`)
 
-export function layout({ path, title, description, body, page, footer = true, preload = '', styles = [] }) {
+/** nonce: a page that lets no script run but those written here (site/order.js). It is for one person, so it is never listed and no card lies over it. */
+export function layout({ path, title, description, body, page, footer = true, preload = '', styles = [], nonce = '' }) {
+  // The meta tag is read by Vite's loader, for what it fetches later.
+  const own = nonce && ` nonce="${nonce}"`
   return `<!doctype html>
 <html lang="${T.lang}" dir="${T.dir}">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8">${nonce && `
+<meta property="csp-nonce"${own}>`}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-${ROBOTS}
+${ROBOTS || (nonce && '<meta name="robots" content="noindex">')}
 <meta name="theme-color" content="#fcebe9">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${T.siteName}">
@@ -60,14 +64,14 @@ ${ROBOTS}
 ${FONTS.map((f) => `<link rel="preload" href="${site.file(f)}" as="font" type="font/woff2" crossorigin>`).join('')}
 ${preload}
 ${['site', 'header', 'sale', ...(news.bar || news.popup ? ['news'] : []), ...styles].map((f) => `<link rel="stylesheet" href="${site.file(`src/styles/${f}.css`)}">`).join('')}
-<script defer src="${site.catalogue}"></script>
-${site.imports(`src/pages/${page}.js`).map((f) => `<link rel="modulepreload" crossorigin href="${f}">`).join('')}
-<script type="module" crossorigin src="${site.file(`src/pages/${page}.js`)}"></script>
+<script${own} defer src="${site.catalogue}"></script>
+${site.imports(`src/pages/${page}.js`).map((f) => `<link${own} rel="modulepreload" crossorigin href="${f}">`).join('')}
+<script${own} type="module" crossorigin src="${site.file(`src/pages/${page}.js`)}"></script>
 </head>
 <body data-page="${page}">
 <a class="skip" href="#content">${T.nav.skip}</a>
 ${news.bar ? `${bar(news.bar)}
-<script>${BAR}</script>
+<script${own}>${BAR}</script>
 ` : ''}<header class="head" data-head>
   <a class="head-logo" href="/" aria-label="${T.nav.home}">${logo()}</a>
   <nav class="head-nav" aria-label="${T.nav.main}">
@@ -96,25 +100,28 @@ ${footer ? foot() : ''}
     <ul class="search-list" data-search-list></ul>
   </div>
 </dialog>
-${news.popup && page !== 'make' ? `<dialog class="gift" data-popup="${keyOfNews(news.popup)}" aria-labelledby="gift-title">${popup(news.popup)}</dialog>
+${news.popup && page !== 'make' && !nonce ? `<dialog class="gift" data-popup="${keyOfNews(news.popup)}" aria-labelledby="gift-title">${popup(news.popup)}</dialog>
 ` : ''}<p class="sr" role="status" data-live></p>
 <noscript><p class="noscript">${T.noscript}</p></noscript>
 </body>
 </html>`
 }
 
-/** How to reach the shop: only what the owner has filled in. */
-function reach() {
-  const { contact: c, social } = site
+/** The ways to reach the shop, one line each: only what the owner has filled in. */
+export function ways() {
+  const { contact: c } = site
   const digits = (n) => n.replace(/\D/g, '')
   // Each line with its sign in front, so that all of them begin at one edge. WhatsApp is only its sign and the number (the owner's ruling).
   const line = (sign, text, tag = 'span', more = '') => text && `<${tag} class="reach"${more}>${SIGNS[sign]}<span${auto(text)}>${esc(text)}</span></${tag}>`
-  const lines = [
+  return [
     c.whatsapp && line('whatsapp', c.whatsapp, 'a', ` href="https://wa.me/${digits(c.whatsapp)}" rel="noopener" aria-label="${T.footer.whatsapp} ${esc(c.whatsapp)}"`),
     c.phone && line('phone', c.phone, 'a', ` href="tel:+${digits(c.phone)}" aria-label="${T.footer.phone} ${esc(c.phone)}"`),
     c.email && line('email', c.email, 'a', ` href="mailto:${esc(encodeURI(c.email))}"`),
     line('address', c.address), line('hours', c.hours),
   ].filter(Boolean)
+}
+function reach() {
+  const { social } = site, lines = ways()
   // Links with words first, on the lines and edges of the others; the plain signs after them in one row.
   const seen = networks.map((n) => ({ ...n, ...social[n.id] })).filter((n) => n.url && (n.icon || n.says)).sort((a, b) => b.says - a.says)
   const signs = lines.length || seen.some((n) => n.says && n.icon)

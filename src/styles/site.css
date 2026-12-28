@@ -60,7 +60,7 @@ a { color: inherit; }
 ul, ol { list-style: none; padding: 0; }
 fieldset { border: 0; padding: 0; min-inline-size: 0; }
 legend { padding: 0; }
-button, input, select { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: not-allowed; }
 [hidden] { display: none !important; }
@@ -225,3 +225,12 @@ a.reach:hover > span { text-decoration: underline; text-decoration-thickness: 1p
 .foot li a.reach.is-bare { grid-template-columns: minmax(0, 1fr); }
 .foot li a.reach:hover { text-decoration: none; }
 .foot-social .reach svg { inline-size: 1.375rem; block-size: 1.375rem; }
+/* After an order: the link to follow it, on the thank-you view and later as a quiet line in the bag */
+.done-link { inline-size: 100%; }
+.done-link .link { justify-self: start; }
+.bag-follow { flex: none; padding-block: var(--sp-2); }
+/* The list says whole names; closed it shows the short form, so that the number beside it has room. */
+.order .is-code::before { content: attr(data-says); position: absolute; z-index: var(--z-part); inset-block: 0; inset-inline-start: var(--sp-4); display: grid; align-items: center; pointer-events: none; white-space: nowrap; }
+.order .is-code .field { inline-size: 7.25rem; color: transparent; }
+.order .is-code option { color: var(--ink); background: var(--surface); }
+@media (forced-colors: active) { .order .is-code::before { content: none; } }

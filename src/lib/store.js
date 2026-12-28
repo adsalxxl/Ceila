@@ -95,5 +95,19 @@ export async function sendOrder({ name, email, phone, country, address, note = '
 /** The country her phone number is probably from, or null. */
 export const countryHere = () => ask('/country', {}).then((a) => a.country)
 
+// The orders she sent from this browser and may still want to follow, the latest first: [{ number, link }]. They go when an order has ended.
+const FOLLOW = 'ceila.follow'
+export const follows = () => { const l = read(FOLLOW); return Array.isArray(l) ? l.filter((o) => typeof o?.number === 'string' && /^\/order\/[\w-]+$/.test(o.link)).slice(0, 5) : [] }
+/** The path only: the page is asked for where this one came from. */
+export const follow = ({ number, link }) => { if (link) write(FOLLOW, [{ number, link: new URL(link).pathname }, ...follows().filter((o) => o.number !== number)].slice(0, 5)) }
+/** Asks which of them are still on their way. Resolves with true when one has ended. */
+export async function checkFollows() {
+  const had = follows()
+  if (!had.length) return false
+  const { open } = await ask('/following', { tokens: had.map((o) => o.link.slice(7)) }), still = had.filter((_, i) => open[i])
+  if (still.length < had.length) write(FOLLOW, follows().filter((o) => still.some((x) => x.link === o.link) || !had.some((x) => x.link === o.link)))
+  return still.length < had.length
+}
+
 /** Counts this page, and nothing about who looked. */
 export const seen = () => { ask('/seen', { page: location.pathname, first: !document.referrer.startsWith(`${location.origin}/`) }, { keepalive: true }).catch(() => {}) }

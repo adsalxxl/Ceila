@@ -4,7 +4,7 @@
 import { T } from '../texts.js'
 import { bySlug, shipping, money, focus, orders } from './catalogue.js'
 import { baseOf, decode, nameOf } from './design.js'
-import { onBag, keyOf, priceOfLine, wasOfLine, soldOut, hear, bagCount, setQty, checkBag, sendOrder, countryHere, MAX_QTY } from './store.js'
+import { onBag, keyOf, priceOfLine, wasOfLine, soldOut, hear, bagCount, setQty, checkBag, sendOrder, countryHere, follow as keepLink, follows, checkFollows, MAX_QTY } from './store.js'
 import { flatStrand } from './flat.js'
 import { auto, apart } from './words.js'
 import { priceTag } from './sale.js'
@@ -71,7 +71,7 @@ function fieldHtml([k, type, fill, max, more = ' dir="auto"']) {
   const input = type ? `<input type="${type}" ${all}>` : `<textarea rows="${k === 'address' ? 3 : 2}" ${all}></textarea>`
   return `<div class="field-box"><label class="field-label" for="order-${k}">${B.form[k]}${k === 'note' ? ` <small>${B.form.optional}</small>` : ''}</label>${
     // The list of countries is long: it comes when the form opens (countries below).
-    k === 'phone' ? `<div class="field-join"><span class="select"><select class="field" name="country" aria-label="${B.form.country}" autocomplete="off" aria-describedby="order-phone-wrong"><option value="">${B.form.countryNone}</option></select></span>${input}</div>` : input
+    k === 'phone' ? `<div class="field-join"><span class="select is-code" data-says="${B.form.countryNone}"><select class="field" name="country" aria-label="${B.form.country}" autocomplete="off" aria-describedby="order-phone-wrong"><option value="">${B.form.countryNone}</option></select></span>${input}</div>` : input
   }${HINTS.includes(k) ? `<p class="hint" id="order-${k}-hint">${B.form[`${k}Hint`]}</p>` : ''}<p class="field-wrong" id="order-${k}-wrong"></p></div>`
 }
 body.innerHTML = `<div class="bag-view" data-view="bag"></div>${orders.open ? `<form class="bag-view order" data-view="order" novalidate hidden>
@@ -86,15 +86,16 @@ body.innerHTML = `<div class="bag-view" data-view="bag"></div>${orders.open ? `<
 </form>` : ''}<div class="bag-view" data-view="done" hidden></div>`
 const view = Object.fromEntries($$('[data-view]', body).map((v) => [v.dataset.view, v])), form = view.order
 
+const followHtml = () => { const l = follows(); return l.length ? `<ul class="bag-follow">${l.map((o) => `<li><a class="link is-light" href="${esc(o.link)}">${B.follow(esc(o.number))}</a></li>`).join('')}</ul>` : '' }
 function draw() {
   const typing = document.activeElement?.id === 'coupon' ? $('#coupon') : null, had = typing && [typing.value, typing.selectionStart]
   const focus = view.bag.contains(document.activeElement) ? [document.activeElement.closest('[data-key]')?.dataset.key, document.activeElement.dataset.do] : null
   const at = $('.bag-lines', view.bag)?.scrollTop
   view.bag.innerHTML = lines.length
-    ? `${notes.length ? `<div class="bag-news notice" role="status">${notes.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}<ul class="bag-lines">${lines.map(lineHtml).join('')}</ul>
+    ? `${notes.length ? `<div class="bag-news notice" role="status">${notes.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}<ul class="bag-lines">${lines.map(lineHtml).join('')}</ul>${followHtml()}
       <div class="bag-end">${orders.open && bagCount() ? couponHtml() : ''}<div class="bag-sums">${sumsHtml().join('')}</div>
       ${orders.open ? `<button class="btn" type="button" data-order${bagCount() ? '' : ' disabled'}>${B.order}</button>${ok ? '' : `<p class="hint">${B.full}</p>`}` : `<button class="btn" type="button" disabled>${B.checkout}</button><p class="hint">${ok ? B.note : B.full}</p>`}</div>`
-    : `${notes.length ? `<div class="bag-news notice" role="status">${notes.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}<div class="bag-empty empty"><p class="empty-title">${B.empty}</p><p>${B.emptyText}</p><p class="row"><a class="btn" href="/shop/">${B.shop}</a><a class="link" href="/make/">${B.make}</a></p></div>`
+    : `${notes.length ? `<div class="bag-news notice" role="status">${notes.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}<div class="bag-empty empty"><p class="empty-title">${B.empty}</p><p>${B.emptyText}</p><p class="row"><a class="btn" href="/shop/">${B.shop}</a><a class="link" href="/make/">${B.make}</a></p></div>${followHtml()}`
   if (at) $('.bag-lines', view.bag).scrollTop = at
   if (form) { const [parts, total, says] = sumsHtml(); $('[data-form-parts]', form).innerHTML = parts + says; $('[data-form-total]', form).innerHTML = total }
   if (had) { const c = $('#coupon'); if (c) { c.value = had[0]; c.focus({ preventScroll: true }); c.setSelectionRange(had[1], had[1]) } } else if (focus) {
@@ -156,7 +157,7 @@ onBag((list, fine = true) => {
   ask()
 })
 dialog.addEventListener('close', () => { if (step === 'done') { go('bag'); notes = []; draw() } })
-new MutationObserver(() => { if (dialog.open) { of = ''; ask(0) } }).observe(dialog, { attributes: true, attributeFilter: ['open'] })
+new MutationObserver(() => { if (dialog.open) { of = ''; ask(0); checkFollows().then((ended) => { if (ended) draw() }, () => { /* asked again the next time */ }) } }).observe(dialog, { attributes: true, attributeFilter: ['open'] })
 
 const useCoupon = () => {
   const code = $('#coupon').value.trim().toUpperCase()
@@ -183,7 +184,7 @@ if (form) {
   const select = form.elements.country
   let phones = null, asked = null, country = '', chosen = false // chosen: by her, or by a number that says its country
   /** The list shows the country, whether it was there already or has just come. */
-  const show = () => { if (phones) select.value = country }
+  const show = () => { if (!phones) return; select.value = country; const c = phones.countries.find((x) => x.id === country); select.parentNode.dataset.says = c ? `${c.id} +${c.code}` : B.form.countryNone }
   /** A number that begins with + or 00 says its country itself. */
   const follow = () => { const c = phones?.countryOf(field('phone').value, country); if (c) { country = c; chosen = true; show() } }
   countries = () => (asked ??= import('./phone.js').then(async (m) => {
@@ -200,7 +201,7 @@ if (form) {
   try { const d = JSON.parse(draft.get() || '{}'); for (const k of FIELDS) if (typeof d[k] === 'string') field(k).value = d[k]; if (/^[A-Z]{2}$/.test(d.country)) { country = d.country; chosen = true } } catch { /* then she starts with an empty form */ }
   const wrong = (k, text) => { const f = field(k); $(`#order-${k}-wrong`).textContent = text; if (text) f.setAttribute('aria-invalid', 'true'); else f.removeAttribute('aria-invalid') }
   form.addEventListener('input', (e) => {
-    if (e.target === select) { country = select.value; chosen = true; const n = phones?.without(field('phone').value, country); if (n !== undefined) field('phone').value = n; wrong('phone', '') }
+    if (e.target === select) { country = select.value; chosen = true; show(); const n = phones?.without(field('phone').value, country); if (n !== undefined) field('phone').value = n; wrong('phone', '') }
     if (e.target === field('phone')) follow()
     // Which country only a guess of ours chose is not kept as hers.
     draft.set(JSON.stringify({ ...Object.fromEntries(FIELDS.map((k) => [k, field(k).value])), ...(chosen && country ? { country } : {}) })); if (FIELDS.includes(e.target.name)) wrong(e.target.name, ''); says.textContent = ''
@@ -220,7 +221,7 @@ if (form) {
     const pieces = bagCount()
     try {
       const answer = await sendOrder({ ...v, country, coupon: quote?.coupon ? coupon : '', total: sums().total, website: field('website').value })
-      sent = { ...answer, name: v.name, pieces }
+      sent = { ...answer, name: v.name, pieces }; keepLink(answer)
       form.reset(); show(); draft.set(''); kept.set(''); coupon = ''; couponSays = ''; quote = null; of = ''; notes = []
       done()
     } catch (err) {
@@ -238,7 +239,7 @@ function done() {
   const D = B.done
   view.done.innerHTML = `<div class="done"><p class="bag-none" tabindex="-1">${D.thanks(esc(apart(sent.name)))}</p>
     <p class="done-tag"><span class="ptag is-large"><span class="ptag-paper"><span class="ptag-now"><small>${D.number}</small> <b>${esc(sent.number)}</b></span></span><i class="ptag-thread"></i></span></p>
-    <p>${orders.says ? D.here : D.next}</p>${orders.says ? `<p class="order-says"${auto(orders.says)}>${esc(orders.says)}</p>` : ''}<p>${D.keep}</p>
+    <p>${orders.says ? D.here : D.next}</p>${orders.says ? `<p class="order-says"${auto(orders.says)}>${esc(orders.says)}</p>` : ''}${sent.link ? `<div class="done-link field-box"><label class="field-label" for="done-link">${D.follow}</label><div class="coupon-in"><input class="field" id="done-link" type="text" readonly dir="ltr" value="${esc(sent.link)}" aria-describedby="done-keep"><button type="button" class="btn is-quiet" data-copy-link>${D.copy}</button></div><p class="hint" id="done-keep">${D.keep}</p><a class="link" href="${esc(new URL(sent.link).pathname)}">${D.see}</a></div>` : `<p>${D.keepNumber}</p>`}
     ${sent.whatsapp ? `<a class="btn done-chat" href="${esc(sent.whatsapp)}" target="_blank" rel="noopener" aria-label="${D.chatOn}">${SIGNS.whatsapp}<span>${D.chat}</span></a>` : ''}
     <button type="button" class="link" data-close>${D.on}</button></div>`
   go('done')
@@ -246,3 +247,12 @@ function done() {
   $('.bag-none', view.done).focus()
   say(`${D.title}. ${D.number} ${sent.number}`)
 }
+view.done.addEventListener('focusin', (e) => { if (e.target.id === 'done-link') e.target.select() })
+view.done.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copy-link]')
+  if (!b) return
+  const f = $('#done-link', view.done)
+  try { await navigator.clipboard.writeText(f.value) } catch { f.focus(); f.select(); return } // marked, ready to be copied by hand
+  b.textContent = B.done.copied; say(B.done.copied)
+  setTimeout(() => { b.textContent = B.done.copy }, 2400)
+})

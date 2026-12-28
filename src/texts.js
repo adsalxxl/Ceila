@@ -159,7 +159,7 @@ export const T = {
       price: (name, a, b) => `${name} was ${a}, now it is ${b}.`,
       changed: 'Something in your bag has changed. Look it over once more, then send your order.',
     },
-    done: { title: 'Order sent', thanks: (name) => `Thank you, ${name}.`, number: 'Order', here: 'We have your order.', next: 'We have your order and get in touch with you to arrange payment and delivery.', keep: 'Keep this link. It shows you how far your order is, until it is done.', keepNumber: 'Keep the number, in case you want to ask about it.', follow: 'Follow your order', copy: 'Copy the link', copied: 'Copied', chat: 'Write to us about it', chatOn: 'Write to us about it on WhatsApp', on: 'Keep looking around' },
+    done: { title: 'Order sent', thanks: (name) => `Thank you, ${name}.`, number: 'Order', here: 'We have your order.', next: 'We have your order and get in touch with you to arrange payment and delivery.', keep: 'Keep this link. It shows you how far your order is, until it is done.', keepNumber: 'Keep the number, in case you want to ask about it.', follow: 'Your link to follow it', see: 'See your order', copy: 'Copy the link', copied: 'Copied', chat: 'Write to us about it', chatOn: 'Write to us about it on WhatsApp', on: 'Keep looking around' },
     follow: (n) => `Follow your order ${n}`,
     open: (n) => (n === 0 ? 'Bag, empty' : n === 1 ? 'Bag, 1 piece' : `Bag, ${n} pieces`),
     full: 'This browser cannot store the bag. It will be empty after a reload.',
@@ -173,6 +173,16 @@ export const T = {
   },
 
   footer: { shop: 'Shop', make: 'Make yours', about: 'Accessories for women, ready to wear, made by hand or strung to your own design.', top: 'Back to top', goods: 'In the shop', all: 'Everything', contact: 'Contact', social: 'Ceila elsewhere', phone: 'Phone', whatsapp: 'WhatsApp' },
+
+  // The page behind the link in an email or after an order
+  track: {
+    meta: 'Your order, Ceila', description: 'How far your order is.', title: (n) => `Order ${n}`, came: (d) => `Sent to us on ${d}`, progress: 'How far your order is',
+    steps: { new: 'Received', making: 'Being made', sent: 'Sent' }, says: { new: 'We have your order.', making: 'We are making it.', sent: 'It is on its way.' },
+    pieces: 'Your pieces', times: (n) => `${n} of these`, sums: 'What it costs', reach: 'How to reach us', keep: 'Whoever has this link can see this page. It shows neither your name nor your address.',
+    done: { title: 'This order is complete', text: 'Thank you for ordering with us. This link is no longer needed.', shop: 'Go to the shop' },
+    cancelled: { title: 'This order was cancelled', text: 'If you did not expect this, or have a question about it, get in touch with us.', shop: 'Go to the shop' },
+    many: { title: 'One moment', text: 'That was a lot of tries from one place. Wait a quarter of an hour and open the link again.', shop: 'Go to the shop' },
+  },
 
   notFound: { title: 'This one slipped off the strand', text: 'The page you were looking for is not here. These are.', shop: 'Go to the shop', make: 'Make yours', meta: 'Page not found, Ceila' },
 

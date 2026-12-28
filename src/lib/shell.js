@@ -101,6 +101,7 @@ document.addEventListener('click', async (e) => {
   setTimeout(() => { t.textContent = WORDS.copy }, 2400)
 })
 
-seen()
+// The page of an order is nobody's business, and its address is a key: it is neither counted nor sent anywhere.
+if (document.body.dataset.page !== 'order') seen()
 // The bag comes after everything else: nothing on the page waits for it.
 import('./bag.js')

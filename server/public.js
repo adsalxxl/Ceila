@@ -18,7 +18,7 @@ export const ORDERS = { each: 30, holding: 5, all: 500 }
 const ROBOT = /bot|crawl|spider|slurp|preview|externalhit|headless|lighthouse|monitor|scan|curl|wget|python|java\/|go-http|node|axios|okhttp/i
 const wait = (minutes) => `That was a lot at once. Wait ${minutes === 1 ? 'a minute' : `${minutes} minutes`} and try again.`
 
-export async function shopApi(app, { shop, sessions, trustCf, changed }) {
+export async function shopApi(app, { shop, sessions, trustCf, follow, changed }) {
   const limit = Object.fromEntries(Object.entries(LIMITS).map(([k, l]) => [k, tries({ ...l, says: wait })]))
   // Who ordered how much today is only kept in memory, by address, and gone with the day.
   let day = '', senders = new Map(), guessed = new Map()
@@ -71,6 +71,20 @@ export async function shopApi(app, { shop, sessions, trustCf, changed }) {
     senders.set(names[0], [...mine, placed.number])
     changed()
     return reply.code(201).send(placed)
+  })
+
+  /** Which of the orders a browser keeps the links of are still on their way. */
+  app.post('/following', small, async (req) => {
+    const { tokens } = req.body || {}, name = from(req).slice(0, 1)
+    if (!Array.isArray(tokens) || tokens.length > 5) throw new Problem(400, 'invalid', 'The request could not be read.')
+    limit.seen.take(from(req))
+    return { open: tokens.map((token) => {
+      const wait = follow.wait(name)
+      if (wait) throw new Problem(429, 'too_many', 'That was a lot at once. Wait a quarter of an hour and try again.', { retryAfter: wait })
+      const order = shop.followed(token)
+      if (!order) follow.take(name)
+      return !!order?.lines
+    }) }
   })
 
   app.post('/seen', small, async (req, reply) => {
