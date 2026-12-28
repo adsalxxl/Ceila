@@ -162,7 +162,7 @@
 .cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.1rem, 1fr)); gap: var(--sp-2); }
 .cell { display: grid; justify-items: center; align-content: center; gap: 0.1rem; inline-size: 100%; min-block-size: 4.4rem; border-radius: var(--r-3); background: var(--sunken); }
 .cell:hover { background: var(--sunken); }
-.cell-letter { font: 400 1.5rem / 1.1 var(--display); color: var(--heading); }
+.cell-letter { font: 400 var(--t-name) / 1.1 var(--display); color: var(--heading); }
 .cell-n { font-variant-numeric: tabular-nums; font-weight: var(--w-number); }
 .cell.is-none { background: none; box-shadow: var(--thin) var(--line); }
 .cell.is-none .cell-n { color: var(--quiet); font-weight: var(--w-text); }

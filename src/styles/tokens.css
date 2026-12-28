@@ -19,7 +19,7 @@
   --line: #f0d6d5;                 /* between things that belong together */
   --line-edge: #e8b9bf;            /* the edge of a card or a chip */
   --line-edge-on: #cf7f92;         /* the same edge under the pointer */
-  --line-field: #b9798a;           /* the edge of everything that can be filled in: 3:1 on every ground */
+  --line-field: #b07083;           /* the edge of everything that can be filled in: 3:1 on every ground */
   --ink: var(--wine);              /* reading text */
   --heading: var(--berry);         /* headlines, names, icons */
   --quiet: #7d4a5b;                /* second words: 5:1 on blush, 7:1 on white */

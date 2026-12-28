@@ -73,7 +73,7 @@
   .edit-do { inline-size: calc(100% + 0.75rem); margin-inline-start: -0.75rem; justify-content: space-between; }
   .is-editing .tabs { display: none; }
 }
-@media (max-width: 359.9px) { .pay-count:not(.is-need) { display: none; } .step-name .opt .chip { padding-inline: 0.45rem; font-size: var(--t-small); gap: var(--sp-1); } .step-name .opts { flex-wrap: nowrap; gap: var(--sp-1); } .edit-do .tool { padding-inline: var(--sp-2); } .edit-do { margin-inline-start: -0.4rem; } }
+@media (max-width: 359.9px) { .pay-count:not(.is-need) { display: none; } .step-name .opt .chip { padding-inline: 0.45rem; font-size: var(--t-small); gap: var(--sp-1); } .step-name .opts { flex-wrap: nowrap; gap: var(--sp-1); } .edit-do .tool { padding-inline: 0.4rem; } .edit-do { margin-inline-start: -0.4rem; } }
 @media (max-width: 899.9px) and (max-height: 640px) and (max-aspect-ratio: 1) { .steps-in { block-size: 12.4rem; } .step legend, .ask { margin-block-end: var(--sp-1); } }
 
 /* Low and wide: the table at the left, one step at a time at the right */
@@ -113,7 +113,7 @@
   .table .table-dish { inline-size: 21rem; left: -9rem; bottom: -8.5rem; }
   .table .table-beads { display: block; inline-size: 8rem; right: calc(clamp(25rem, 33vw, 28.5rem) + 1.5rem); bottom: 3rem; }
 }
-@media (min-width: 1200px) and (min-height: 520px) { .table .table-dish { display: block; } .bench h1 { inset: 0.6rem auto auto var(--edge); z-index: 2; inline-size: auto; block-size: auto; clip-path: none; font-size: 2.5rem; } }
+@media (min-width: 1200px) and (min-height: 520px) { .table .table-dish { display: block; } .bench h1 { inset: 0.6rem auto auto var(--edge); z-index: 2; inline-size: auto; block-size: auto; clip-path: none; font-size: var(--t-sub); } }
 /* Wider than the column: the table goes on to both edges, the piece and the panel stay together in the middle. */
 @media (min-width: 1367px) and (min-height: 520px) {
   .maker { --out: calc((100vw - var(--most)) / 2); padding-inline: var(--out); }
