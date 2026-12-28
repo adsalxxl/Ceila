@@ -15,8 +15,12 @@ html { --logo: clamp(4.5rem, 3.8rem + 2.4vw, 6.5rem); --logo-gap: clamp(0.75rem,
 [data-page='home'] .head-logo.is-home { pointer-events: auto; }
 [data-page='home'] .head .logo > path { visibility: hidden; }
 [data-page='home'] .head-logo.is-home .logo > path { visibility: visible; }
-[data-page='home'] .head-nav { transform: translateX(calc(var(--aside, -1) * (var(--logo) + var(--logo-gap) + var(--nav-gap) + var(--nav-pad)))); }
-[dir='rtl'][data-page='home'] .head-nav { transform: none; }
+[data-page='home'] .head-nav { transform: translateX(calc(var(--aside, -1) * (var(--logo) + var(--logo-gap) + var(--nav-gap) + var(--nav-pad)) - var(--wide, 1) * var(--out))); }
+/* Over the hero the header is as wide as the hero; as she scrolls it draws in to the column (--wide: 1 to 0). */
+[data-page='home'] .head { --out: max(0px, var(--edge) - var(--edge-hero)); }
+[data-page='home'] .head > .head-btn { transform: translateX(calc(var(--wide, 1) * var(--out))); }
+[data-page='home'] .head-logo { transform: translateX(calc(var(--wide, 1) * -1 * var(--out))); }
+[dir='rtl'][data-page='home'] :is(.head-nav, .head-logo, .head > .head-btn) { transform: none; }
 [data-page='home'] .head-nav a { transition: opacity 0.25s, visibility 0.25s; }
 @media (max-width: 1100px), (max-aspect-ratio: 5/4) { [data-page='home'] .is-hers .nav-make { opacity: 0; visibility: hidden; } }
 @media (max-width: 599.9px) { [data-page='home'] .is-hers .nav-shop { opacity: 0; visibility: hidden; } }

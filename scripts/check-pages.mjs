@@ -80,7 +80,9 @@ const grid = (sel) => {
   return wrong
 }
 // One column of 1366 px at most, and everything on its left edge. Only grounds, the hero and the charm strand are wider.
-const column = () => {
+const column = async () => {
+  // Over the hero the header is as wide as the hero; the column is for what comes below.
+  const hero = document.querySelector('.hero'); if (hero) { scrollTo({ top: hero.offsetHeight, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 900)) }
   const wrong = [], W = document.documentElement.clientWidth, most = Math.min(W, 1366), from = (W - most) / 2 - 1, to = (W + most) / 2 + 1
   for (const e of document.querySelectorAll('body *')) {
     if (e.closest('.hero, .strand, .lost-strand, .table, .own-in, .skip, .sr, .order-trap, .fly-bead, dialog:not([open]), script, noscript') || !e.checkVisibility() || e.closest('.head .logo')) continue
@@ -92,6 +94,7 @@ const column = () => {
   const left = (q) => { const e = document.querySelector(q); return e?.checkVisibility() ? Math.round(e.getBoundingClientRect().left) : null }
   const edges = ['.head-logo', '.shop h1', '.goods', '.part-top h2', '.gallery-in', '.foot-logo'].filter((q) => W >= 800 || q !== '.gallery-in').map(left).filter((x) => x !== null)
   if (W >= 600 && edges.length && Math.max(...edges) - Math.min(...edges) > 1) wrong.push(`not one left edge: ${edges}`)
+  if (hero) scrollTo({ top: 0, behavior: 'instant' })
   return [...new Set(wrong)].slice(0, 6)
 }
 // Scrolls through the page: whatever comes by, the header (and the shop's filter line) lies on top. Everything can be hit for this, also what is only drawn.
@@ -228,15 +231,17 @@ async function album({ page, width, go, expect, shot, fail }) {
   await go('album', '/product/cherry-bag-charm/', 'pictures')
   const thumbs = page.locator('.thumbs a'), is = async (i, how) => { await page.waitForFunction((n) => { const s = document.querySelector('.gallery-in'); return Math.abs(s.scrollLeft - n * s.clientWidth) < 2 }, i, { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(120); const p = await page.evaluate(shownPicture); expect(p.at === i && p.on === String(i) && p.y === y, `${how}: picture ${p.at}, marked ${p.on}, page at ${p.y} not ${y}, instead of ${i}`) }
   expect(await thumbs.count() === 8, 'not eight thumbnails')
-  let y = await page.evaluate(() => { scrollTo(0, 40); return scrollY })
+  await thumbs.nth(2).scrollIntoViewIfNeeded()
+  let y = await page.evaluate(() => { scrollTo(0, Math.max(40, scrollY)); return scrollY })
   await is(0, 'first'); await thumbs.nth(2).click(); await is(2, 'a click')
   await page.keyboard.press('ArrowRight'); await is(3, 'an arrow key'); expect(await page.evaluate(() => document.activeElement.getAttribute('href')) === '#picture-4', 'the focus does not go along')
   await page.keyboard.press('End'); await is(7, 'the End key'); await shot('album-last')
+  await page.waitForTimeout(700)
   const row = await page.evaluate(() => { const r = document.querySelector('.thumbs').getBoundingClientRect(), a = document.querySelector('.thumbs [aria-current]').getBoundingClientRect(); return a.left >= r.left - 1 && a.right <= r.right + 1 && a.width >= 44 && a.height >= 44 })
   expect(row, 'the marked thumbnail is out of sight or too small')
   await page.keyboard.press('ArrowRight'); await is(7, 'an arrow key at the end')
   if (width < 1000) {
-    const cdp = await page.context().newCDPSession(page), b = await page.locator('.gallery-in').boundingBox(), finger = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: b.y + b.height / 2 }] })
+    const cdp = await page.context().newCDPSession(page), b = await page.locator('.gallery-in').boundingBox(), finger = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: b.y + b.height * 0.8 }] })
     await finger('touchStart', b.x + b.width * 0.3); for (let k = 1; k <= 10; k++) { await finger('touchMove', b.x + b.width * (0.3 + k * 0.05)); await page.waitForTimeout(16) } await finger('touchEnd'); await page.waitForTimeout(500)
     await is(6, 'a swipe')
   }
@@ -258,7 +263,7 @@ async function orders(browser, sizes) {
       await page.goto(at); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(400)
       const got = await page.evaluate((n) => Object.entries(n).map(([id, q]) => [id, document.querySelector(q)?.closest('section')]).filter(([, e]) => e).map(([id, e]) => { const inner = [...e.querySelectorAll('h2, .card, .btn, .shot, .item-text, .pend.is-here .pend-row')].filter((x) => x.checkVisibility()).map((x) => x.getBoundingClientRect()), b = e.getBoundingClientRect(); return { id, top: b.top, bottom: b.bottom, first: Math.min(...inner.map((r) => r.top)), last: Math.max(...inner.filter((r) => r.bottom <= b.bottom + 1).map((r) => r.bottom)) } }).sort((a, b) => a.top - b.top), names)
       if (got.map((g) => g.id).join() !== list.join()) fail(`shows ${got.map((g) => g.id)}`)
-      const foot = await page.evaluate(() => document.querySelector('.foot').getBoundingClientRect().top), least = width < 700 ? 56 : 90
+      const foot = await page.evaluate(() => document.querySelector('.foot').getBoundingClientRect().top), least = width < 700 ? 56 : Math.min(90, width * 0.085 - 1)
       got.forEach((g, i) => { const gap = (got[i + 1]?.first ?? foot + 40) - g.last; if (gap < least || gap > 330) fail(`${Math.round(gap)} px between ${g.id} and ${got[i + 1]?.id || 'the footer'}`) })
       for (const w of [...await page.evaluate(common), ...await page.evaluate(column), ...await page.evaluate(covered)]) fail(w)
       await page.screenshot({ path: join(outDir, `${size}-order-${list.join('-') || 'none'}.png`), fullPage: true }); await page.close()

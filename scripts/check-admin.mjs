@@ -165,12 +165,12 @@ async function run(size, phone, half) {
       await press('Make it the main photo'); await press('Done'); await is(await ids(), [...was].reverse(), 'main photo chosen')
       await $('.tile-btn').nth(0).click(); await $('.frame img').evaluate((i) => i.decode())
       const f = await $('.frame').boundingBox(), x = f.x + f.width / 2, y = f.y + f.height / 2
-      await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - 40, y, { steps: 4 }); await page.mouse.up()
+      await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y - 40, { steps: 4 }); await page.mouse.up()
       await yes(await $('.frame img').evaluate((i) => i.style.objectPosition) !== '50% 50%', 'dragging moves the photo in its frame')
       await press('Remove photo'); await is(await $('.tile').count(), 1, 'removed'); await press('Undo'); await is(await $('.tile').count(), 2, 'back again')
       await drag(page, phone, $('.tile').nth(0), $('.tile').nth(1), true); await is(await ids(), was, 'order by dragging')
       await save(); await said('Saved')
-      const p = (await api('/products')).products[0]; await yes(p.photos.length === 2 && p.photos[1].x > 50, 'order and the part in view are saved')
+      const p = (await api('/products')).products[0]; await yes(p.photos.length === 2 && p.photos[1].y > 50, 'order and the part in view are saved')
     })
 
     await part('edit the price', async () => {

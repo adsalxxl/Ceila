@@ -121,11 +121,13 @@ async function check(browser, size) {
       for (const w of await page.evaluate(look, name)) fail(`"${name}"  ${w}`)
       await page.screenshot({ path: join(outDir, `${size}-${name || 'empty'}.png`) })
     }
-    const home = async (when) => {
+    // Over the hero the header stands at the hero's own edges, further down at the column of 1366.
+    const out = Math.max(0, (Math.max(0, width - 1366) / 2 + Math.min(44, Math.max(16, width * 0.044))) - Math.max(Math.min(88, Math.max(16, width * 0.044)), (width - 1792) / 2))
+    const home = async (when, aside = 0) => {
       const now = await page.evaluate(marks)
-      now.forEach((m, i) => { const off = Math.max(...[0, 1, 2, 3].map((k) => Math.abs(m[k] - place[i][k]))); if (!m[4] || off > 0.5) fail(`${when}: letter ${i + 1} of the wordmark is ${m[4] ? `${off.toFixed(2)} px off` : 'missing'}`) })
+      now.forEach((m, i) => { const off = Math.max(...[0, 1, 2, 3].map((k) => Math.abs(m[k] - place[i][k] + (k ? 0 : aside)))); if (!m[4] || off > 0.5) fail(`${when}: letter ${i + 1} of the wordmark is ${m[4] ? `${off.toFixed(2)} px off` : 'missing'}`) })
     }
-    await home('her own name')
+    await home('her own name', out)
     await page.fill('#hero-name', '')
     await page.evaluate(() => document.activeElement.blur())
     await page.waitForTimeout(100)
