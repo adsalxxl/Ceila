@@ -9,7 +9,7 @@ import { fileOf, seedPhoto } from './photos.js'
 
 const OURS = JSON.parse(readFileSync(join(import.meta.dirname, 'first-pictures.json'), 'utf8'))
 /** Three photographs that were given to us, too small to be taken again: only what stays in view of them is chosen, in percent. */
-export const VIEW = { 'lily-bag-charm-1': [50, 88], 'cherry-mug-1': [50, 42], 'jewellery-box-1': [50, 62] }
+export const VIEW = { 'lily-bag-charm-1': [50, 97], 'cherry-mug-1': [50, 38], 'jewellery-box-1': [50, 62] }
 const DONE = 'pictures43'
 
 export async function freshPictures(db, dir, pictures, ours = OURS) {
