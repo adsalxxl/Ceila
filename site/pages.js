@@ -1,5 +1,5 @@
 import { T } from '../src/texts.js'
-import { products, tags, money, focus, bySlug, featured, ready as readySlugs, today } from '../src/lib/catalogue.js'
+import { products, tags, money, focus, bySlug, featured, ready as readySlugs, parts, today } from '../src/lib/catalogue.js'
 import { PIECES, BASES } from '../src/lib/pieces.js'
 import { fromProduct, starter } from '../src/lib/design.js'
 import { flatStrand } from '../src/lib/flat.js'
@@ -65,20 +65,16 @@ function home() {
   const hand = newest(products.filter((p) => p.handmade && p.photos.length)), card = hand[0]
   const large = hand.slice(1).find((p) => !isSmall(p.photos[0])) || hand[1] || card
   const words = card && (card.text.length > 160 ? card.brief : card.text)
-  return layout({
-    path: '',
-    page: 'home',
-    title: H.title,
-    description: H.description,
-    preload: heroPreload(),
-    styles: ['hero', 'home', ...(featured.length ? ['strand'] : [])],
-    body: `${heroSection()}
-${charmStrand(featured.map((slug) => bySlug[slug]).filter(Boolean))}${ready.length ? `
+  // Below the hero the owner decides what comes when, and what not (Home page in the admin). A part with nothing in it is left out.
+  const sections = {
+    featured: charmStrand(featured.map((slug) => bySlug[slug]).filter(Boolean)),
+    ready: ready.length ? `
 <section class="part" aria-labelledby="ready-title">
   <div class="part-top"><h2 id="ready-title">${H.ready.title}</h2><p>${H.ready.text}</p><a class="link" href="/shop/">${H.ready.link}</a></div>
   <ul class="goods has-lead" data-n="${ready.length}">${ready.map((p, i) => item(p, i ? {} : { sizes: HALF })).join('')}</ul>
 </section>
-` : ''}${card ? `
+` : '',
+    handmade: card ? `
 <section class="part hand" aria-labelledby="hand-title">
   <a class="shot hand-large" href="/product/${large.slug}/" tabindex="-1" aria-hidden="true">${img(large.photos[1] || large.photos[0], '', { sizes: HALF })}</a>
   <div class="hand-text">
@@ -92,11 +88,23 @@ ${charmStrand(featured.map((slug) => bySlug[slug]).filter(Boolean))}${ready.leng
     ${satin(card)}
   </div>
 </section>
-` : ''}
+` : '',
+    make: `
 <section class="part" aria-labelledby="make-title">
   <div class="part-top"><h2 id="make-title">${H.bases.title}</h2><p>${H.bases.text}</p></div>
   <ul class="kinds-of">${['necklace', 'bracelet', 'bag-charm', 'phone-strap'].map((id) => `<li class="card"><a href="/make/?base=${id}"><span class="shot">${img(kindShot(id), '', { sizes: COLUMN })}</span><b>${BASES.find((b) => b.id === id).name}</b><span>${T.bases[id]}</span></a></li>`).join('')}</ul>
-</section>`,
+</section>
+`,
+  }
+  const shown = parts.filter((id) => sections[id])
+  return layout({
+    path: '',
+    page: 'home',
+    title: H.title,
+    description: H.description,
+    preload: heroPreload(),
+    styles: ['hero', 'home', ...(shown.includes('featured') ? ['strand'] : [])],
+    body: heroSection() + shown.map((id) => sections[id]).join(''),
   })
 }
 

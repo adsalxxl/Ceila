@@ -206,6 +206,8 @@ export function beads(body) {
 }
 
 // Round 2: home page, stock, coupons, news, orders
+/** The parts of the home page below the hero, in the order a shop starts with. */
+export const PARTS = ['featured', 'ready', 'handmade', 'make']
 export function home(body) {
   object(body)
   const ids = (k, most) => () => {
@@ -213,7 +215,12 @@ export function home(body) {
     if (body[k].length > most) throw `There is room for ${most} pieces.`
     return body[k]
   }
-  return collect(only(body, { featured: ids('featured', 12), ready: ids('ready', 6) }))
+  const parts = () => {
+    const list = body.parts, fits = Array.isArray(list) && list.length === PARTS.length && PARTS.every((id) => list.filter((p) => p?.id === id && typeof p.on === 'boolean').length === 1)
+    if (!fits) throw 'The parts of the page could not be read. Reload it and try again.'
+    return list.map(({ id, on }) => ({ id, on }))
+  }
+  return collect(only(body, { featured: ids('featured', 12), ready: ids('ready', 6), parts }))
 }
 
 const WHY = { came: 'came', sold: 'sold', broken: 'broken', counted: 'counted' }

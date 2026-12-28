@@ -6,7 +6,7 @@ import { drop, duplicate } from './photos.js'
 import { BASES, PIECES, setPrices } from '../src/lib/pieces.js'
 import { fromProduct, priceOf } from '../src/lib/design.js'
 import { cents, saleRuns, withSale } from '../src/lib/prices.js'
-import { NO_LINK } from './check.js'
+import { NO_LINK, PARTS } from './check.js'
 import { dayIn } from './days.js'
 import { numbers } from './numbers.js'
 import { orders } from './orders.js'
@@ -147,7 +147,11 @@ export function shop(db, dir) {
     featured: 'SELECT id FROM products WHERE featured IS NOT NULL AND deleted_at IS NULL ORDER BY featured, id',
     ready: 'SELECT id FROM products WHERE on_home = 1 AND deleted_at IS NULL ORDER BY home_place IS NULL, home_place, place, id',
   }
-  const home = () => Object.fromEntries(Object.entries(HOMES).map(([k, sql]) => [k, all(sql).map((r) => r.id)]))
+  const home = () => ({
+    ...Object.fromEntries(Object.entries(HOMES).map(([k, sql]) => [k, all(sql).map((r) => r.id)])),
+    parts: setting('homeParts') || PARTS.map((id) => ({ id, on: true })),
+  })
+  const keep = (key, value) => run('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value', key, JSON.stringify(value))
 
   const kit = { db, all, one, run, out, today, costs, prices, settings, photoOut, field }
   const trade = { ...stock(kit) }
@@ -159,9 +163,10 @@ export function shop(db, dir) {
     /** What the home page shows and in which order. Whatever is not named is taken off. */
     setHome(input) {
       const known = new Set(all('SELECT id FROM products WHERE deleted_at IS NULL').map((p) => p.id))
-      for (const [k, ids] of Object.entries(input)) if (ids.some((id) => !known.has(id))) throw field(k, 'One of these pieces was deleted. Reload the page and choose again.')
+      for (const k of Object.keys(HOMES)) if (input[k]?.some((id) => !known.has(id))) throw field(k, 'One of these pieces was deleted. Reload the page and choose again.')
       tx(db, () => {
         if (input.featured) { run('UPDATE products SET featured = NULL'); input.featured.forEach((id, n) => run('UPDATE products SET featured = ? WHERE id = ?', n, id)) }
+        if (input.parts) keep('homeParts', input.parts)
         if (input.ready) { run('UPDATE products SET on_home = 0, home_place = NULL'); input.ready.forEach((id, n) => run('UPDATE products SET on_home = 1, home_place = ? WHERE id = ?', n, id)) }
       })
       return home()
@@ -236,7 +241,7 @@ export function shop(db, dir) {
       tx(db, () => {
         for (const [key, v] of Object.entries(input)) {
           const value = typeof v === 'string' ? v : { ...had[key], ...v, ...(v.price === undefined || v.price === null ? {} : { price: v.price / 100 }) }
-          run('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value', key, JSON.stringify(value))
+          keep(key, value)
         }
       })
       return settings()

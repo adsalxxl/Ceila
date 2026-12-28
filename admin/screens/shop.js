@@ -28,7 +28,7 @@ export async function shopScreen({ query }) {
   // What a link looks like in the footer: its sign, words of the owner, or both.
   const looks = {}, shows = {}
   for (const n of NETS) {
-    const name = S.networks[n], icon = tick({ label: S.showIcon }), says = tick({ label: S.showText }), see = h('p', { class: 'foot social-see', 'aria-live': 'polite' }), err = h('p', { class: 'wrong', id: uid('nobody'), role: 'alert' })
+    const name = S.networks[n], icon = tick({ label: S.showIcon }), says = tick({ label: S.showText }), see = h('p', { class: 'social-see', 'aria-hidden': 'true' }), err = h('p', { class: 'wrong', id: uid('nobody'), role: 'alert' })
     const text = F[`social.${n}.text`] = field({ label: S.linkText, max: 40, counter: true, autocomplete: 'off', cls: 'social-text' })
     const both = [icon, says]
     for (const t of both) t.input.setAttribute('aria-label', `${t === icon ? S.showIcon : S.showText}, ${name}`)
@@ -50,7 +50,7 @@ export async function shopScreen({ query }) {
       shows[`social.${n}.says`].error(nobody(n) ? S.nobody : '')
       see.parentNode.hidden = nobody(n) || (says.checked && !text.value.trim())
       if (!see.parentNode.hidden) see.replaceChildren(document.importNode(new DOMParser().parseFromString(footLink({ ...networks.find((x) => x.id === n), url: l.url, icon: icon.checked, says: says.checked, text: text.value.trim() }, false), 'text/html').body.firstChild, true))
-      const a = see.querySelector('a'); if (a) { a.target = '_blank'; a.tabIndex = -1 }
+      for (const k of ['href', 'aria-label', 'title', 'rel']) see.querySelector('a').removeAttribute(k)
     }
   }
   const paintLinks = () => { for (const n of NETS) { const l = socialLink(n, F[`social.${n}`].value); fill(tests[n], l && h('a', { class: 'link', href: l.url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${S.test(S.networks[n])} ${T.common.newTab}` }, h('span', { dir: 'ltr' }, l.show), icon('out', 16))) } }

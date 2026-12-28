@@ -70,7 +70,7 @@ def corner(e, what, x, y, turn=0, k=1.0):
 # name: (turn in degrees, air round the piece, shift to the side in half widths, zoom of view 2, props as (what, x, y, turn, size), x and y from -1 to 1)
 LAYOUT = {
     'cherry-bag-charm': (38, 1.16, .06, 1, [('cherries-2', -.86, -.62, -.5, .8), ('beads-2', .78, .72, .3, 1)]),
-    'bow-bag-charm': (52, 1.16, 0, 1, [('ribbon-2', -.62, -.72, .3, .85), ('beads-1', .72, .74, 1.2, 1)]),
+    'bow-bag-charm': (52, 1.16, 0, 1.14, [('ribbon-2', -.62, -.72, .3, .85), ('beads-1', .72, .74, 1.2, 1)]),
     'name-bag-charm': (32, 1.14, .04, 1, [('ribbon-1', .78, .72, .3, .8), ('beads-2', -.8, -.68, 1, 1)]),
     'kind-bag-charm': (32, 1.14, .04, 1, [('dish', -.98, -.98, 0, .75), ('beads-1', .72, .74, 1, 1)]),
     'pearl-cherry-necklace': (0, 1.12, 0, 1, [('cherries-1', .98, -.6, .3, .9), ('ribbon-2', -.94, -.9, .5, .9)]),

@@ -68,16 +68,31 @@ test('"On sale" looks after itself', async (t) => {
   same((await tags()).map((x) => x.id), [gift])
 })
 
+test('the parts of the home page: any order, and only what is switched on', async (t) => {
+  const s = await open(t), put = (parts) => s.call('PUT', '/home', { parts })
+  const marks = { featured: 'class="strand"', ready: 'id="ready-title"', handmade: 'id="hand-title"', make: 'id="make-title"' }
+  const seen = async () => { const html = await s.page('/'); return Object.entries(marks).map(([id, m]) => [id, html.indexOf(m)]).filter(([, at]) => at > 0).sort((a, b) => a[1] - b[1]).map(([id]) => id) }
+  same(await seen(), ['ready', 'handmade', 'make']) // nothing is featured yet
+  await s.call('PUT', '/home', { featured: [1, 2, 3] }); same(await seen(), ['featured', 'ready', 'handmade', 'make'])
+  const mine = [['make', true], ['ready', true], ['featured', true], ['handmade', false]].map(([id, on]) => ({ id, on }))
+  same((await put(mine)).body.parts, mine); same(await seen(), ['make', 'ready', 'featured'])
+  same((await s.call('PUT', '/home', { featured: [2] })).body.parts, mine) // the rest stays
+  const none = mine.map((p) => ({ ...p, on: false })); await put(none); same(await seen(), []); assert.ok((await s.page('/')).includes('data-hero'))
+  for (const wrong of [[], mine.slice(1), [...mine.slice(1), mine[1]], [...mine, mine[0]], mine.map((p) => p.id), [{ id: 'x', on: true }, ...mine.slice(1)], [{ id: 'make', on: 1 }, ...mine.slice(1)], 'make', null]) bad(await put(wrong), 400, 'invalid', 'parts')
+  same((await s.call('GET', '/home')).body.parts, none)
+})
+
 test('the home page: which pieces and in which order', async (t) => {
   const s = await open(t), first = (await s.call('GET', '/home')).body
-  same(first, { featured: [], ready: [1, 3, 6, 8, 9, 10] })
-  same((await s.call('PUT', '/home', { featured: [6, 2, 9], ready: [9, 1] })).body, { featured: [6, 2, 9], ready: [9, 1] })
+  const parts = ['featured', 'ready', 'handmade', 'make'].map((id) => ({ id, on: true }))
+  same(first, { featured: [], ready: [1, 3, 6, 8, 9, 10], parts })
+  same((await s.call('PUT', '/home', { featured: [6, 2, 9], ready: [9, 1] })).body, { featured: [6, 2, 9], ready: [9, 1], parts })
   is((await s.call('GET', '/products/2')).body.featured, true); is((await s.call('GET', '/products/3')).body.onHome, false)
   const c = await catalogue(s); same([c.featured, c.ready], [['heart-necklace', 'lily-bag-charm', 'cherry-earrings'], ['cherry-earrings', 'cherry-bag-charm']])
   await s.call('PATCH', '/products/12', { featured: true, onHome: true }); await s.call('PATCH', '/products/2', { featured: false }); await s.call('PATCH', '/products/6', { hidden: true })
-  same((await s.call('GET', '/home')).body, { featured: [6, 9, 12], ready: [9, 1, 12] })
+  same((await s.call('GET', '/home')).body, { featured: [6, 9, 12], ready: [9, 1, 12], parts })
   same((await catalogue(s)).featured, ['cherry-earrings', 'cherry-mug'])
-  same((await s.call('PUT', '/home', { featured: [] })).body, { featured: [], ready: [9, 1, 12] })
+  same((await s.call('PUT', '/home', { featured: [] })).body, { featured: [], ready: [9, 1, 12], parts })
   for (const [k, ids] of [['featured', Array.from({ length: 13 }, (_, n) => n + 1)], ['ready', [1, 2, 3, 4, 5, 6, 7]], ['featured', [1, 1]], ['ready', [999]], ['featured', ['1']]]) bad(await s.call('PUT', '/home', { [k]: ids }), 400, 'invalid', k)
   await s.call('PUT', '/home', { featured: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] })
   bad(await s.call('PATCH', '/products/13', { featured: true }), 400, 'invalid', 'featured')

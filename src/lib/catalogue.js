@@ -4,12 +4,12 @@ import { setPrices } from './pieces.js'
 
 export let products = [], categories = [], tags = [], bySlug = {}
 export let shipping = { price: null, note: '' }
-/** Round 2: today in the shop's time zone, "2027-01-31"; slugs in the owner's order; news that runs today, { bar, popup }; orders { open, says }. */
-export let featured = [], ready = [], news = { bar: null, popup: null }, orders = { open: false, says: '' }, today = ''
+/** Round 2: today in the shop's time zone, "2027-01-31"; slugs in the owner's order; the parts of the home page that are shown, in order; news that runs today, { bar, popup }; orders { open, says }. */
+export let featured = [], ready = [], parts = [], news = { bar: null, popup: null }, orders = { open: false, says: '' }, today = ''
 let whole, cents
 
 export function fill(data) {
-  ({ products, categories, tags, shipping, featured, ready, news, orders, today } = data)
+  ({ products, categories, tags, shipping, featured, ready, parts, news, orders, today } = data)
   bySlug = Object.fromEntries(products.map((p) => [p.slug, p]))
   setPrices(data.prices)
   const format = (digits) => new Intl.NumberFormat('en-US', { style: 'currency', currency: data.currency, minimumFractionDigits: digits, maximumFractionDigits: digits })

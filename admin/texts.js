@@ -186,7 +186,10 @@ export const T = {
   },
 
   home: {
-    title: 'Home page', featured: 'Featured pieces', featuredText: 'They hang on a string of pearls near the top. Drag them into the order you like.', ready: 'Ready to go as they are', readyText: 'The cards further down. The first one is the largest.',
+    title: 'Home page', order: 'Order of the page', orderText: 'Drag the parts, or use the arrows. Switch off what you do not want to show.',
+    hero: 'Necklace with your logo', heroText: 'Always first', parts: { featured: 'Featured pieces', ready: 'Ready to go as they are', handmade: 'Made by hand', make: 'Make yours' },
+    showPart: (n) => `Show ${n}`, partOn: (n) => `${n} is on the home page`, partOff: (n) => `${n} is hidden`, partHidden: 'Hidden', noPieces: 'No pieces chosen yet, so it does not show', noHand: 'Shows once a handmade piece has a photo',
+    featured: 'Featured pieces', featuredText: 'They hang on a string of pearls. Drag them into the order you like.', ready: 'Ready to go as they are', readyText: 'These are cards. The first one is the largest.',
     add: 'Add pieces', addN: (n) => `Add ${n}`, added: (n) => `${plural(n, 'piece is', 'pieces are')} on the home page`, of: (n, all) => `${n} of ${all}`, saved: 'The home page has the new order', takeOff: 'Take off the home page', takeOffThis: (n) => `Take ${own(n)} off`, isOff: (n) => `${own(n)} is off the home page`,
     hidden: 'Hidden, so it is not shown', out: 'Sold out', gone: 'Deleted product', empty: { featured: 'Nothing yet, so this part is not on the home page.', ready: 'Nothing yet, so this part is not on the home page.' },
   },
