@@ -92,7 +92,7 @@ input:disabled + .chip, .chip:disabled { color: var(--quiet); background: none; 
 .notice { display: grid; gap: var(--sp-1); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-3); background: var(--surface); line-height: var(--l-short); }
 dialog .notice { background: var(--sunken); }
 .notice.notice.is-good { background: var(--success-tint); color: var(--success); font-weight: var(--w-strong); }
-.notice.notice.is-wrong { background: var(--danger-tint); color: var(--danger); font-weight: var(--w-strong); }
+.notice.notice.is-wrong { background: var(--danger-tint); box-shadow: var(--thin) var(--danger); color: var(--danger); font-weight: var(--w-strong); }
 
 /* How far an order is: pearls on a thread. <ol class="thread"><li class="is-past"><i></i>New</li><li class="is-now" aria-current="step">… */
 .thread { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 0; max-inline-size: 30rem; }

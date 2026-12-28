@@ -97,6 +97,8 @@ customiser fit a window without scrolling. Change them only by looking.
 - **Busy.** `aria-disabled` and a word such as "Sending": the button keeps its focus and size.
 - **The mat.** The picture of a card has the same mat on every side it faces, whatever is written beside it. On a card that lies on its side
   the picture fills the height: at least 4:3, for an upright photograph at least a square. `scripts/check-pages.mjs` measures it.
+- **"Made by hand", from 1340 px.** The large picture and the card beside it end on one line. The picture is 4:3 when the words leave it so, and a
+  little taller when they are longer.
 - **One edge.** Name, words and price of a card start at one left edge, also in Arabic: `dir="auto"` turns the letters, the edge stays.
 
 Ready but not in use yet: `.field-join` for the phone field, `.thread` with New, Making, Sent for a page to follow an order.

@@ -75,7 +75,7 @@ p { text-wrap: pretty; }
 /* Controls: see components.css */
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-5); }
 /* Her name, as it will stand on the beads */
-.name-field { font: 400 1.5rem / 1.2 var(--display); text-transform: lowercase; color: var(--heading); }
+.name-field { font: 400 var(--t-name) / 1.2 var(--display); text-transform: lowercase; color: var(--heading); }
 .name-field::placeholder { font: 400 var(--t-body) / 1.2 var(--text); text-transform: none; }
 
 /* Header: see header.css */
