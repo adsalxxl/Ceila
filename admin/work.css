@@ -76,6 +76,7 @@
 .line-name a:hover { text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 1px; }
 .line-sum { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .line-sum s, .row-price s { font-weight: var(--w-text); color: var(--quiet); text-decoration-thickness: 1px; }
+.order-line .line-text { justify-items: stretch; }
 .times { justify-self: start; padding: 0.05rem var(--sp-3); border-radius: var(--r-pill); background: var(--shade); font-weight: var(--w-number); font-size: var(--t-small); }
 .order-line.is-made { grid-template-columns: minmax(0, 1fr); }
 .line-look { position: relative; display: block; inline-size: 100%; block-size: 14rem; border-radius: var(--r-3); background: var(--table); }

@@ -110,4 +110,4 @@ input:disabled + .chip, .chip:disabled { color: var(--quiet); background: none; 
 /* Nothing here: what is so, why, and the one thing to do about it */
 .empty { display: grid; justify-items: start; gap: var(--sp-3); max-inline-size: 36rem; padding-block: var(--sp-6) var(--sp-8); }
 .empty :is(h2, .empty-title) { font: 400 var(--t-sub) / var(--l-display) var(--display); color: var(--heading); }
-.empty :is(.btn, .row) { margin-block-start: var(--sp-2); }
+.empty > :is(.btn, .row) { margin-block-start: var(--sp-2); }

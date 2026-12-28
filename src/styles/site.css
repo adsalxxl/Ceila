@@ -151,6 +151,7 @@ dialog .qty button:hover { background: var(--shade); }
 .bag-do { display: flex; align-items: center; justify-content: space-between; }
 .bag-end { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); padding-block-start: var(--sp-4); }
 /* What has changed since she looked last */
+.order .sum.is-total { margin: 0; padding: 0; border: 0; }
 .bag-news { margin-block-start: var(--sp-3); font-size: var(--t-small); font-weight: var(--w-strong); }
 .coupon-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-2); }
 #coupon { text-transform: uppercase; }
@@ -180,6 +181,7 @@ dialog .qty button:hover { background: var(--shade); }
 .search { inset-block: 0 auto; inset-inline: 0; margin: 0; inline-size: 100%; max-inline-size: none; max-block-size: 100dvh; overflow-y: auto; }
 .search-in { padding: 0.75rem var(--edge) clamp(1.5rem, 3vw, 2.5rem); }
 .search-in .drawer-top { margin-block-end: var(--sp-2); }
+.search-in .field-label { margin-block-end: var(--sp-2); }
 .search-field { display: block; max-inline-size: 40rem; }
 .search-field::-webkit-search-cancel-button { display: none; }
 .search-in .hint { min-block-size: 1.5rem; }

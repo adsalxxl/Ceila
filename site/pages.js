@@ -8,6 +8,7 @@ import { auto, apart, until } from '../src/lib/words.js'
 import { priceTag, ribbon, sash, saleWords } from '../src/lib/sale.js'
 import { layout, kinds, esc, icon } from './layout.js'
 import { heroSection, heroPreload } from './hero.js'
+import { system } from './system.js'
 
 const LEAF = icon.leaf.replace('width="20" height="20"', 'width="17" height="17"')
 const mark = (p) => (p.handmade ? `<span class="made">${LEAF}${T.product.handmade}</span>` : '')
@@ -248,7 +249,7 @@ function notFound() {
 
 /** The page at an address like "shop/", or undefined. catalogue.js and about() in layout.js have been filled before. */
 export function pageAt(path) {
-  const fixed = { '': home, 'shop/': shop, 'make/': make, 404: notFound }
+  const fixed = { 'design-system/': () => system({ item, products }), '': home, 'shop/': shop, 'make/': make, 404: notFound }
   if (Object.hasOwn(fixed, path)) return fixed[path]()
   const p = products.find((x) => path === `product/${x.slug}/`)
   return p && product(p)

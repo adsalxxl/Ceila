@@ -75,7 +75,7 @@ textarea[rows='4'] { --rows: 4; }
 input + .affix-sign { padding-inline: 0 var(--sp-4); }
 .is-price input { font-variant-numeric: tabular-nums; }
 .show { flex: none; min-block-size: var(--touch); padding-inline: var(--sp-4); font-weight: var(--w-strong); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; border-radius: var(--r-3); }
-.select select { padding-inline: var(--sp-4) 2.4rem; background-color: var(--ground); cursor: pointer; }
+.select select { min-block-size: var(--control); padding-inline: var(--sp-4) 2.4rem; border: 1px solid var(--line-field); background-color: var(--ground); cursor: pointer; }
 .select::after { inset-inline-end: 1.1rem; }
 .ticks { display: grid; gap: var(--sp-1); }
 .tick { display: flex; align-items: flex-start; gap: var(--sp-3); padding-block: var(--sp-2); min-block-size: var(--touch); cursor: pointer; }

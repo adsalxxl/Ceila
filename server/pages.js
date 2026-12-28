@@ -84,7 +84,7 @@ export async function pages(app, { store }) {
     if (!found) return lost(req, reply)
     return proper === path ? send(req, reply, found) : reply.redirect(proper + (query === undefined ? '' : `?${query}`), 301)
   }
-  for (const p of ['/', '/index.html', '/shop', '/shop/', '/shop/index.html', '/make', '/make/', '/make/index.html', '/product/:slug', '/product/:slug/', '/product/:slug/index.html']) app.get(p, page)
+  for (const p of ['/', '/index.html', '/shop', '/shop/', '/shop/index.html', '/make', '/make/', '/make/index.html', '/design-system', '/design-system/', '/product/:slug', '/product/:slug/', '/product/:slug/index.html']) app.get(p, page)
 
   app.get('/catalogue/:version.js', async (req, reply) => {
     const { script, version } = store.catalogue()

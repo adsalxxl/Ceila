@@ -1,0 +1,36 @@
+/* The page /design-system/ around the components; nothing of it is used in the shop. */
+.ds-page { padding: var(--sp-5) var(--edge) var(--section); }
+.ds-lead { max-inline-size: 40rem; margin-block-start: var(--sp-3); font-size: var(--t-lead); }
+.ds { padding-block-start: calc(var(--section) * 0.6); }
+.ds-top { display: grid; gap: var(--sp-2); margin-block-end: var(--sp-5); }
+.ds-top h2 { font-size: var(--t-sub); }
+.ds-top p { max-inline-size: 42rem; }
+.ds-colours { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: var(--sp-5) var(--sp-4); }
+.ds-colours li { display: grid; line-height: var(--l-short); }
+.ds-colours i { block-size: 4rem; margin-block-end: var(--sp-2); border-radius: var(--r-3); box-shadow: var(--thin) var(--line-edge); }
+.ds :is(b, h3) { font: var(--w-strong) var(--t-body) / var(--l-short) var(--text); color: var(--ink); }
+.ds-colours :is(span, small), .ds-meta small, .ds-boxes span, .ds-space small { font-size: var(--t-small); color: var(--quiet); }
+.ds-type li { display: grid; grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr); align-items: baseline; gap: var(--sp-4); padding-block: var(--sp-3); border-block-end: 1px solid var(--line); overflow-wrap: anywhere; }
+.ds-meta { display: grid; }
+.ds-space { display: flex; flex-wrap: wrap; align-items: end; gap: var(--sp-4); }
+.ds-space i { display: block; block-size: 2rem; margin-block-end: var(--sp-1); border-radius: var(--r-1); background: var(--heading); }
+.ds-boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: var(--sp-5); margin-block-start: var(--sp-6); }
+.ds-boxes li { display: grid; line-height: var(--l-short); }
+.ds-boxes i { block-size: 4rem; margin-block-end: var(--sp-3); background: var(--surface); }
+.ds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: var(--sp-6) var(--sp-7); }
+.goods + .ds-grid { margin-block-start: var(--sp-7); }
+.ds-show { display: grid; gap: var(--sp-3); align-content: start; min-inline-size: 0; }
+.ds-show h3 { font-size: var(--t-small); font-weight: var(--w-text); color: var(--quiet); }
+.ds-in { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); }
+.ds-in > :is(.thread, .notice, .ds-sum, .thumbs) { flex: 1 1 100%; }
+.ds-sum { max-inline-size: 24rem; }
+.ds-empty { padding-block: 0; }
+.ds-corner { inline-size: 9.5rem; }
+.ds-corner .ribbon { --rb: 5.75rem; }
+.ds-corner .ribbon > span { font-size: var(--t-mini); }
+.ds-made { position: static; }
+.ds .thumbs { margin: 0; padding: 0; }
+.ds .thumbs li { flex: 0 0 6.5rem; }
+.ds-news { display: grid; gap: var(--sp-3); margin-block: var(--sp-5); }
+.ds-news .bar { --edge: 0rem; border-radius: var(--r-1); }
+.ds-gift { position: static; margin: 0; }

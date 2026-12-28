@@ -59,6 +59,8 @@
   .hand { grid-template-columns: 1fr 1fr; column-gap: calc(var(--gap) * 2); }
   .hand-text { align-content: center; }
   .hand-lily { grid-column: 1 / -1; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); column-gap: var(--sp-5); }
+  .hand-info { justify-content: center; }
+  .hand-lily .item-row { margin-block-start: var(--sp-2); }
 }
 @media (min-width: 1100px) {
   .hand { grid-template: auto 1fr / 1.24fr 1fr; }
@@ -66,6 +68,8 @@
   .hand-large.shot { aspect-ratio: auto; block-size: 100%; }
   .hand-large.shot::before { content: ''; display: block; padding-block-start: 75%; }
   .hand-text { align-content: start; }
+  .hand-info { justify-content: start; }
+  .hand-lily .item-row { margin-block-start: auto; }
   .hand-lily { grid-column: auto; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: var(--sp-3); align-self: end; }
 }
 
