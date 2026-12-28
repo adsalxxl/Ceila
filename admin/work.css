@@ -66,6 +66,12 @@
 .who-mail bdi { min-inline-size: 0; overflow-wrap: anywhere; }
 .who-address { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); margin-block-start: var(--sp-3); }
 .who-address p, .who-says p { white-space: pre-line; overflow-wrap: anywhere; min-inline-size: 0; }
+.form-note.is-good { display: flex; gap: var(--sp-2); align-items: flex-start; color: var(--success); font-weight: var(--w-strong); }
+.order-them .hint { margin-block-start: var(--sp-1); }
+.them-mail { margin-block-start: var(--sp-3); }
+.them-mail p { display: flex; gap: var(--sp-2); align-items: flex-start; }
+.them-mail svg { flex: none; margin-block-start: 0.15rem; }
+.them-mail.is-wrong p { color: var(--danger); font-weight: var(--w-strong); }
 .who-says { margin-block-start: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-3); background: var(--sunken); }
 .order-lines { border-block-start: 1px solid var(--line); }
 .order-line { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-3) var(--sp-4); padding-block: var(--sp-4); border-block-end: 1px solid var(--line); align-items: start; }
@@ -375,7 +381,7 @@ html:has(.choose-bar:not([hidden])) .toasts { inset-block-end: calc(var(--bar) +
 /* On paper: the order alone, as large as it helps at the table */
 @media print {
   @page { margin: 14mm; }
-  .nav, .top, .toasts, .offline, .save-bar, .order-note, .order-past, .order-stage, .who-do, .line-zoom, .who-address button, .order-cost .tick, .note.is-short .link { display: none !important; }
+  .nav, .top, .toasts, .offline, .save-bar, .order-note, .order-past, .order-stage, .who-do, .order-them, .line-zoom, .who-address button, .order-cost .tick, .note.is-short .link { display: none !important; }
   #app:has(.nav) { display: block; }
   .main { padding: 0; }
   .order { display: block; max-inline-size: none; }

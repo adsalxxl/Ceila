@@ -10,7 +10,7 @@ export const T = {
   locale: 'en-US', // how prices are written, the same as on the store
   title: (page) => `${page}, Ceila`,
 
-  nav: { label: 'Main', orders: 'Orders', products: 'Products', stock: 'Stock', numbers: 'Numbers', news: 'News', coupons: 'Coupons', home: 'Home page', tags: 'Tags and categories', shop: 'Shop details', beads: 'Bead prices', deleted: 'Deleted products', account: 'Account', more: 'More',
+  nav: { label: 'Main', orders: 'Orders', products: 'Products', stock: 'Stock', numbers: 'Numbers', news: 'News', coupons: 'Coupons', home: 'Home page', tags: 'Tags and categories', shop: 'Shop details', email: 'Email', beads: 'Bead prices', deleted: 'Deleted products', account: 'Account', more: 'More',
     onStore: 'On the store', settings: 'Settings', store: 'See the store', back: 'Back', skip: 'Skip to content', newOnes: ' new' },
 
   when: { today: 'Today', yesterday: 'Yesterday', now: 'Just now', minutes: (n) => `${plural(n, 'minute', 'minutes')} ago`, inside: { 0: 'today', 1: 'yesterday', '-1': 'tomorrow' } },
@@ -115,6 +115,15 @@ export const T = {
     emailWrong: 'This does not look like an email address.', phoneWrong: 'Write the number with its country code, for example +1 555 010 0199.', saved: 'Saved. The store shows it now.',
   },
 
+  email: {
+    title: 'Email', text: 'Customers get their order by email, with the link to follow it. The emails go out from a mailbox of yours.',
+    on: 'Send customers their order by email', onHint: 'One email when an order comes in. You see beside each order whether it went out.', first: 'Send yourself a test email below first. When it has gone out, you can switch this on.', isOn: 'Emails go out',
+    box: 'Your mailbox', boxText: 'Your mail provider tells you the server and the port. These are for a mailbox at Hostinger.', name: 'Sender', nameHint: 'Customers see this name.', address: 'Email address', password: 'Password of the mailbox', passwordKept: 'It is saved. Leave this empty to keep it.', passwordHint: 'Nobody can read it here again, not even you.', host: 'Server', port: 'Port', portHint: '465 or 587',
+    test: 'Test', testText: 'A short email goes out with what stands above, saved or not.', to: 'Send it to', send: 'Send a test email', sending: 'Sending it. This takes a few seconds.', sent: (a) => `It went out to ${a}. Look whether it arrived, also in the spam folder.`, nowOn: 'Now you can switch on sending, at the top.',
+    needName: 'Write a name for the sender.', needAddress: 'Write an email address like name@example.com.', needPassword: 'Type the password of this mailbox.', again: 'Type the password once more: the address or the server is another one now.', needHost: 'Write the name of the server, for example smtp.hostinger.com.', needPort: 'Write a number. It is 465 or 587.', notTested: 'Send a test email with these settings first.',
+    remove: 'Remove this mailbox', askRemove: 'Remove this mailbox?', askRemoveText: 'Its password is deleted here, and no more emails go out. The mailbox itself stays as it is.', removeYes: 'Remove it', removed: 'The mailbox is removed', saved: 'Saved', savedOn: 'Saved. New orders are sent by email.',
+  },
+
   beads: {
     title: 'Bead prices', text: 'What shoppers pay on “Make yours”: the piece itself, plus every bead, letter and charm on it.',
     changes: (n) => `${products(n)} ${n === 1 ? 'changes' : 'change'} with these prices:`, changesNone: 'No product changes with these prices at the moment.',
@@ -123,7 +132,7 @@ export const T = {
 
   deleted: { title: 'Deleted products', text: 'They stay here for 30 days, then they are gone for good.', none: 'Nothing here', noneText: 'Products you delete wait here for 30 days, in case you want them back.', days: (n) => (n <= 0 ? 'Gone for good today' : `Gone for good in ${plural(n, 'day', 'days')}`), back: 'Bring back', backThis: (n) => `Bring ${own(n)} back`, isBack: (n) => `“${own(n)}” is back, hidden for now`, show: 'Show on the store' },
 
-  more: { title: 'More', news: 'A bar or a card with your news', coupons: 'Codes that take something off', home: 'Choose what stands on the first page', tags: 'How shoppers find things', shop: 'Orders, contact, shipping, currency', beads: 'For “Make yours” and pieces with a name', deleted: 'Bring something back', account: 'Change your password' },
+  more: { title: 'More', news: 'A bar or a card with your news', coupons: 'Codes that take something off', home: 'Choose what stands on the first page', tags: 'How shoppers find things', shop: 'Orders, contact, shipping, currency', email: 'Send customers their order', beads: 'For “Make yours” and pieces with a name', deleted: 'Bring something back', account: 'Change your password' },
 
   orders: {
     title: 'Orders', write: 'Write down a sale', find: 'Find a name, phone, email or piece', all: 'All', states: { new: 'New', making: 'Making', sent: 'Sent', done: 'Done', cancelled: 'Cancelled' }, show: 'Show',
@@ -142,6 +151,7 @@ export const T = {
     short: 'Not enough in Stock', shortText: 'Get these before you start.', missing: (n) => `${n} missing`, stock: 'Open Stock',
     money: 'To pay', goods: 'Pieces', coupon: (c) => `Coupon ${c}`, shipping: 'Shipping', free: 'Free', openShipping: 'Not decided', total: 'Total', paid: 'Paid', isPaid: 'Marked as paid', isUnpaid: 'Marked as not paid',
     note: 'Note for yourself', noteHint: 'Only you see it. It is saved by itself.', noteSaved: 'Saved', noteWaits: 'Not saved yet. It is kept on this device.', history: 'What happened',
+    forThem: 'For the customer', copyLink: 'Copy tracking link', linkCopied: 'The link is copied', linkHint: 'There they see how far the order is, until it is done.', mail: { off: 'Email is not set up.', none: 'No email went out for this order.', waiting: 'The email is waiting to go out.', sent: (t) => `The email went out: ${t}.`, failed: 'The email did not go out.' }, setUp: 'Set up email', sendAgain: 'Send again', sendNow: 'Send the email', isSending: 'The email is on its way out',
   },
 
   sold: {

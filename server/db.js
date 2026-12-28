@@ -93,7 +93,7 @@ const TABLES = {
   // Emails about orders: each row is one email, waiting, going out, sent or given up. by_hand: the owner asked for another one.
   mails: `CREATE TABLE IF NOT EXISTS mails (
     id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE, by_hand INTEGER NOT NULL DEFAULT 0,
-    state TEXT NOT NULL DEFAULT 'waiting', at TEXT NOT NULL, next_at TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0, claimed_at TEXT, sent_at TEXT, sent_to TEXT, why TEXT NOT NULL DEFAULT ''
+    state TEXT NOT NULL DEFAULT 'waiting', at TEXT NOT NULL, next_at TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0, claimed_at TEXT, sent_at TEXT, why TEXT NOT NULL DEFAULT ''
   )`,
 }
 // Never two by themselves for one order, whatever the program does.

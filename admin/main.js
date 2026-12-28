@@ -9,6 +9,7 @@ import { productsScreen } from './screens/products.js'
 import { productScreen } from './screens/product.js'
 import { tagsScreen } from './screens/tags.js'
 import { shopScreen } from './screens/shop.js'
+import { emailScreen } from './screens/email.js'
 import { beadsScreen } from './screens/beads.js'
 import { ordersScreen } from './screens/orders.js'
 import { orderScreen } from './screens/order.js'
@@ -81,7 +82,7 @@ export async function signOut() {
 /* The frame */
 // On a phone the first five at the lower edge, the rest under More; on a computer everything at the side, in groups.
 const PLACES = [['orders', 'orders'], ['products', 'products'], ['stock', 'stock'], ['numbers', 'numbers']]
-export const GROUPS = [['onStore', [['news', 'news'], ['coupons', 'coupon'], ['home', 'house'], ['tags', 'tag']]], ['settings', [['shop', 'shop'], ['beads', 'bead'], ['deleted', 'bin'], ['account', 'person']]]]
+export const GROUPS = [['onStore', [['news', 'news'], ['coupons', 'coupon'], ['home', 'house'], ['tags', 'tag']]], ['settings', [['shop', 'shop'], ['email', 'mail'], ['beads', 'bead'], ['deleted', 'bin'], ['account', 'person']]]]
 let frame = null
 function buildFrame() {
   const place = ([id, i]) => h('li', {}, h('a', { href: `#/${id}`, data: { place: id } }, icon(i), h('span', {}, T.nav[id]), id === 'orders' && h('span', { class: 'badge', hidden: true })))
@@ -115,7 +116,7 @@ const SCREENS = [
   [/^\/orders$/, ordersScreen, 'orders'], [/^\/orders\/new$/, soldScreen, 'orders'], [/^\/orders\/([\w-]+)$/, orderScreen, 'orders'], [/^\/stock$/, stockScreen, 'stock'], [/^\/numbers$/, numbersScreen, 'numbers'],
   [/^\/products$/, productsScreen, 'products'], [/^\/products\/(new|\d+|[\w-]+)$/, productScreen, 'products'], [/^\/more$/, moreScreen, 'more'],
   [/^\/news$/, newsScreen, 'news'], [/^\/news\/(new|\d+)$/, newsItemScreen, 'news'], [/^\/coupons$/, couponsScreen, 'coupons'], [/^\/coupons\/(new|\d+)$/, couponScreen, 'coupons'],
-  [/^\/home$/, homeScreen, 'home'], [/^\/tags$/, tagsScreen, 'tags'], [/^\/shop$/, shopScreen, 'shop'], [/^\/beads$/, beadsScreen, 'beads'], [/^\/deleted$/, deletedScreen, 'deleted'], [/^\/account$/, accountScreen, 'account'],
+  [/^\/home$/, homeScreen, 'home'], [/^\/tags$/, tagsScreen, 'tags'], [/^\/shop$/, shopScreen, 'shop'], [/^\/email$/, emailScreen, 'email'], [/^\/beads$/, beadsScreen, 'beads'], [/^\/deleted$/, deletedScreen, 'deleted'], [/^\/account$/, accountScreen, 'account'],
 ]
 const isRest = (place) => GROUPS.some(([, l]) => l.some(([id]) => id === place))
 let here = '', before = '', guard = null, turn = 0, cleanup = null

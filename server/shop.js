@@ -32,7 +32,7 @@ const reserved = (name) => keyOf(name).replace(/[^\p{L}\p{N}]/gu, '') === 'onsal
 export const HOME = { featured: 12, ready: 6 }
 
 /** site: where the shop lives, for links that leave it. */
-export function shop(db, dir, { site = SITE } = {}) {
+export function shop(db, dir, { site = SITE, mail } = {}) {
   const all = (sql, ...v) => db.prepare(sql).all(...v)
   const one = (sql, ...v) => db.prepare(sql).get(...v)
   const run = (sql, ...v) => db.prepare(sql).run(...v)
@@ -155,7 +155,7 @@ export function shop(db, dir, { site = SITE } = {}) {
   })
   const keep = (key, value) => run('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value', key, JSON.stringify(value))
 
-  const kit = { db, all, one, run, out, today, costs, prices, settings, photoOut, field, site }
+  const kit = { db, all, one, run, out, today, costs, prices, settings, photoOut, field, site, mail }
   const trade = { ...stock(kit) }
   Object.assign(trade, promo(kit), numbers(kit))
   Object.assign(trade, orders({ ...kit, ...trade }))

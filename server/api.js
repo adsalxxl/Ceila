@@ -6,7 +6,7 @@ import { MAX_BYTES, drop, takeIn } from './photos.js'
 
 export const originOf = (req) => { const o = URL.parse(req.headers.origin || ''); return !!o && /^https?:$/.test(o.protocol) && o.host === req.headers.host }
 
-export async function api(app, { shop, dir, sessions, tries, changed }) {
+export async function api(app, { shop, mail, dir, sessions, tries, changed }) {
   await app.register(multipart, { limits: { files: 1, fields: 0, parts: 1, fileSize: MAX_BYTES }, throwFileSizeLimit: true })
   app.decorateRequest('user', null)
 
@@ -93,6 +93,18 @@ export async function api(app, { shop, dir, sessions, tries, changed }) {
   app.get('/orders/:number', async (req) => shop.order(req.params.number))
   app.patch('/orders/:number', async (req) => shop.editOrder(req.params.number, check.orderChange(req.body)))
   app.delete('/orders/:number/details', async (req, reply) => { shop.forgetCustomer(req.params.number); return reply.code(204).send() })
+
+  /** The email about it once more. */
+  app.post('/orders/:number/mail', async (req) => { shop.mailAgain(req.params.number); return shop.order(req.params.number) })
+
+  app.get('/mail', async () => mail.settings())
+  app.put('/mail', async (req) => mail.edit(check.mail(req.body)))
+  app.post('/mail/test', async (req) => {
+    const box = check.mail({ ...req.body, on: false }), to = check.mailTo(req.body)
+    if (!box.address) throw new Problem(400, 'invalid', 'Write the address of your mailbox.', { fields: { address: 'Write the address of your mailbox.' } })
+    delete box.on
+    return mail.test(box, to)
+  })
 
   app.get('/stock', async () => shop.stock())
   app.post('/stock', async (req) => shop.changeStock(check.stock(req.body)))

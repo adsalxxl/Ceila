@@ -16,7 +16,7 @@ const SIGNS = '34679CDFGHJKMNPQRTWXY', PAGE = 50
 const digits = (s) => fold(s).replace(/\D/g, '')
 const UNKNOWN = 'This code does not work. Look at the letters once more, or the coupon has ended.'
 
-export function orders({ db, all, one, run, out, today, costs, prices, settings, photoOut, field, take, giveBack, shortOf, runningCoupon, site }) {
+export function orders({ db, all, one, run, out, today, costs, prices, settings, photoOut, field, take, giveBack, shortOf, runningCoupon, site, mail }) {
   const money = (n, currency = settings().currency) => new Intl.NumberFormat('en-US', { style: 'currency', currency, minimumFractionDigits: n % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(n / 100)
   const says = (c) => (c.kind === 'percent' ? `${c.value}% off` : c.kind === 'amount' ? `${money(c.value)} off` : 'Free shipping')
 
@@ -98,7 +98,7 @@ export function orders({ db, all, one, run, out, today, costs, prices, settings,
         ...(l.design ? strandOf(l.design) : { base: null, metal: null, letters: '' }), parts: l.design ? partsOf(l.design) : [],
       })),
       goods: r.goods / 100, coupon: r.coupon, off: r.off / 100, shipping: r.shipping === null ? null : r.shipping / 100, total: r.total / 100,
-      link: ['new', 'making', 'sent'].includes(r.state) ? linkTo(r) : null, short: shortFor(r, lines), history: JSON.parse(r.history),
+      link: ['new', 'making', 'sent'].includes(r.state) ? linkTo(r) : null, mail: mail && r.source === 'store' ? mail.of(r) : null, short: shortFor(r, lines), history: JSON.parse(r.history),
     }
   }
   const short = (r) => {
@@ -139,7 +139,9 @@ export function orders({ db, all, one, run, out, today, costs, prices, settings,
         if (q.couponError || q.total !== total || q.lines.some((l) => l.soldOut || l.qty < l.asked)) throw new Problem(409, 'changed', 'Something in your bag has changed since you filled it. Look it over once more, then send your order.', { quote: quoteOut(q) })
         const history = [event('Order came in'), ...(hold ? [] : [event('Many orders from one place today: its pieces are still on the shelf until you start on it')])]
         const number = insert({ ...who, ...q, source: 'store', state: 'new', held: hold, at: now(), day: today(), history }, q.counted)
-        return placed(row(number))
+        const r = row(number)
+        mail?.put(r.id)
+        return placed(r)
       })
     },
     /** A sale made elsewhere, written down by the owner. Prices as she says, otherwise today's. */
@@ -164,7 +166,8 @@ export function orders({ db, all, one, run, out, today, costs, prices, settings,
       return { fresh: true, order: order(number) }
     },
 
-    linkTo, byTrack,
+    linkTo,
+    mailAgain: (number) => mail.again(row(number)),
     /** What the page behind the link shows: never who she is or where she lives. Of an order that has ended only that it has. */
     followed(token) {
       const r = byTrack(token)

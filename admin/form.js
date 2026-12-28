@@ -7,7 +7,7 @@ import { setGuard, goBack, redraw } from './main.js'
 
 /**
  * read() -> plain object of what is in the fields; write(object) puts it back; check(values) -> { path: sentence };
- * send(values) saves and resolves; fields: { path: field }.
+ * send(values) saves and resolves; fields: { path: field }; said: the sentence after saving, or a function that gives one (then without the way to the store).
  */
 export function savedForm({ key, cls, body, fields, read, write, check, send, said, onChange }) {
   let was = JSON.stringify(read()), wait
@@ -25,7 +25,7 @@ export function savedForm({ key, cls, body, fields, read, write, check, send, sa
       // What was typed while it was being saved is still a change.
       const typed = JSON.stringify(read()) !== JSON.stringify(v) ? read() : null
       if (typed) { was = JSON.stringify(v) } else { write(null); was = JSON.stringify(read()); drafts.drop(key) }
-      bar.work(false); changed(); toast(said, { label: T.nav.store, href: '/' })
+      bar.work(false); changed(); if (typeof said === 'function') toast(said()); else toast(said, { label: T.nav.store, href: '/' })
       if (el.contains(document.activeElement) || document.activeElement === document.body) bar.el.closest('form').querySelector('h1')?.focus?.({ preventScroll: true })
     } catch (x) {
       if (x.code === undefined) console.error(x)

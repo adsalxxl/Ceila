@@ -7,26 +7,31 @@ import statics from '@fastify/static'
 import Fastify from 'fastify'
 import { api } from './api.js'
 import { firstOwner, sessions, tries } from './auth.js'
+import { mail as openMail } from './mail.js'
 import { nightlyBackup, openDb } from './db.js'
 import { pages, store as openStore } from './pages.js'
 import { freshPictures } from './pictures.js'
 import { Problem } from './problem.js'
 import { shopApi } from './public.js'
 import { seed } from './seed.js'
-import { shop as openShop } from './shop.js'
+import { SITE, shop as openShop } from './shop.js'
 
 const root = resolve(import.meta.dirname, '..')
 const KEEP = 'public, max-age=31536000, immutable'
 const ADMIN_POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
 
-export async function buildApp({ dir, dist = join(root, 'dist'), owner = {}, secure = false, trustCf = false, log = false, site }) {
+export async function buildApp({ dir, dist = join(root, 'dist'), owner = {}, secure = false, trustCf = false, log = false, site = SITE, mailServer }) {
   const app = Fastify({ logger: log && { level: 'warn', ...(log.stream ? { stream: log.stream } : {}) }, genReqId: () => randomUUID(), bodyLimit: 256 * 1024, forceCloseConnections: 'idle', routerOptions: { maxParamLength: 200 } })
   const db = openDb(dir)
   app.addHook('onClose', async () => db.close())
   await seed(db, dir, join(dist, 'studio/products'))
   await freshPictures(db, dir, join(dist, 'studio/products'))
   await firstOwner(db, owner, app.log)
-  const shop = openShop(db, dir, { site }), store = openStore(shop, dist)
+  const mail = openMail({ db, dir, site, log: app.log, ...mailServer })
+  const shop = openShop(db, dir, { site, mail }), store = openStore(shop, dist)
+  mail.start(shop)
+  app.decorate('mail', mail)
+  app.addHook('onClose', () => mail.close())
 
   // Looked at every hour. Clearing up comes first: it may make the room the backup needs. Neither stops the other.
   const housekeeping = async () => {
@@ -63,8 +68,8 @@ export async function buildApp({ dir, dist = join(root, 'dist'), owner = {}, sec
   const devices = sessions(db, { secure, trustCf })
   // Links to orders that do not exist, by address. Nobody can guess one; this only keeps somebody from trying all day.
   const follow = tries({ each: 60, all: Infinity })
-  await app.register(api, { prefix: '/api/admin', shop, dir, sessions: devices, tries: tries(), changed: store.forget })
-  await app.register(shopApi, { prefix: '/api/shop', shop, sessions: devices, trustCf, follow, changed: store.forget })
+  await app.register(api, { prefix: '/api/admin', shop, mail, dir, sessions: devices, tries: tries(), changed: store.forget })
+  await app.register(shopApi, { prefix: '/api/shop', shop, mail, sessions: devices, trustCf, follow, changed: store.forget })
 
   const lost = await pages(app, { store, shop, follow, trustCf })
   app.setNotFoundHandler((req, reply) => (/^\/(api|admin|photos)\//.test(req.url) || !['GET', 'HEAD'].includes(req.method) ? reply.code(404).send({ error: { code: 'not_found', message: 'There is nothing at this address.' } }) : lost(req, reply)))

@@ -304,6 +304,18 @@ export function bag(body) {
   if (coupon != null && (typeof coupon !== 'string' || coupon.length > 60)) throw new Problem(400, 'invalid', 'This code is too long.', { fields: { coupon: 'This code is too long.' } })
   return { lines: out, coupon: coupon ? codeOf(coupon) || null : null }
 }
+/** The mailbox emails are sent from. An empty address takes it away; a password only comes when she types one. */
+export function mail(body) {
+  object(body)
+  if (!text(body.address ?? '', 300)) return { address: '' }
+  return collect({
+    on: () => flag(body.on ?? false), name: () => needed(body.name ?? '', 60).replace(/["<>]/g, ''), address: () => mailbox(body.address),
+    password: () => { const v = body.password ?? ''; if (typeof v !== 'string' || v.length > 200 || /[\r\n\0]/.test(v)) throw 'This password cannot be used.'; return v },
+    host: () => { const s = text(body.host ?? '', 253).toLowerCase(); if (!/^(?=.*[a-z])[a-z\d]([a-z\d-]*[a-z\d])?(\.[a-z\d]([a-z\d-]*[a-z\d])?)*$/.test(s)) throw 'Write the name of the server, like smtp.hostinger.com.'; return s },
+    port: () => whole(body.port, 1, 65535, 'Write the port as a number. It is 465 or 587.'),
+  })
+}
+export const mailTo = (body) => collect({ to: () => mailbox(object(body).to) }).to
 const KEY = /^[\w-]{16,64}$/
 const someone = (v, max) => { const s = text(v ?? '', max); if (!/[\p{L}\p{N}]/u.test(s)) throw 'Write your name.'; return s }
 const EMAIL = /^[\w.!#$%&'*+/=?^`{|}~-]{1,64}@(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)+[a-z][a-z\d-]{0,61}[a-z\d]$/i

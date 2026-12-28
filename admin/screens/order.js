@@ -33,7 +33,7 @@ function piece(l, on) {
 
 export async function orderScreen({ id }) {
   let [o] = await Promise.all([api('GET', `/orders/${id}`), shop.settings ? null : load('settings'), shop.products ? null : load('products')])
-  const top = h('div', { class: 'order-top' }), stage = h('div', { class: 'order-stage' }), who = h('section', { class: 'order-who' }), what = h('section', { class: 'order-what' }), cost = h('section', { class: 'order-cost' }), past = h('details', { class: 'more order-past' }), bar = h('div', { class: 'save-bar order-bar' })
+  const top = h('div', { class: 'order-top' }), stage = h('div', { class: 'order-stage' }), who = h('section', { class: 'order-who' }), them = h('section', { class: 'order-them' }), what = h('section', { class: 'order-what' }), cost = h('section', { class: 'order-cost' }), past = h('details', { class: 'more order-past' }), bar = h('div', { class: 'save-bar order-bar' })
   const living = new Set((shop.products || []).map((p) => p.id))
 
   const change = async (body, said, undo) => {
@@ -43,6 +43,14 @@ export async function orderScreen({ id }) {
     if (was.state !== o.state) news(null)
     toast(said, undo && { label: T.common.undo, action: () => change(undo, T.common.undone) })
   }
+  /** Looks a few times what became of an email that is just going out. */
+  let looking
+  function watch(times = 6) {
+    clearTimeout(looking)
+    if (o.mail?.state !== 'waiting' || !times) return
+    looking = setTimeout(async () => { const x = await api('GET', `/orders/${o.number}`).catch(() => null); if (x) { const news = x.mail?.state !== o.mail.state || x.mail?.why !== o.mail.why; o = { ...o, mail: x.mail }; if (news) paint() } watch(times - 1) }, 2500)
+  }
+  async function mailAgain() { try { o = await api('POST', `/orders/${o.number}/mail`); paint(); toast(O.isSending); watch() } catch (e) { failed(e) } }
   const to = (state) => change({ state }, O.said[state], { state: o.state })
   async function more(near) {
     const i = STEPS.indexOf(o.state), off = o.state === 'cancelled'
@@ -81,6 +89,13 @@ export async function orderScreen({ id }) {
         o.address && h('div', { class: 'who-address' }, h('p', { dir: 'auto' }, o.address), h('button', { class: 'round', type: 'button', 'aria-label': O.copyAddress, onclick: () => navigator.clipboard.writeText(o.address).then(() => toast(O.copied), failed) }, icon('copy', 20))),
       ] : h('p', { class: 'hint' }, O.noCustomer),
       o.note && h('div', { class: 'who-says' }, h('h3', {}, O.says), h('p', { dir: 'auto' }, o.note)))
+    // The link they follow it with, and what became of the email.
+    them.hidden = own || (!o.link && !o.mail?.at)
+    const m = o.mail
+    fill(them, h('h2', {}, O.forThem),
+      o.link && [h('button', { class: 'btn is-quiet', type: 'button', onclick: () => navigator.clipboard.writeText(o.link).then(() => toast(O.linkCopied), failed) }, icon('link', 20), O.copyLink), h('p', { class: 'hint' }, O.linkHint)],
+      m && h('div', { class: `them-mail${m.state === 'failed' ? ' is-wrong' : ''}` }, h('p', { role: 'status' }, icon(m.state === 'sent' ? 'check' : m.state === 'failed' ? 'alert' : m.state === 'waiting' ? 'clock' : 'mail', 20), h('span', {}, m.state === 'sent' ? O.mail.sent(whenText(m.at)) : O.mail[m.state], m.why && ` ${m.why}`)),
+        m.state === 'off' ? h('a', { class: 'link', href: '#/email' }, O.setUp) : m.again && h('button', { class: 'link', type: 'button', onclick: () => mailAgain() }, m.state === 'none' ? O.sendNow : O.sendAgain)))
     const open = ['new', 'making'].includes(o.state), short = open ? o.short || [] : []
     fill(what, h('h2', {}, open && !own ? O.pieces : O.piecesSold),
       short.length > 0 && h('div', { class: 'note is-short' }, h('div', {}, h('b', {}, icon('alert', 20), O.short), h('ul', {}, short.map((p) => h('li', {}, h('span', { dir: 'auto' }, [partName(p), p.colourName].filter(Boolean).join(', ')), h('span', {}, O.missing(p.count)))))), h('a', { class: 'link', href: '#/stock?tab=parts&only=out' }, O.stock)),
@@ -113,7 +128,7 @@ export async function orderScreen({ id }) {
   addEventListener('online', online)
   const mine = h('section', { class: 'order-note' }, h('div', { class: 'label-line' }, h('label', { for: nid }, O.note), state), note, h('p', { class: 'hint', id: `${nid}-h` }, O.noteHint))
 
-  paint()
-  const node = h('div', { class: 'order' }, h('div', { class: 'order-head' }, top, stage), h('div', { class: 'order-side' }, who, cost, mine, past), what, bar)
-  return { title: O.title(o.number), node, back: '#/orders', backText: T.nav.orders, form: true, leave: () => { keep(); removeEventListener('online', online) } }
+  paint(); watch()
+  const node = h('div', { class: 'order' }, h('div', { class: 'order-head' }, top, stage), h('div', { class: 'order-side' }, who, them, cost, mine, past), what, bar)
+  return { title: O.title(o.number), node, back: '#/orders', backText: T.nav.orders, form: true, leave: () => { clearTimeout(looking); keep(); removeEventListener('online', online) } }
 }

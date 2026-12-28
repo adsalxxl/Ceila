@@ -18,7 +18,7 @@ export const ORDERS = { each: 30, holding: 5, all: 500 }
 const ROBOT = /bot|crawl|spider|slurp|preview|externalhit|headless|lighthouse|monitor|scan|curl|wget|python|java\/|go-http|node|axios|okhttp/i
 const wait = (minutes) => `That was a lot at once. Wait ${minutes === 1 ? 'a minute' : `${minutes} minutes`} and try again.`
 
-export async function shopApi(app, { shop, sessions, trustCf, follow, changed }) {
+export async function shopApi(app, { shop, mail, sessions, trustCf, follow, changed }) {
   const limit = Object.fromEntries(Object.entries(LIMITS).map(([k, l]) => [k, tries({ ...l, says: wait })]))
   // Who ordered how much today is only kept in memory, by address, and gone with the day.
   let day = '', senders = new Map(), guessed = new Map()
@@ -70,6 +70,7 @@ export async function shopApi(app, { shop, sessions, trustCf, follow, changed })
     const placed = shop.placeOrder(order, { hold: shop.openOf(mine) < ORDERS.holding, useCoupon: couponFor(names) })
     senders.set(names[0], [...mine, placed.number])
     changed()
+    mail.work() // in the background: the answer does not wait for it
     return reply.code(201).send(placed)
   })
 

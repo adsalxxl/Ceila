@@ -17,11 +17,11 @@ const ready = (async () => {
 
 /** change(call, { send, sql }) prepares the shop through the API: call(method, path, body) gives the answer or throws; send(path, body, address)
     is a shopper at that address; sql(text, ...values) writes past days into the database, which no call can. */
-export async function serve(change, { port = 0 } = {}) {
+export async function serve(change, { port = 0, ...more } = {}) {
   await ready
   const dir = mkdtempSync(join(work, 'shop-'))
   cpSync(stocked, dir, { recursive: true })
-  const app = await buildApp({ dir, dist, owner, trustCf: true }), base = await app.listen({ port, host: '127.0.0.1' })
+  const app = await buildApp({ dir, dist, owner, trustCf: true, ...more }), base = await app.listen({ port, host: '127.0.0.1' })
   let cookie = ''
   const call = async (method, path, body) => {
     const r = await fetch(`${base}/api/admin${path}`, { method, headers: { origin: base, 'content-type': 'application/json', cookie }, body: body && JSON.stringify(body) })
