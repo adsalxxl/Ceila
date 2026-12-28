@@ -14,12 +14,13 @@ const opt = (name) => { const i = args.indexOf(name); return i < 0 ? null : args
 const outDir = opt('--out') || mkdtempSync(join(tmpdir(), 'pages-')), only = opt('--only')
 let base = args.find((a) => a.startsWith('http')), servers = []
 // Without an address: a server of its own, and more shops the owner could have made (with an address only the first part runs).
-let shops = {}, albumOf
+let shops = {}, albumOf, busyCall
 if (!base) {
   const { serve } = await import('./serve.mjs'), { SHOPS } = await import('./shops.mjs')
   const [first, ...others] = await Promise.all([serve(), ...Object.values(SHOPS).map((s) => serve(s))])
   servers = [first, ...others]
   base = first.base
+  busyCall = others[Object.keys(SHOPS).indexOf('busy')].call
   albumOf = others[Object.keys(SHOPS).indexOf('album')]
   shops = Object.fromEntries(Object.keys(SHOPS).map((k, i) => [k, others[i].base]))
 }
@@ -420,6 +421,20 @@ async function busy({ page, width, go, expect, bag, sums, shown, shot, at, fail 
   await page.click('.order [type=submit]'); await page.waitForSelector('.done', { timeout: 6000 }); await page.waitForTimeout(300); at('busy sent'); await look(); await shot('busy-sent')
   expect(/CE-[A-Z0-9]{4}/.test(await text('.done-tag')) && /wa\.me/.test(await page.getAttribute('.done-chat', 'href')), 'no number, or no way to write')
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ceila.bag')).every((l) => l.slug === 'cherry-mug')), 'the bag is not empty after the order')
+
+  // Her link: on the thank-you view, in the bag until the order has ended, and the page behind it, with and without scripts
+  const link = await page.inputValue('#done-link'), path = new URL(link).pathname; expect(/^https:\/\/ceila\.saltimedia\.com\/order\/[\w-]{32}$/.test(link), `the link is ${link}`)
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']); await page.click('[data-copy-link]'); await page.waitForFunction(() => document.querySelector('[data-copy-link]').textContent === 'Copied')
+  const asked = []; page.on('request', (r) => { if (/\/seen$/.test(r.url())) asked.push(r.url()) })
+  await go('busy', path, 'order'); at('busy order'); await look(); await shot('busy-order')
+  expect(await text('.thread .is-now') === 'Received' && await page.locator('.track-line').count() === 2 && !/ليلى|layla@|7700 900111|1 Example Street\b(?!\nLondon)/.test(await page.locator('.track').innerText()), 'the page of the order is not right, or says too much')
+  expect(asked.length === 0 && await page.locator('[data-popup]').count() === 0, 'the page of an order is counted, or a card lies over it')
+  const noScript = await page.context().browser().newContext({ javaScriptEnabled: false, viewport: page.viewportSize() }), bare = await noScript.newPage(); await bare.goto(new URL(path, page.url()).href)
+  expect(await bare.locator('.track-line').count() === 2 && await bare.locator('.thread .is-now').textContent() === 'Received', 'the page of the order needs scripts'); await noScript.close()
+  await bag(); expect(/^Follow your order CE-/.test(await text('.bag-follow .link')) && await page.getAttribute('.bag-follow .link', 'href') === path, 'the bag does not keep the link'); await look(); await shot('busy-follow')
+  await busyCall('PATCH', `/orders/${(await text('.bag-follow .link')).slice(-7)}`, { state: 'done' })
+  await go('busy', path, 'order-done'); at('busy order done'); await look(); await shot('busy-order-done'); expect(await text('.track h1') === 'This order is complete' && !/CE-|\$/.test(await page.locator('.track').innerText()), 'an order that is complete still says something')
+  await bag(); await page.waitForFunction(() => !document.querySelector('.bag-follow'), null, { timeout: 4000 }).catch(() => fail('the link stays in the bag after the order is complete'))
 }
 async function arabic({ page, go, expect, bag, shot, fail }) {
   // Arabic and mixed words: her words turn, the card and the price do not; the letters have their own faces, and room

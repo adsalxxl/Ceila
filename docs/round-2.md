@@ -1,5 +1,7 @@
 # Round 2: sales, orders, stock, coupons, news, numbers
 
+Email and phone of the customer, the link to an order and emails: docs/orders-mail.md, which counts where the two differ.
+
 The owner's twelve points of 2026-12-27, and how we build them. `docs/backend.md` stays the contract for what exists; this file adds to it.
 The live shop already holds the owner's own products: every change of the database is a migration that keeps them, tried on a copy with data.
 Still not in this round: online payment, customer accounts.

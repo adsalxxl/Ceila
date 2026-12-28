@@ -9,6 +9,7 @@ import sharp from 'sharp'
 import { serve } from './serve.mjs'
 import { SHOPS } from './shops.mjs'
 import { SOUND } from './sound.mjs'
+import { MAILBOX, mailServer } from '../test/smtp.js'
 
 const args = process.argv.slice(2), opt = (n) => { const i = args.indexOf(n); return i < 0 ? null : args[i + 1] }
 const only = opt('--only'), onlyPart = opt('--part'), out = opt('--out') || mkdtempSync(join(tmpdir(), 'work-'))
@@ -16,9 +17,9 @@ mkdirSync(out, { recursive: true })
 const started = Date.now(), wrong = []
 const PHOTO = { name: 'news.jpg', mimeType: 'image/jpeg', buffer: await sharp({ create: { width: 900, height: 600, channels: 3, background: '#e9b3bd' } }).jpeg().toBuffer() }
 
-async function open(name, size, shopOf) {
+async function open(name, size, shopOf, more) {
   const [width, height] = size.split('x').map(Number), phone = width < 700
-  const s = await serve(shopOf), browser = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--no-sandbox'] })
+  const s = await serve(shopOf, more), browser = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--no-sandbox'] })
   const context = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce' })
   context.setDefaultTimeout(5000)
   const page = await context.newPage(), t = { ...s, phone, page, context, step: 'start' }
@@ -43,6 +44,40 @@ async function open(name, size, shopOf) {
 const product = async (t, name) => (await t.call('GET', '/products')).products.find((p) => p.name === name)
 
 const WORK = {
+  /** The mailbox, against a mail server on this machine; what the order says about its email; the link of the customer. */
+  async email(t) {
+    const { $, press, label, text, said, is, yes, part, page, call, send, sound, go, quiet, save, post, base } = t
+    const on = $('.is-switch input'), test = async (to = 'me@example.com') => { await label('Send it to').fill(to); await press('Send a test email') }, note = () => $('.form-note')
+    const order = async (name, email) => { const lines = [{ slug: 'cherry-earrings', qty: 1 }], { total } = await send('/check', { lines }, '203.0.113.9'); return send('/orders', { lines, name, email, phone: '+963 933 111 222', address: 'x street', note: '', total, key: `an-order-about-email-${name}` }, '203.0.113.9') }
+    const look = async ({ number }) => { await go('#/email', '.is-switch'); await go(`#/orders/${number}`, '.order-them h2') }
+    await part('an order before email is set up', async () => {
+      const o = await order('Before', 'before@example.com'); await look(o); await text('Email is not set up.'); await sound()
+      await yes((await page.getByRole('link', { name: 'Write an email to before@example.com' }).getAttribute('href')).startsWith('mailto:before@example.com?subject='), 'tap the address to write'); await text('+963 933 111 222')
+      await page.context().grantPermissions(['clipboard-read', 'clipboard-write']); await press('Copy tracking link'); await said('The link is copied'); await is(await page.evaluate(() => navigator.clipboard.readText()), o.link, 'the link')
+      await $('.order-them').getByRole('link', { name: 'Set up email' }).click(); await $('.is-switch').waitFor()
+    })
+    await part('the switch waits for a test', async () => {
+      await is([await on.isDisabled(), await label('Server').inputValue(), await label('Port').inputValue(), await label('Sender').inputValue()], [true, 'smtp.hostinger.com', '465', 'Ceila'], 'as it starts'); await sound()
+      await test('nobody'); await text('Type the password of this mailbox.'); await is(await page.evaluate(() => document.activeElement.type), 'email', 'the first mistake has the focus')
+      await label('Email address').fill(MAILBOX.address); await label('Password of the mailbox').fill('not this one'); await label('Server').fill(MAILBOX.host); await label('Port').fill(String(post.port).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]))
+      await test(); await note().filter({ hasText: 'does not accept this address with this password' }).waitFor(); await yes(await on.isDisabled(), 'a failed test switches nothing free'); await sound()
+      await page.waitForTimeout(350); await yes(!(await page.evaluate(() => JSON.stringify(localStorage))).includes('not this one'), 'the password is kept on the device')
+      await label('Password of the mailbox').fill(MAILBOX.password); await test(); await note().filter({ hasText: 'It went out to me@example.com.' }).waitFor(); await is(post.inbox.length, 1, 'one test email'); await sound()
+      await on.check(); await save(); await said('New orders are sent by email'); await is([await label('Password of the mailbox').inputValue(), await on.isChecked()], ['', true], 'saved, and the password is gone from the page')
+      await label('Port').fill('587'); await is([await on.isChecked(), await on.isDisabled()], [false, true], 'another port needs another test'); await press('Undo changes'); await is(await on.isChecked(), true, 'undone')
+      await page.reload(); await $('.is-switch').waitFor(); await is([await on.isChecked(), await label('Password of the mailbox').inputValue()], [true, ''], 'after a reload')
+    })
+    await part('what became of an email', async () => {
+      const o = await order('After', 'after@example.com'); await look(o); await text('The email went out:'); await is(post.inbox.at(-1).to, ['after@example.com'], 'to her'); await sound()
+      post.say = { rcpt: '550 no' }; await quiet(); await press('Send again'); await text('The email did not go out. The mail server refuses to send to this address.'); await sound(); post.say = {}
+      await press('Send again'); await text('The email went out:'); await is(post.inbox.length, 3, 'three emails')
+      await quiet(); await $('.order-bar .bar-more').click(); await page.locator('dialog.menu').getByText('It is done', { exact: true }).click(); await said('It is done'); await is(await page.getByRole('button', { name: 'Copy tracking link' }).count() + await page.getByRole('button', { name: 'Send again' }).count(), 0, 'the link has ended')
+      const store = await t.context.newPage(); await store.goto(base + new URL(o.link).pathname); await is(await store.locator('h1').textContent(), 'This order is complete', 'her page'); await store.close(); await page.bringToFront()
+    })
+    await part('taking the mailbox away', async () => {
+      await go('#/email', '.is-switch'); await press('Remove this mailbox'); await press('Remove it'); await said('The mailbox is removed'); await page.waitForFunction(() => document.querySelector('.is-switch input').disabled); await is((await call('GET', '/mail')).hasPassword, false, 'gone')
+    })
+  },
   async orders(t) {
     const { $, press, label, text, said, is, yes, part, page, call, sound, go, quiet } = t
     const row = (n) => $('.row').filter({ hasText: n }).first(), one = async (n) => { await go('#/orders', '.is-orders .row'); await row(n).locator('.row-name').click(); await $('.order-line').first().waitFor() }
@@ -184,7 +219,7 @@ const WORK = {
   },
 }
 
-const SCREENS = [['#/orders', '.list-screen'], ['#/orders/new', '.sold'], ['ORDER', '.order-line'], ['#/products', '.list-screen'], ['PRODUCT', 'form'], ['#/stock', '.list-screen'], ['#/stock?tab=parts', '.cell'], ['#/numbers', '.numbers, .is-numbers'], ['#/more', '.places'], ['#/news', '.list-screen'], ['#/news/new', '.kinds'], ['#/coupons', '.list-screen'], ['#/coupons/new', '.save-bar'], ['#/home', '.home-add, .lines, .line-none'], ['#/shop', 'form'], ['#/tags', 'input'], ['#/beads', 'form']]
+const SCREENS = [['#/orders', '.list-screen'], ['#/orders/new', '.sold'], ['ORDER', '.order-line'], ['#/products', '.list-screen'], ['PRODUCT', 'form'], ['#/stock', '.list-screen'], ['#/stock?tab=parts', '.cell'], ['#/numbers', '.numbers, .is-numbers'], ['#/more', '.places'], ['#/news', '.list-screen'], ['#/news/new', '.kinds'], ['#/coupons', '.list-screen'], ['#/coupons/new', '.save-bar'], ['#/home', '.home-add, .lines, .line-none'], ['#/email', '.is-switch'], ['#/shop', 'form'], ['#/email', '.is-switch'], ['#/tags', 'input'], ['#/beads', 'form']]
 async function widths(name, t) {
   await t.$('.list-screen').first().waitFor()
   const { orders } = await t.call('GET', '/orders'), { products } = await t.call('GET', '/products')
@@ -203,8 +238,8 @@ const jobs = []
 for (const size of ['390x844', '1440x900']) if (!only || only === size) for (const [name, f] of Object.entries(WORK)) if (!onlyPart || onlyPart === name) jobs.push([name, size, SHOPS.busy, f])
 if (!only) for (const [name, shop] of [['busy', SHOPS.busy], ['arabic', arabic], ['empty', SHOPS.empty]]) if (!onlyPart || onlyPart === 'widths') jobs.push([name, '1440x800', shop, (t) => widths(name, t)])
 await Promise.all(jobs.map(async ([name, size, shop, f]) => {
-  let t
-  try { t = await open(name, size, shop); await f(t) } catch (e) { wrong.push(`${name} ${size}: ${e.message.split('\n')[0]}`) } finally { await t?.done() }
+  let t, post
+  try { post = name === 'email' && await mailServer(); t = await open(name, size, shop, post ? { mailServer: { tls: post.tls, direct: [] } } : {}); t.post = post; await f(t) } catch (e) { wrong.push(`${name} ${size}: ${e.message.split('\n')[0]}`) } finally { await t?.done(); if (post) await post.close() }
 }))
 const said = [...new Set(wrong)]
 const seconds = Math.round((Date.now() - started) / 1000)

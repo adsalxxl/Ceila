@@ -66,6 +66,7 @@
 .who-mail bdi { min-inline-size: 0; overflow-wrap: anywhere; }
 .who-address { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); margin-block-start: var(--sp-3); }
 .who-address p, .who-says p { white-space: pre-line; overflow-wrap: anywhere; min-inline-size: 0; }
+.part.is-switch { grid-template-columns: minmax(0, 1fr); }
 .form-note.is-good { display: flex; gap: var(--sp-2); align-items: flex-start; color: var(--success); font-weight: var(--w-strong); }
 .order-them .hint { margin-block-start: var(--sp-1); }
 .them-mail { margin-block-start: var(--sp-3); }

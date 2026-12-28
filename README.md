@@ -20,6 +20,7 @@ node scripts/shops.mjs busy 8090                          # a shop with invented
 | `DATA_DIR` | Database, photos, backups. `./.data`, in the container `/data`. |
 | `PORT` | `8080`, in the container 80. |
 | `TRUST_CF=1` | Behind Cloudflare: the limit on sign-in tries goes by the visitor's own address. Only when nobody can reach the server past Cloudflare. |
+| `SITE_URL` | Where the shop lives, for the links customers get. By default `https://ceila.saltimedia.com`. |
 | `NODE_ENV=production` | Set in the container. The session cookie then works over https only. |
 
 An empty database is filled once with the first stock (`src/data/products.json` and its photographs), never again.
@@ -39,6 +40,11 @@ volume, then runs as `node`.
 - Back to the program before an update of the database: it does not open the newer file ("from a newer version of the program"). Stop the container, copy
   `/data/backups/before-update-<n>.db` over `/data/ceila.db`, delete the `-wal` and `-shm` files, start the older program. What was saved since the update is not in it.
   Before update 3 (round 2) it is `before-update-3.db`. Tried with the program of round 1.
+- **Back to `main` from here** (email of the customer, link to the order, emails): start the program of `main` on the same volume, nothing else. The database
+  only got additions and `main` opens it as it is; no copy has to be put back and no order is lost. `main` does not show email, link or
+  emails, sends nothing, and shows the 404 page for links customers already have. Coming back here, all of it is there again, and orders taken
+  in between get a link. Tried in `test/back-to-main.test.js`. The copy `/data/backups/before-additions-<time>.db` is only for the case that something is broken; it holds customers’ details and stays until somebody deletes it.
+- The mailbox with its password is `/data/mail.json`, for the program alone and in no backup. Lost: type it again under More, Email.
 - Names, phones and addresses of customers are in the copies too: "Remove details" reaches a nightly copy only when that copy is replaced, after 14 days.
 - Password lost: `npm run set-password` in the container's terminal. It asks for a new one, signs out every device and forgets it.
 
