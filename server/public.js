@@ -2,6 +2,7 @@
 import { originOf } from './api.js'
 import { addressOf, tries } from './auth.js'
 import * as check from './check.js'
+import { countryFor } from './phone.js'
 import { Problem } from './problem.js'
 
 const MINUTE = 60e3, HOUR = 60 * MINUTE
@@ -48,6 +49,13 @@ export async function shopApi(app, { shop, sessions, trustCf, changed }) {
     limit.check.take(names)
     const { lines, coupon } = check.bag(req.body)
     return shop.quote(lines, coupon, couponFor(names))
+  })
+
+  /** Which country the phone field starts with. Its own small answer, because the pages are the same for everybody. */
+  app.post('/country', small, async (req) => {
+    limit.seen.take(from(req))
+    const { contact } = shop.settings()
+    return { country: countryFor(trustCf ? req.headers['cf-ipcountry'] : undefined, [contact.phone, contact.whatsapp]) }
   })
 
   app.post('/orders', small, async (req, reply) => {

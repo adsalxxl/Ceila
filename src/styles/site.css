@@ -159,7 +159,7 @@ dialog .qty button:hover { background: var(--shade); }
 /* The order form */
 .order-in { flex: 1 1 10rem; min-block-size: 10rem; overflow-y: auto; display: grid; align-content: start; gap: var(--sp-3); margin-inline: -0.5rem; padding: 0 var(--sp-2) var(--sp-3); }
 .order-back { justify-self: start; }
-.order input[name='phone'] { text-align: left; }
+.order input[dir='ltr'] { text-align: left; }
 .order-trap { position: absolute; inset-inline-start: -200vw; inline-size: 1px; block-size: 1px; overflow: hidden; }
 .order-says { white-space: pre-line; }
 /* On a low screen the whole bag scrolls, and only the button stays */

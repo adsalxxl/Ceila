@@ -19,14 +19,14 @@ const root = resolve(import.meta.dirname, '..')
 const KEEP = 'public, max-age=31536000, immutable'
 const ADMIN_POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
 
-export async function buildApp({ dir, dist = join(root, 'dist'), owner = {}, secure = false, trustCf = false, log = false }) {
+export async function buildApp({ dir, dist = join(root, 'dist'), owner = {}, secure = false, trustCf = false, log = false, site }) {
   const app = Fastify({ logger: log && { level: 'warn', ...(log.stream ? { stream: log.stream } : {}) }, genReqId: () => randomUUID(), bodyLimit: 256 * 1024, forceCloseConnections: 'idle', routerOptions: { maxParamLength: 200 } })
   const db = openDb(dir)
   app.addHook('onClose', async () => db.close())
   await seed(db, dir, join(dist, 'studio/products'))
   await freshPictures(db, dir, join(dist, 'studio/products'))
   await firstOwner(db, owner, app.log)
-  const shop = openShop(db, dir), store = openStore(shop, dist)
+  const shop = openShop(db, dir, { site }), store = openStore(shop, dist)
 
   // Looked at every hour. Clearing up comes first: it may make the room the backup needs. Neither stops the other.
   const housekeeping = async () => {

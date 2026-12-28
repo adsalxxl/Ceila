@@ -61,6 +61,9 @@
 @media screen and (max-width: 899.9px) { .order-side { display: contents; } .order-what { order: 1; } .order-cost, .order-note, .order-past { order: 2; } .order > .save-bar { order: 3; } }
 .who-phone { font-size: var(--t-large); font-variant-numeric: tabular-nums; margin-block-end: var(--sp-2); }
 .who-do { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); max-inline-size: 24rem; }
+.who-mail { margin-block-start: var(--sp-2); }
+.who-mail .link { max-inline-size: 100%; }
+.who-mail bdi { min-inline-size: 0; overflow-wrap: anywhere; }
 .who-address { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); margin-block-start: var(--sp-3); }
 .who-address p, .who-says p { white-space: pre-line; overflow-wrap: anywhere; min-inline-size: 0; }
 .who-says { margin-block-start: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-3); background: var(--sunken); }

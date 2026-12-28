@@ -127,7 +127,7 @@ export const SHOPS = {
     ]
     for (const [n, [name, phone, address, note, lines, coupon, ago, state]] of people.entries()) {
       const from = `198.51.100.${n + 1}`, { total } = await send('/check', { lines, coupon }, from)
-      const { number } = await send('/orders', { lines, coupon, name, phone, address, note, total, key: `an-order-for-the-checks-${n}` }, from)
+      const { number } = await send('/orders', { lines, coupon, name, email: `shopper.${n + 1}@example.com`, phone, address, note, total, key: `an-order-for-the-checks-${n}` }, from)
       if (state) await call('PATCH', `/orders/${number}`, { state, ...(state === 'done' || state === 'sent' ? { paid: true } : {}), ...(n === 3 ? { ownNote: 'Star beads are on their way' } : {}) })
       if (ago) sql('UPDATE orders SET day = ?, at = ? WHERE number = ?', day(-ago), `${day(-ago)}T1${n % 10}:24:00.000Z`, number)
     }

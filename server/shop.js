@@ -25,12 +25,14 @@ const SETTINGS = {
   orders: { open: false, says: '' },
 }
 const ZONE = 'Asia/Damascus'
+export const SITE = 'https://ceila.saltimedia.com'
 /** The tag that looks after itself: on every visible product while its sale runs. */
 export const ON_SALE = { id: 'on-sale', name: 'On sale' }
 const reserved = (name) => keyOf(name).replace(/[^\p{L}\p{N}]/gu, '') === 'onsale'
 export const HOME = { featured: 12, ready: 6 }
 
-export function shop(db, dir) {
+/** site: where the shop lives, for links that leave it. */
+export function shop(db, dir, { site = SITE } = {}) {
   const all = (sql, ...v) => db.prepare(sql).all(...v)
   const one = (sql, ...v) => db.prepare(sql).get(...v)
   const run = (sql, ...v) => db.prepare(sql).run(...v)
@@ -153,7 +155,7 @@ export function shop(db, dir) {
   })
   const keep = (key, value) => run('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value', key, JSON.stringify(value))
 
-  const kit = { db, all, one, run, out, today, costs, prices, settings, photoOut, field }
+  const kit = { db, all, one, run, out, today, costs, prices, settings, photoOut, field, site }
   const trade = { ...stock(kit) }
   Object.assign(trade, promo(kit), numbers(kit))
   Object.assign(trade, orders({ ...kit, ...trade }))

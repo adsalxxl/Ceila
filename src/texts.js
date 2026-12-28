@@ -151,7 +151,7 @@ export const T = {
     back: 'Back to the bag',
     send: 'Send order',
     sending: 'Sending',
-    form: { title: 'Your order', name: 'Your name', phone: 'Phone', address: 'Address', note: 'Anything we should know?', optional: '(optional)', phoneHint: 'With the country code, such as +44.', addressHint: 'Street and number, town, country.', needName: 'Tell us your name.', needPhone: 'We need a number to reach you.', needAddress: 'Where shall it go?' },
+    form: { title: 'Your order', name: 'Your name', email: 'Email', phone: 'Phone', country: 'Country of this number', countryNone: 'Country', address: 'Address', note: 'Anything we should know?', optional: '(optional)', phoneHint: 'So that we can reach you about your order.', addressHint: 'Street and number, town, country.', needName: 'Tell us your name.', needEmail: 'We need your email address.', wrongEmail: 'Write an email address like name@example.com.', needPhone: 'We need a number to reach you.', needCountry: 'Choose the country of this number.', wrongPhone: 'This number does not look complete. Look at it once more, and at its country.', needAddress: 'Where shall it go?' },
     news: {
       gone: (name) => `${name} is no longer in the shop.`,
       soldOut: (name) => `${name} has just sold out. It is not counted any more.`,
@@ -159,7 +159,8 @@ export const T = {
       price: (name, a, b) => `${name} was ${a}, now it is ${b}.`,
       changed: 'Something in your bag has changed. Look it over once more, then send your order.',
     },
-    done: { title: 'Order sent', thanks: (name) => `Thank you, ${name}.`, number: 'Order', here: 'We have your order.', next: 'We have your order and get in touch with you to arrange payment and delivery.', keep: 'Keep the number, in case you want to ask about it.', chat: 'Write to us about it', chatOn: 'Write to us about it on WhatsApp', on: 'Keep looking around' },
+    done: { title: 'Order sent', thanks: (name) => `Thank you, ${name}.`, number: 'Order', here: 'We have your order.', next: 'We have your order and get in touch with you to arrange payment and delivery.', keep: 'Keep this link. It shows you how far your order is, until it is done.', keepNumber: 'Keep the number, in case you want to ask about it.', follow: 'Follow your order', copy: 'Copy the link', copied: 'Copied', chat: 'Write to us about it', chatOn: 'Write to us about it on WhatsApp', on: 'Keep looking around' },
+    follow: (n) => `Follow your order ${n}`,
     open: (n) => (n === 0 ? 'Bag, empty' : n === 1 ? 'Bag, 1 piece' : `Bag, ${n} pieces`),
     full: 'This browser cannot store the bag. It will be empty after a reload.',
   },

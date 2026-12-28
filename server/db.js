@@ -85,6 +85,38 @@ const MIGRATIONS = [`
   ) WHERE key = 'social';
 `]
 
+// What came after version 4 is only ever added, and user_version stays at 4: the program of `main` refuses a database with a higher number,
+// and going back to it has to stay possible (README.md). So: new columns with a default, new tables, new indexes, and nothing else. Each
+// is added only where it is missing, so this can run at every start. The older program does not know these columns and fills in none.
+const COLUMNS = { orders: { email: "TEXT NOT NULL DEFAULT ''", track: 'TEXT' } }
+const TABLES = {
+  // Emails about orders: each row is one email, waiting, going out, sent or given up. by_hand: the owner asked for another one.
+  mails: `CREATE TABLE IF NOT EXISTS mails (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE, by_hand INTEGER NOT NULL DEFAULT 0,
+    state TEXT NOT NULL DEFAULT 'waiting', at TEXT NOT NULL, next_at TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0, claimed_at TEXT, sent_at TEXT, sent_to TEXT, why TEXT NOT NULL DEFAULT ''
+  )`,
+}
+// Never two by themselves for one order, whatever the program does.
+const INDEXES = `
+  CREATE UNIQUE INDEX IF NOT EXISTS mails_once ON mails(order_id) WHERE by_hand = 0;
+  CREATE INDEX IF NOT EXISTS mails_of ON mails(order_id);
+  CREATE INDEX IF NOT EXISTS mails_waiting ON mails(state, next_at);
+  CREATE INDEX IF NOT EXISTS orders_track ON orders(substr(track, 1, 8));
+`
+function addWhatIsMissing(db, dir, fresh) {
+  const has = (table) => new Set(db.prepare(`SELECT name FROM pragma_table_info('${table}')`).all().map((r) => r.name))
+  const missing = () => [
+    ...Object.entries(COLUMNS).flatMap(([table, list]) => { const had = has(table); return Object.entries(list).filter(([name]) => !had.has(name)).map(([name, type]) => `ALTER TABLE ${table} ADD COLUMN ${name} ${type}`) }),
+    ...Object.entries(TABLES).filter(([name]) => !has(name).size).map(([, sql]) => sql),
+  ]
+  if (missing().length) {
+    // Under a name of its own: an earlier copy is never written over.
+    if (!fresh) backup(db, dir, `before-additions-${now().replace(/[:.]/g, '-')}`)
+    tx(db, () => { for (const sql of missing()) db.exec(sql) }) // asked again inside: another process may have been quicker
+  }
+  db.exec(INDEXES)
+}
+
 export const now = () => new Date().toISOString()
 export const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString()
 
@@ -109,6 +141,7 @@ export function openDb(dir) {
   if (at > MIGRATIONS.length) throw new Error(`The database is from a newer version of the program (${at}).`)
   if (at && at < MIGRATIONS.length) backup(db, dir, `before-update-${at + 1}`)
   for (let n = at; n < MIGRATIONS.length; n++) tx(db, () => { db.exec(MIGRATIONS[n]); db.exec(`PRAGMA user_version = ${n + 1}`) })
+  addWhatIsMissing(db, dir, !at)
   return db
 }
 

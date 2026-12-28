@@ -76,10 +76,10 @@ export const checkBag = (coupon = '') => ask('/check', { lines: plain(lines), co
 
 const TRY = 'ceila.order'
 let last = read(TRY)
-/** Sends everything that is not sold out: { name, phone, address, note, coupon, total } and `website`, the field nobody sees. Gives { number, whatsapp }
+/** Sends everything that is not sold out: { name, email, phone, country, address, note, coupon, total } and `website`, the field nobody sees. Gives { number, whatsapp, link }
     and takes what was ordered out of the bag. total is the one she saw; when it is not right any more the Error has code 'changed' and the new quote. */
-export async function sendOrder({ name, phone, address, note = '', coupon = '', total, website = '' }) {
-  const sent = counted(), body = { lines: plain(sent), name, phone, address, note, coupon: coupon || undefined, total, website }
+export async function sendOrder({ name, email, phone, country, address, note = '', coupon = '', total, website = '' }) {
+  const sent = counted(), body = { lines: plain(sent), name, email, phone, country: country || undefined, address, note, coupon: coupon || undefined, total, website }
   // The same order twice (a second tap, an answer that was lost) has the same key; anything changed makes it another one.
   // What is kept is a sum of it, not her address.
   const of = String([...JSON.stringify(body)].reduce((h, c) => (Math.imul(h, 31) + c.codePointAt(0)) | 0, 7))
@@ -92,5 +92,8 @@ export async function sendOrder({ name, phone, address, note = '', coupon = '', 
   save()
   return answer
 }
+/** The country her phone number is probably from, or null. */
+export const countryHere = () => ask('/country', {}).then((a) => a.country)
+
 /** Counts this page, and nothing about who looked. */
 export const seen = () => { ask('/seen', { page: location.pathname, first: !document.referrer.startsWith(`${location.origin}/`) }, { keepalive: true }).catch(() => {}) }

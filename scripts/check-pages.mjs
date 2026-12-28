@@ -395,8 +395,23 @@ async function busy({ page, width, go, expect, bag, sums, shown, shot, at, fail 
   await page.fill('#coupon', 'spring10'); await page.keyboard.press('Enter'); await page.waitForSelector('[data-coupon-off]'); await look(); await shot('busy-bag')
   expect((await sums()).join('|') === 'Goods $60|Sale −$6|SPRING10 10% off −$5.40|Shipping $4.50|Total $53.10|Two to four days', `the sums say ${(await sums()).join('|')}`)
   await page.click('[data-order]'); at('busy form'); await page.click('.order [type=submit]'); await page.waitForTimeout(150); await look(); await shot('busy-form')
-  expect(await page.locator('.order [aria-invalid]').count() === 3, 'an empty form is not refused')
-  const typed = { name: 'ليلى مثال', phone: '+44 7700 900111', address: '1 Example Street' }
+  expect(await page.locator('.order [aria-invalid]').count() === 4, 'an empty form is not refused')
+  expect(await page.evaluate(() => document.activeElement.id) === 'order-name' && (await page.$$eval('.order .field-label', (l) => l.map((x) => x.textContent.split(' ')[0]))).join() === 'Your,Email,Phone,Address,Anything', 'the form is not in its order, or the first mistake has no focus')
+  // The phone: where the shop is at first; a number that says its country sets it; what she chose stays
+  const land = () => page.inputValue('.order [name=country]')
+  expect(await page.waitForFunction(() => document.querySelector('.order [name=country]').value === 'GB', null, { timeout: 5000 }).catch(() => null) && await page.locator('.order [name=country] option').count() > 230, `the country starts as "${await land()}"`)
+  await page.fill('#order-phone', '٠٠٩٦٣ ٩٣٣ ١١١'); expect(await land() === 'SY', `00963 is taken for ${await land()}`)
+  await page.fill('#order-email', 'layla@example'); await page.click('.order [type=submit]'); await page.waitForTimeout(100)
+  expect(await page.evaluate(() => ['email', 'phone'].map((k) => document.getElementById(`order-${k}-wrong`).textContent).join('|')) === 'Write an email address like name@example.com.|This number does not look complete. Look at it once more, and at its country.', 'a wrong email or half a number is not said'); await look(); await shot('busy-form-wrong')
+  await page.selectOption('.order [name=country]', 'TR'); expect(await page.inputValue('#order-phone') === '933111', `another country leaves "${await page.inputValue('#order-phone')}"`)
+  await page.fill('#order-phone', '0532 111 22 33'); expect(await land() === 'TR', 'the country she chose does not stay')
+  // The same after a reload, however late the answer about her country comes
+  let late = 0; await page.route('**/api/shop/country', async (r) => { late++; await new Promise((ok) => setTimeout(ok, 400)); await r.fulfill({ json: { country: 'FR' } }) })
+  await page.reload(); await bag(); await page.click('[data-order]'); await page.waitForFunction(() => document.querySelector('.order [name=country]').value); await page.waitForTimeout(600)
+  expect(await land() === 'TR' && await page.inputValue('#order-phone') === '0532 111 22 33', `after a reload the country is ${await land()}`)
+  await page.evaluate(() => sessionStorage.clear()); await page.reload(); await bag(); await page.click('[data-order]'); await page.waitForFunction(() => document.querySelectorAll('.order [name=country] option').length > 1); await page.selectOption('.order [name=country]', 'LB'); await page.waitForTimeout(700)
+  expect(late > 0 && await land() === 'LB', `a late answer changes what she chose to ${await land()}`)
+  const typed = { name: 'ليلى مثال', email: 'layla@example.com', phone: '+44 7700 900111', address: '1 Example Street' }
   for (const [k, v] of Object.entries(typed)) await page.fill(`#order-${k}`, v)
   refused.add(page)
   await page.route('**/api/shop/orders', (r) => r.fulfill({ status: 500, contentType: 'application/json', body: '{}' }), { times: 1 })

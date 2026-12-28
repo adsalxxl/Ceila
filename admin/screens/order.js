@@ -51,7 +51,7 @@ export async function orderScreen({ id }) {
       i > 0 && { id: 'back', icon: 'back', text: O.back[o.state] },
       i >= 0 && i < 2 && { id: 'done', icon: 'check', text: O.straight },
       off && { id: 'again', icon: 'again', text: O.again },
-      (o.phone || o.address || o.name) && { id: 'wipe', icon: 'person', text: O.wipe, danger: true },
+      (o.phone || o.address || o.name || o.email) && { id: 'wipe', icon: 'person', text: O.wipe, danger: true },
       !off && { id: 'cancel', icon: 'bin', text: O.cancel, danger: true },
     ], near)
     if (did === 'print') print()
@@ -72,11 +72,12 @@ export async function orderScreen({ id }) {
     const chat = chatNumber(o.phone, shop.settings.contact.whatsapp || shop.settings.contact.phone)
     const hello = encodeURIComponent(O.hello(o.name, o.number))
     fill(who, h('h2', {}, O.customer),
-      o.name || o.phone || o.address ? [
-        o.phone && h('p', { class: 'who-phone' }, h('bdi', { dir: 'ltr' }, o.phone)),
+      o.name || o.phone || o.address || o.email ? [
+        o.phone && h('p', { class: 'who-phone' }, h('bdi', { dir: 'ltr' }, o.phoneText || o.phone)),
         o.phone && h('div', { class: 'who-do' }, h('a', { class: 'btn is-quiet', href: `tel:${o.phone.replace(/[^\d+]/g, '')}` }, icon('phone', 20), O.call),
           chat && h('a', { class: 'btn is-quiet', href: `https://wa.me/${chat}?text=${hello}`, target: '_blank', rel: 'noopener noreferrer', 'aria-label': O.writeLabel }, icon('whatsapp', 22), O.write)),
         o.phone && !chat && h('p', { class: 'hint' }, O.noCountry),
+        o.email && h('p', { class: 'who-mail' }, h('a', { class: 'link', href: `mailto:${encodeURIComponent(o.email).replace('%40', '@')}?subject=${encodeURIComponent(O.mailSubject(o.number))}`, 'aria-label': O.mailTo(o.email) }, icon('mail', 20), h('bdi', { dir: 'ltr' }, o.email))),
         o.address && h('div', { class: 'who-address' }, h('p', { dir: 'auto' }, o.address), h('button', { class: 'round', type: 'button', 'aria-label': O.copyAddress, onclick: () => navigator.clipboard.writeText(o.address).then(() => toast(O.copied), failed) }, icon('copy', 20))),
       ] : h('p', { class: 'hint' }, O.noCustomer),
       o.note && h('div', { class: 'who-says' }, h('h3', {}, O.says), h('p', { dir: 'auto' }, o.note)))

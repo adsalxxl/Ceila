@@ -25,7 +25,7 @@ test('the bag: old ones still work, prices follow the sale, an order takes its l
   const q = await B.checkBag(); is(q.goods, B.bagTotal()); is(q.total, 139.9)
   assert.ok(!('pic' in calls[0][1].lines[1])); assert.ok(!JSON.stringify(calls[0]).includes('price'))
 
-  const who = { name: 'Layla Example', phone: '0900 000 101', address: '2 Example Street', total: 139.9 }
+  const who = { name: 'Layla Example', email: 'layla@example.com', phone: '0900 000 101', country: 'SY', address: '2 Example Street', total: 139.9 }
   await s.call('PATCH', '/products/1', { sale: null })
   await assert.rejects(B.sendOrder(who), (e) => e.code === 'changed' && e.status === 409 && e.quote.total === 151.9)
   await assert.rejects(B.sendOrder({ ...who, phone: 'x', total: 151.9 }), (e) => !!e.fields.phone)

@@ -55,11 +55,11 @@ test('an order: arrives, takes its stock, keeps what it was', async (t) => {
   const s = await selling(t), photoId = (await s.upload(await picture().jpeg().toBuffer())).body.id
   await s.call('PATCH', '/products/1', { photos: [{ id: photoId }], sale: { kind: 'price', value: 18 } }); await s.count(1, 5)
   await s.call('POST', '/stock', { part: 'pearl:white', count: 100 }); await s.call('POST', '/stock', { part: 'letter:white:L', count: 1 })
-  const r = await s.order([{ ...CHERRY, qty: 2 }, { ...BRACELET, qty: 2 }], { name: ' ليلى  مثال ', phone: '٠٩٠٠ ١٢٣ ٤٥٦', address: 'شارع المثال\nدمشق', note: 'Wrap it' })
-  is(r.status, 201); same(Object.keys(r.body), ['number', 'whatsapp'])
+  const r = await s.order([{ ...CHERRY, qty: 2 }, { ...BRACELET, qty: 2 }], { name: ' ليلى  مثال ', phone: '٠٩٠٠ ١٢٣ ٤٥٦', country: 'SY', address: 'شارع المثال\nدمشق', note: 'Wrap it' })
+  is(r.status, 201); same(Object.keys(r.body), ['number', 'whatsapp', 'link'])
   assert.match(r.body.number, /^CE-[34679CDFGHJKMNPQRTWXY]{4}$/); is(r.body.whatsapp, `https://wa.me/447700900000?text=${encodeURIComponent(`Hello, I have just sent the order ${r.body.number}.`)}`)
   const o = (await s.call('GET', `/orders/${r.body.number.toLowerCase()}`)).body
-  same([o.source, o.state, o.paid, o.held, o.day, o.name, o.phone, o.address, o.note, o.goods, o.shipping, o.total], ['store', 'new', false, true, '2027-03-11', 'ليلى مثال', '0900 123 456', 'شارع المثال\nدمشق', 'Wrap it', 113, 4.5, 117.5])
+  same([o.source, o.state, o.paid, o.held, o.day, o.name, o.phone, o.address, o.note, o.goods, o.shipping, o.total], ['store', 'new', false, true, '2027-03-11', 'ليلى مثال', '+963900123456', 'شارع المثال\nدمشق', 'Wrap it', 113, 4.5, 117.5])
   const [a, b] = o.lines
   same([a.name, a.qty, a.was, a.price, a.sum, a.photo.id, a.design, a.parts], ['Cherry bag charm', 2, 24, 18, 36, photoId, null, []])
   same([b.productId, b.name, b.design, b.base, b.metal, b.letters], [7, 'Name bracelet', BRACELET.design, 'Bracelet', 'Gold-tone', 'LAYLA'])
@@ -164,9 +164,9 @@ test('the list: newest first, by state, found by number, name, phone, piece and 
 
 test('what a shopper may send, in words she understands', async (t) => {
   const s = await selling(t), send = (b, more) => s.ask('/orders', shopper({ lines: [CHERRY], total: 28.5, ...b }), more)
-  const r = await send({ name: ' ', phone: 'call me', address: '', note: 'x'.repeat(501) }); bad(r, 400, 'invalid', 'name'); same(Object.keys(r.body.error.fields).sort(), ['address', 'name', 'note', 'phone'])
+  const r = await send({ name: ' ', email: 'nobody', phone: 'call me', address: '', note: 'x'.repeat(501) }); bad(r, 400, 'invalid', 'name'); same(Object.keys(r.body.error.fields).sort(), ['address', 'email', 'name', 'note', 'phone'])
   for (const phone of ['12345', '1234567890123456', '0900<script>', '']) bad(await send({ phone }), 400, 'invalid', 'phone')
-  for (const phone of ['0900 123 456', '+963 (900) 123-456', '۰۹۰۰۱۲۳۴۵۶']) is((await send({ phone, key: `phone-number-${Math.random()}`.replace('.', '-') }, { from: '192.0.2.50' })).status, 201, phone)
+  for (const phone of ['0900 123 456', '+963 (900) 123-456', '۰۹۰۰۱۲۳۴۵۶']) is((await send({ phone, country: 'SY', key: `phone-number-${Math.random()}`.replace('.', '-') }, { from: '192.0.2.50' })).status, 201, phone)
   for (const lines of [[], 'x', [5], [{ qty: 1 }], [{ slug: 5, qty: 1 }], [{ design: 'nix', qty: 1 }], [{ ...CHERRY, qty: 21 }], [{ ...CHERRY, qty: 0 }], [{ ...CHERRY, qty: 1.5 }], Array(31).fill(CHERRY), [{ design: `bracelet.gold.${'p0'.repeat(200)}`, qty: 1 }]]) { bad(await send({ lines }), 400, 'invalid'); bad(await s.ask('/check', { lines }), 400, 'invalid') }
   for (const b of [{ key: 'short' }, { key: undefined }, { total: '28.5' }, { total: undefined }, { coupon: 'x'.repeat(61) }, { website: 'https://spam.test' }]) bad(await send(b), 400, 'invalid')
   bad(await send({ note: 'x'.repeat(40000) }), 413, 'too_large')
@@ -229,7 +229,7 @@ test('limits on tries, and no way to find a coupon by trying', async (t) => {
 test('customers’ details: nowhere but in the admin, gone when asked and after two years', async (t) => {
   const at = clock(t, '2027-03-10T10:00:00Z')
   const seen = []
-  const s = await selling(t, { log: { stream: { write: (x) => seen.push(x) } } }), secret = { name: 'Zenobia Secretname', phone: '0900 777 888', address: '99 Hidden Street', note: 'Quietly please' }, WORDS = /Zenobia|777 ?888|Hidden Street|Quietly/
+  const s = await selling(t, { log: { stream: { write: (x) => seen.push(x) } } }), secret = { name: 'Zenobia Secretname', email: 'zenobia@example.com', phone: '+963 900 777 888', address: '99 Hidden Street', note: 'Quietly please' }, WORDS = /Zenobia|zenobia|777 ?888|Hidden Street|Quietly/
   const a = (await s.order([CHERRY], secret)).body, b = (await s.order([CHERRY], secret)).body
   await s.call('PATCH', `/orders/${a.number}`, { ownNote: 'Zenobia rang' })
   // Every answer to the public, also failures, and with a database that breaks in the middle

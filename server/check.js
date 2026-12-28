@@ -5,6 +5,7 @@ import { BASES, PIECES } from '../src/lib/pieces.js'
 import { decode } from '../src/lib/design.js'
 import { isDay } from './days.js'
 import { codeOf } from './promo.js'
+import { international, readPhone } from './phone.js'
 
 const MOST = 1e8
 
@@ -305,6 +306,12 @@ export function bag(body) {
 }
 const KEY = /^[\w-]{16,64}$/
 const someone = (v, max) => { const s = text(v ?? '', max); if (!/[\p{L}\p{N}]/u.test(s)) throw 'Write your name.'; return s }
+const EMAIL = /^[\w.!#$%&'*+/=?^`{|}~-]{1,64}@(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)+[a-z][a-z\d-]{0,61}[a-z\d]$/i
+export const mailbox = (v) => {
+  const s = latinDigits(text(v ?? '', 300)).replace(/^mailto:/i, '')
+  if (!EMAIL.test(s) || /^\.|\.\.|\.@/.test(s) || s.length > 254) throw 'Write an email address like name@example.com.'
+  return s
+}
 export function shopperOrder(body) {
   const { lines, coupon } = bag(body)
   // The field nobody sees: only programs fill it in.
@@ -312,7 +319,9 @@ export function shopperOrder(body) {
   if (typeof body.key !== 'string' || !KEY.test(body.key) || typeof body.total !== 'number' || !Number.isFinite(body.total)) throw unreadable()
   const who = collect({
     name: () => someone(body.name, 80),
-    phone: () => { const s = latinDigits(text(body.phone ?? '', 40)), n = s.replace(/\D/g, '').length; if (n < 6 || n > 15 || !/^\+?[\d\s()./-]+$/.test(s)) throw 'Write a phone number we can reach you at.'; return s },
+    // A page from before there was this field sends none at all.
+    email: () => { if (body.email === undefined) throw 'We need your email address too. If you see no field for it, reload the page: what you typed stays.'; return mailbox(body.email) },
+    phone: () => readPhone(latinDigits(text(body.phone ?? '', 40)), body.country),
     address: () => { const s = text(body.address ?? '', 300, { lines: true }); if ([...s].length < 3) throw 'Write where it should go.'; return s },
     note: () => text(body.note ?? '', 500, { lines: true }),
   })
@@ -334,7 +343,7 @@ export function ownOrder(body, today) {
     return got
   })
   const rest = collect({
-    name: () => text(body.name ?? '', 80), phone: () => latinDigits(text(body.phone ?? '', 40)), address: () => text(body.address ?? '', 300, { lines: true }),
+    name: () => text(body.name ?? '', 80), email: () => (text(body.email ?? '', 300) ? mailbox(body.email) : ''), phone: () => international(latinDigits(text(body.phone ?? '', 40))), address: () => text(body.address ?? '', 300, { lines: true }),
     note: () => text(body.note ?? '', 500, { lines: true }), ownNote: () => text(body.ownNote ?? '', 500, { lines: true }),
     day: () => { const d = day(body.day ?? null) || today; if (d > today) throw 'This day is still to come.'; return d },
     state: () => state(body.state ?? 'done'), paid: () => flag(body.paid ?? true),

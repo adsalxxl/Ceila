@@ -4,7 +4,7 @@
 import { T } from '../texts.js'
 import { bySlug, shipping, money, focus, orders } from './catalogue.js'
 import { baseOf, decode, nameOf } from './design.js'
-import { onBag, keyOf, priceOfLine, wasOfLine, soldOut, hear, bagCount, setQty, checkBag, sendOrder, MAX_QTY } from './store.js'
+import { onBag, keyOf, priceOfLine, wasOfLine, soldOut, hear, bagCount, setQty, checkBag, sendOrder, countryHere, MAX_QTY } from './store.js'
 import { flatStrand } from './flat.js'
 import { auto, apart } from './words.js'
 import { priceTag } from './sale.js'
@@ -63,11 +63,21 @@ const couponHtml = () => {
 }
 
 // The three views
-const HINTS = ['phone', 'address'] // these fields have a line of help below them
+// name, type of the input ('': several lines), what the browser may fill in, how long, and what is special about it
+const FORM = [['name', 'text', 'name', 80], ['email', 'email', 'email', 254, ' inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr"'], ['phone', 'tel', 'tel', 40, ' inputmode="tel" dir="ltr"'], ['address', '', 'street-address', 300], ['note', '', 'off', 500]]
+const FIELDS = FORM.map(([k]) => k), HINTS = ['phone', 'address'] // these have a line of help below them
+function fieldHtml([k, type, fill, max, more = ' dir="auto"']) {
+  const all = `class="field" id="order-${k}" name="${k}" maxlength="${max}" autocomplete="${fill}"${more}${k === 'note' ? '' : ' required'} aria-describedby="${HINTS.includes(k) ? `order-${k}-hint ` : ''}order-${k}-wrong"`
+  const input = type ? `<input type="${type}" ${all}>` : `<textarea rows="${k === 'address' ? 3 : 2}" ${all}></textarea>`
+  return `<div class="field-box"><label class="field-label" for="order-${k}">${B.form[k]}${k === 'note' ? ` <small>${B.form.optional}</small>` : ''}</label>${
+    // The list of countries is long: it comes when the form opens (countries below).
+    k === 'phone' ? `<div class="field-join"><span class="select"><select class="field" name="country" aria-label="${B.form.country}" autocomplete="off" aria-describedby="order-phone-wrong"><option value="">${B.form.countryNone}</option></select></span>${input}</div>` : input
+  }${HINTS.includes(k) ? `<p class="hint" id="order-${k}-hint">${B.form[`${k}Hint`]}</p>` : ''}<p class="field-wrong" id="order-${k}-wrong"></p></div>`
+}
 body.innerHTML = `<div class="bag-view" data-view="bag"></div>${orders.open ? `<form class="bag-view order" data-view="order" novalidate hidden>
   <div class="order-in">
     <button type="button" class="link is-light order-back" data-back>${B.back}</button>
-    ${[['name', 'text', 'name', 80], ['phone', 'tel', 'tel', 40], ['address', '', 'street-address', 300], ['note', '', 'off', 500]].map(([k, type, fill, max]) => `<div class="field-box"><label class="field-label" for="order-${k}">${B.form[k]}${k === 'note' ? ` <small>${B.form.optional}</small>` : ''}</label>${type ? `<input class="field" id="order-${k}" name="${k}" type="${type}" maxlength="${max}" autocomplete="${fill}"${k === 'phone' ? ' dir="ltr" inputmode="tel"' : ' dir="auto"'}${k === 'note' ? '' : ' required'} aria-describedby="${HINTS.includes(k) ? `order-${k}-hint ` : ''}order-${k}-wrong">` : `<textarea class="field" id="order-${k}" name="${k}" rows="${k === 'address' ? 3 : 2}" maxlength="${max}" autocomplete="${fill}" dir="auto"${k === 'note' ? '' : ' required'} aria-describedby="${HINTS.includes(k) ? `order-${k}-hint ` : ''}order-${k}-wrong"></textarea>`}${HINTS.includes(k) ? `<p class="hint" id="order-${k}-hint">${B.form[`${k}Hint`]}</p>` : ''}<p class="field-wrong" id="order-${k}-wrong"></p></div>`).join('')}
+    ${FORM.map(fieldHtml).join('')}
     <div class="order-trap" aria-hidden="true"><label for="order-website">Website</label><input id="order-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
     ${orders.says ? `<p class="order-says"${auto(orders.says)}>${esc(orders.says)}</p>` : ''}
     <div class="order-parts" data-form-parts></div>
@@ -156,7 +166,7 @@ const useCoupon = () => {
   checkBag(coupon).then((q) => { take(q); if (q.coupon) { kept.set(coupon); say(`${B.couponOn(q.coupon.code)}. ${q.coupon.says}`) } else { $('#coupon')?.focus(); say(q.couponError || '') } if (q.couponError) coupon = '' }, (e) => { couponSays = e.message; coupon = ''; draw() })
 }
 view.bag.addEventListener('click', (e) => {
-  if (e.target.closest('[data-order]')) { notes = []; go('order'); form.scrollTop = 0; const first = $$('[required]', form).find((f) => !f.value.trim()); if (matchMedia('(pointer: fine)').matches) (first || form.elements.note).focus(); else title.focus?.(); return }
+  if (e.target.closest('[data-order]')) { notes = []; go('order'); countries(); form.scrollTop = 0; const first = $$('[required]', form).find((f) => !f.value.trim()); if (matchMedia('(pointer: fine)').matches) (first || form.elements.note).focus(); else title.focus?.(); return }
   if (e.target.closest('[data-coupon-use]')) return useCoupon()
   if (e.target.closest('[data-coupon-off]')) { coupon = ''; couponSays = ''; kept.set(''); of = ''; quote = null; draw(); $('#coupon')?.focus(); return ask(0) }
   const what = e.target.closest('[data-do]')?.dataset.do
@@ -167,12 +177,34 @@ view.bag.addEventListener('click', (e) => {
 })
 view.bag.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'coupon') { e.preventDefault(); useCoupon() } })
 
+/** Fills the list of countries, and once it is there chooses where she probably is. Called when the form opens. */
+let countries = () => {}
 if (form) {
-  const says = $('[data-order-says]', form), send = $('[type="submit"]', form), field = (k) => form.elements[k], FIELDS = ['name', 'phone', 'address', 'note']
+  const select = form.elements.country
+  let phones = null, asked = null, country = '', chosen = false // chosen: by her, or by a number that says its country
+  /** The list shows the country, whether it was there already or has just come. */
+  const show = () => { if (phones) select.value = country }
+  /** A number that begins with + or 00 says its country itself. */
+  const follow = () => { const c = phones?.countryOf(field('phone').value, country); if (c) { country = c; chosen = true; show() } }
+  countries = () => (asked ??= import('./phone.js').then(async (m) => {
+    phones = m
+    select.insertAdjacentHTML('beforeend', m.countries.map((c) => `<option value="${c.id}">${esc(c.name)} +${c.code}</option>`).join(''))
+    show(); follow()
+    if (chosen) return
+    const here = await countryHere().catch(() => null)
+    // A late answer changes nothing she has touched, nor the list while it is open in front of her.
+    if (here && !chosen && document.activeElement !== select) { country = here; show() }
+  }).catch(() => { asked = null /* the number can still be written with its code; the next opening asks again */ }))
+  const says = $('[data-order-says]', form), send = $('[type="submit"]', form), field = (k) => form.elements[k]
   // What she has typed stays in this tab until the order is sent, also through a reload.
-  try { const d = JSON.parse(draft.get() || '{}'); for (const k of FIELDS) if (typeof d[k] === 'string') field(k).value = d[k] } catch { /* then she starts with an empty form */ }
+  try { const d = JSON.parse(draft.get() || '{}'); for (const k of FIELDS) if (typeof d[k] === 'string') field(k).value = d[k]; if (/^[A-Z]{2}$/.test(d.country)) { country = d.country; chosen = true } } catch { /* then she starts with an empty form */ }
   const wrong = (k, text) => { const f = field(k); $(`#order-${k}-wrong`).textContent = text; if (text) f.setAttribute('aria-invalid', 'true'); else f.removeAttribute('aria-invalid') }
-  form.addEventListener('input', (e) => { draft.set(JSON.stringify(Object.fromEntries(FIELDS.map((k) => [k, field(k).value])))); if (FIELDS.includes(e.target.name)) wrong(e.target.name, ''); says.textContent = '' })
+  form.addEventListener('input', (e) => {
+    if (e.target === select) { country = select.value; chosen = true; const n = phones?.without(field('phone').value, country); if (n !== undefined) field('phone').value = n; wrong('phone', '') }
+    if (e.target === field('phone')) follow()
+    // Which country only a guess of ours chose is not kept as hers.
+    draft.set(JSON.stringify({ ...Object.fromEntries(FIELDS.map((k) => [k, field(k).value])), ...(chosen && country ? { country } : {}) })); if (FIELDS.includes(e.target.name)) wrong(e.target.name, ''); says.textContent = ''
+  })
   $('[data-back]', form).addEventListener('click', () => { go('bag'); $('[data-order]', view.bag)?.focus() })
   let busy = false
   form.addEventListener('submit', async (e) => {
@@ -180,16 +212,16 @@ if (form) {
     if (busy) return
     says.textContent = ''
     const v = Object.fromEntries(FIELDS.map((k) => [k, field(k).value.trim()]))
-    const missing = { name: v.name ? '' : B.form.needName, phone: v.phone.replace(/\D/g, '').length > 4 ? '' : B.form.needPhone, address: v.address ? '' : B.form.needAddress, note: '' }
+    const missing = { name: v.name ? '' : B.form.needName, email: !v.email ? B.form.needEmail : field('email').validity.typeMismatch || !/@.+\../.test(v.email) ? B.form.wrongEmail : '', phone: !/\p{Nd}/u.test(v.phone) ? B.form.needPhone : phones?.wrongWith(v.phone, country, B.form) || '', address: v.address ? '' : B.form.needAddress, note: '' }
     for (const k of FIELDS) wrong(k, missing[k])
     const first = FIELDS.find((k) => missing[k])
-    if (first) return field(first).focus()
+    if (first) return (first === 'phone' && missing.phone === B.form.needCountry ? select : field(first)).focus()
     busy = true; send.setAttribute('aria-disabled', 'true'); send.textContent = B.sending
     const pieces = bagCount()
     try {
-      const answer = await sendOrder({ ...v, coupon: quote?.coupon ? coupon : '', total: sums().total, website: field('website').value })
+      const answer = await sendOrder({ ...v, country, coupon: quote?.coupon ? coupon : '', total: sums().total, website: field('website').value })
       sent = { ...answer, name: v.name, pieces }
-      form.reset(); draft.set(''); kept.set(''); coupon = ''; couponSays = ''; quote = null; of = ''; notes = []
+      form.reset(); show(); draft.set(''); kept.set(''); coupon = ''; couponSays = ''; quote = null; of = ''; notes = []
       done()
     } catch (err) {
       if (err.quote) { notes = []; const told = take(err.quote); if (!told) notes = [B.news.changed]; go('bag'); draw(); view.bag.scrollTop = 0; $('.bag-lines', view.bag)?.scrollTo(0, 0); say(notes.join(' ')) } else {

@@ -197,7 +197,7 @@ async function widths(name, t) {
     }
   }
 }
-const arabic = async (call, more) => { await SHOPS.arabic(call); await call('PATCH', '/settings', { orders: { open: true, says: 'نتصل بك.' } }); const { products } = await call('GET', '/products'), p = products.find((x) => x.slug === 'heart-necklace'); const lines = [{ slug: p.slug, qty: 1 }], { total } = await more.send('/check', { lines }); await more.send('/orders', { lines, name: 'سارة عبد الرحمن المثال الطويل', phone: '+963 900 000 102', address: 'شارع المثال ١٢\nدمشق', note: 'هدية', total, key: 'an-order-for-the-checks-ar' }) }
+const arabic = async (call, more) => { await SHOPS.arabic(call); await call('PATCH', '/settings', { orders: { open: true, says: 'نتصل بك.' } }); const { products } = await call('GET', '/products'), p = products.find((x) => x.slug === 'heart-necklace'); const lines = [{ slug: p.slug, qty: 1 }], { total } = await more.send('/check', { lines }); await more.send('/orders', { lines, name: 'سارة عبد الرحمن المثال الطويل', email: 'a.very.long.address.for.the.checks@mail.example.com', phone: '+963 900 000 102', address: 'شارع المثال ١٢\nدمشق', note: 'هدية', total, key: 'an-order-for-the-checks-ar' }) }
 
 const jobs = []
 for (const size of ['390x844', '1440x900']) if (!only || only === size) for (const [name, f] of Object.entries(WORK)) if (!onlyPart || onlyPart === name) jobs.push([name, size, SHOPS.busy, f])

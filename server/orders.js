@@ -1,5 +1,5 @@
 // Orders: what a bag costs today, an order and its stock in one step, and what becomes of it.
-import { randomInt } from 'node:crypto'
+import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto'
 import { baseOf, decode, encode, fromProduct, nameOf, priceOf } from '../src/lib/design.js'
 import { setPrices } from '../src/lib/pieces.js'
 import { cents, sums } from '../src/lib/prices.js'
@@ -7,6 +7,7 @@ import { fold } from '../src/lib/words.js'
 import { addDays } from './days.js'
 import { now, tx } from './db.js'
 import { Problem, gone } from './problem.js'
+import { readable } from './phone.js'
 import { partsOf, strandOf } from './stock.js'
 
 export const STATES = { new: 'New', making: 'Making', sent: 'Sent', done: 'Done', cancelled: 'Cancelled' }
@@ -15,7 +16,7 @@ const SIGNS = '34679CDFGHJKMNPQRTWXY', PAGE = 50
 const digits = (s) => fold(s).replace(/\D/g, '')
 const UNKNOWN = 'This code does not work. Look at the letters once more, or the coupon has ended.'
 
-export function orders({ db, all, one, run, out, today, costs, prices, settings, photoOut, field, take, giveBack, shortOf, runningCoupon }) {
+export function orders({ db, all, one, run, out, today, costs, prices, settings, photoOut, field, take, giveBack, shortOf, runningCoupon, site }) {
   const money = (n, currency = settings().currency) => new Intl.NumberFormat('en-US', { style: 'currency', currency, minimumFractionDigits: n % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(n / 100)
   const says = (c) => (c.kind === 'percent' ? `${c.value}% off` : c.kind === 'amount' ? `${money(c.value)} off` : 'Free shipping')
 
@@ -63,10 +64,18 @@ export function orders({ db, all, one, run, out, today, costs, prices, settings,
       if (!one('SELECT 1 FROM orders WHERE number = ?', number)) return number
     }
   }
+  /** 192 random bits. The first eight signs find the row, the rest is compared in constant time. */
+  const newTrack = () => randomBytes(24).toString('base64url')
+  // The program of `main` knows neither email nor link: orders it took get their link here, and where it removed a customer's details
+  // the rest of them goes now.
+  tx(db, () => {
+    run("UPDATE orders SET email = '', track = NULL WHERE source = 'store' AND name = '' AND phone = '' AND address = '' AND (email <> '' OR track IS NOT NULL)")
+    for (const { id } of all("SELECT id FROM orders WHERE source = 'store' AND track IS NULL AND name <> ''")) run('UPDATE orders SET track = ? WHERE id = ?', newTrack(), id)
+  })
   const event = (what) => ({ at: now(), what })
   function insert(o, lines) {
     const number = freeNumber()
-    const columns = { number, key: o.key ?? null, source: o.source, state: o.state, paid: +!!o.paid, held: +!!o.held, at: o.at, day: o.day, name: o.name, phone: o.phone, address: o.address, note: o.note, own_note: o.ownNote || '', goods: o.goods, coupon: o.coupon?.code ?? null, coupon_id: o.coupon?.id ?? null, off: o.off || 0, shipping: o.shipping ?? null, total: o.total, history: JSON.stringify(o.history) }
+    const columns = { number, key: o.key ?? null, source: o.source, state: o.state, paid: +!!o.paid, held: +!!o.held, at: o.at, day: o.day, name: o.name, email: o.email || '', phone: o.phone, track: o.source === 'store' ? newTrack() : null, address: o.address, note: o.note, own_note: o.ownNote || '', goods: o.goods, coupon: o.coupon?.code ?? null, coupon_id: o.coupon?.id ?? null, off: o.off || 0, shipping: o.shipping ?? null, total: o.total, history: JSON.stringify(o.history) }
     const id = run(`INSERT INTO orders (${Object.keys(columns)}) VALUES (${Object.keys(columns).map(() => '?')})`, ...Object.values(columns)).lastInsertRowid
     lines.forEach((l, place) => run('INSERT INTO order_lines (order_id, place, product_id, name, qty, was, price, photo_id, design, letters) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', id, place, l.productId, l.name, l.qty, l.was, l.price,
       l.productId ? one('SELECT id FROM photos WHERE product_id = ? ORDER BY place LIMIT 1', l.productId)?.id ?? null : null, l.design, l.letters || ''))
@@ -83,13 +92,13 @@ export function orders({ db, all, one, run, out, today, costs, prices, settings,
     const r = row(number), lines = linesOf(r.id)
     return {
       number: r.number, source: r.source, state: r.state, paid: !!r.paid, held: !!r.held, at: r.at, day: r.day,
-      name: r.name, phone: r.phone, address: r.address, note: r.note, ownNote: r.own_note,
+      name: r.name, email: r.email, phone: r.phone, phoneText: readable(r.phone), address: r.address, note: r.note, ownNote: r.own_note,
       lines: lines.map((l) => ({
         productId: l.productId, name: l.name, qty: l.qty, was: l.was / 100, price: l.price / 100, sum: (l.price * l.qty) / 100, photo: photoOf(l), design: l.design,
         ...(l.design ? strandOf(l.design) : { base: null, metal: null, letters: '' }), parts: l.design ? partsOf(l.design) : [],
       })),
       goods: r.goods / 100, coupon: r.coupon, off: r.off / 100, shipping: r.shipping === null ? null : r.shipping / 100, total: r.total / 100,
-      short: shortFor(r, lines), history: JSON.parse(r.history),
+      link: ['new', 'making', 'sent'].includes(r.state) ? linkTo(r) : null, short: shortFor(r, lines), history: JSON.parse(r.history),
     }
   }
   const short = (r) => {
@@ -100,18 +109,27 @@ export function orders({ db, all, one, run, out, today, costs, prices, settings,
     }
   }
   const matches = (q) => {
-    const words = fold(q).split(/\s+/).filter(Boolean), number = fold(q).replace(/[^a-z0-9]/g, ''), phone = digits(q)
+    const words = fold(q).split(/\s+/).filter(Boolean), number = fold(q).replace(/[^a-z0-9]/g, ''), phone = digits(q).replace(/^0+/, '')
     return (r) => {
-      const text = fold(`${r.name} ${linesOf(r.id).map((l) => `${l.name} ${l.letters}`).join(' ')}`)
+      const text = fold(`${r.name} ${r.email} ${linesOf(r.id).map((l) => `${l.name} ${l.letters}`).join(' ')}`)
       return words.every((w) => text.includes(w)) || (number.length > 2 && r.number.toLowerCase().replace('-', '').includes(number)) || (phone.length > 2 && !/\p{L}/u.test(q) && digits(r.phone).includes(phone))
     }
   }
   const link = (number) => { const to = digits(settings().contact.whatsapp); return to ? `https://wa.me/${to}?text=${encodeURIComponent(`Hello, I have just sent the order ${number}.`)}` : null }
 
+  const linkTo = (r) => (r.track ? `${site}/order/${r.track}` : null)
+  const placed = (r) => ({ number: r.number, whatsapp: link(r.number), link: linkTo(r) })
+  /** The order behind a link, or null. Which of them it might be is looked up by eight signs, the rest is compared without telling how much of it was right. */
+  function byTrack(token) {
+    if (typeof token !== 'string' || !/^[\w-]{32}$/.test(token)) return null
+    const given = Buffer.from(token)
+    return all("SELECT * FROM orders WHERE substr(track, 1, 8) = ? AND name <> ''", token.slice(0, 8)).find((r) => r.track.length === token.length && timingSafeEqual(Buffer.from(r.track), given)) ?? null
+  }
+
   return {
     quote: (lines, code, useCoupon = anyCoupon) => quoteOut(reckon(lines, code, useCoupon)),
     /** The answer to an order that is there already: a second tap, or an answer that was lost on the way. */
-    answered: (key) => { const r = one("SELECT number FROM orders WHERE key = ? AND source = 'store'", key); return r ? { number: r.number, whatsapp: link(r.number) } : null },
+    answered: (key) => { const r = one("SELECT * FROM orders WHERE key = ? AND source = 'store'", key); return r ? placed(r) : null },
     storeOrders: (day) => one("SELECT count(*) AS n FROM orders WHERE source = 'store' AND day = ?", day).n,
     openOf: (numbers) => numbers.filter((n) => one("SELECT 1 FROM orders WHERE number = ? AND held = 1 AND state IN ('new', 'making')", n)).length,
     /** From a shopper. hold: whether it takes its pieces off the shelf at once. */
@@ -121,7 +139,7 @@ export function orders({ db, all, one, run, out, today, costs, prices, settings,
         if (q.couponError || q.total !== total || q.lines.some((l) => l.soldOut || l.qty < l.asked)) throw new Problem(409, 'changed', 'Something in your bag has changed since you filled it. Look it over once more, then send your order.', { quote: quoteOut(q) })
         const history = [event('Order came in'), ...(hold ? [] : [event('Many orders from one place today: its pieces are still on the shelf until you start on it')])]
         const number = insert({ ...who, ...q, source: 'store', state: 'new', held: hold, at: now(), day: today(), history }, q.counted)
-        return { number, whatsapp: link(number) }
+        return placed(row(number))
       })
     },
     /** A sale made elsewhere, written down by the owner. Prices as she says, otherwise today's. */
@@ -144,6 +162,18 @@ export function orders({ db, all, one, run, out, today, costs, prices, settings,
       const at = day === today() ? now() : `${day}T12:00:00.000Z`
       const number = tx(db, () => insert({ ...o, ...sums(lines), key, source: 'owner', held: o.state !== 'cancelled', at, day, history: [event('Written down by you')] }, lines))
       return { fresh: true, order: order(number) }
+    },
+
+    linkTo, byTrack,
+    /** What the page behind the link shows: never who she is or where she lives. Of an order that has ended only that it has. */
+    followed(token) {
+      const r = byTrack(token)
+      if (!r) return null
+      if (r.state === 'done' || r.state === 'cancelled') return { state: r.state, number: r.number }
+      return {
+        state: r.state, number: r.number, day: r.day, goods: r.goods / 100, coupon: r.coupon, off: r.off / 100, shipping: r.shipping === null ? null : r.shipping / 100, total: r.total / 100,
+        lines: linesOf(r.id).map((l) => ({ name: l.name, qty: l.qty, was: l.was / 100, price: l.price / 100, sum: (l.price * l.qty) / 100, photo: photoOf(l), design: l.design, letters: l.letters })),
+      }
     },
 
     orders({ state, find, before }) {
@@ -172,12 +202,12 @@ export function orders({ db, all, one, run, out, today, costs, prices, settings,
     /** Who she was goes, what was sold stays. The owner's own note goes too: it may say her name. */
     forgetCustomer(number) {
       const r = row(number)
-      run("UPDATE orders SET name = '', phone = '', address = '', note = '', own_note = '', history = ? WHERE id = ?", JSON.stringify([...JSON.parse(r.history), event('Customer’s details removed')]), r.id)
+      run("UPDATE orders SET name = '', email = '', phone = '', track = NULL, address = '', note = '', own_note = '', history = ? WHERE id = ?", JSON.stringify([...JSON.parse(r.history), event('Customer’s details removed')]), r.id)
     },
     /** Nightly: details two years after the order, views when no comparison needs them any more. */
     forgetOld() {
       const [y, ...rest] = today().split('-')
-      run("UPDATE orders SET name = '', phone = '', address = '', note = '', own_note = '' WHERE day < ? AND (name <> '' OR phone <> '' OR address <> '' OR note <> '' OR own_note <> '')", [y - 2, ...rest].join('-'))
+      run("UPDATE orders SET name = '', email = '', phone = '', track = NULL, address = '', note = '', own_note = '' WHERE day < ? AND (name <> '' OR email <> '' OR track IS NOT NULL OR phone <> '' OR address <> '' OR note <> '' OR own_note <> '')", [y - 2, ...rest].join('-'))
       run('DELETE FROM views WHERE day < ?', addDays(today(), -800))
     },
     /** For the store's page of a piece: how few are left, from three down. */
