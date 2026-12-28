@@ -253,7 +253,7 @@ async function album({ page, width, go, expect, shot, fail }) {
   await page.keyboard.press('ArrowRight'); await is(7, 'an arrow key at the end')
   if (width < 1000) {
     const cdp = await page.context().newCDPSession(page), b = await page.locator('.gallery-in').boundingBox(), finger = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: b.y + b.height * 0.8 }] })
-    await finger('touchStart', b.x + b.width * 0.3); for (let k = 1; k <= 10; k++) { await finger('touchMove', b.x + b.width * (0.3 + k * 0.05)); await page.waitForTimeout(16) } await finger('touchEnd'); await page.waitForTimeout(500)
+    await finger('touchStart', b.x + b.width * 0.15); for (let k = 1; k <= 10; k++) { await finger('touchMove', b.x + b.width * (0.15 + k * 0.07)); await page.waitForTimeout(16) } await finger('touchEnd'); await page.waitForTimeout(500)
     await is(6, 'a swipe')
   }
   await page.locator('.gallery-in .shot:not([tabindex="-1"])').click(); expect(await page.locator('.closer[open] img').count() === 1, 'no closer look'); await page.keyboard.press('Escape')

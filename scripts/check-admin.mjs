@@ -302,7 +302,7 @@ async function run(size, phone, half) {
       await open('#/email'); await $('.is-switch').waitFor(); await is([await $('.is-switch input').isDisabled(), await label('Server').inputValue(), await label('Port').inputValue()], [true, 'smtp.hostinger.com', '465'], 'as it starts')
       await label('Email address').fill('shop@example.com'); await label('Password of the mailbox').fill('only-for-checks'); await label('Server').fill('localhost'); await label('Port').fill('1'); await label('Send it to').fill('me@example.com')
       await press('Send a test email'); await page.locator('.form-note', { hasText: 'localhost does not answer on port 1.' }).waitFor(); await is(await $('.is-switch input').isDisabled(), true, 'a failed test leaves it off')
-      await press('Save'); await said('Saved'); await is([await label('Email address').inputValue(), await label('Password of the mailbox').inputValue()], ['shop@example.com', ''], 'kept without showing the password')
+      const kept = page.waitForResponse((r) => r.url().endsWith('/mail') && r.request().method() === 'PUT'); await press('Save'); await kept; await page.waitForTimeout(300); await is([await label('Email address').inputValue(), await label('Password of the mailbox').inputValue()], ['shop@example.com', ''], 'kept without showing the password')
     })
 
     await part('bead prices', async () => {
