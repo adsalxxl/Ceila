@@ -50,6 +50,8 @@
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--petal); color: var(--wine); accent-color: var(--cherry); }
 body { font: 400 var(--t-body) / 1.55 var(--text); min-block-size: 100dvh; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
 main { flex: 1 0 auto; outline: none; }
+/* Nothing on a page can lie over the header or the shop's filters, whatever its own order is: every part keeps it to itself. */
+main, .strand, .part, .goods, .own-in, .gallery, .also { isolation: isolate; }
 img, svg { display: block; max-inline-size: 100%; }
 img { block-size: auto; }
 a { color: inherit; }

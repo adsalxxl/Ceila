@@ -19,7 +19,11 @@
   --t-title: clamp(2.25rem, 1.7rem + 2vw, 3.5rem);
 
   --head: 4.5rem;
-  --edge: max(clamp(1rem, 4.4vw, 5.5rem), (100vw - 112rem) / 2);
+  /* One centred column, 1366 px at most with its margins. Hero, charm strand and coloured grounds are as wide as the window; what stands
+     on them begins at --edge like everything else. */
+  --most: 1366px;
+  --side: clamp(1rem, 4.4vw, 2.75rem);
+  --edge: calc(max(0px, (100vw - var(--most)) / 2) + var(--side));
   --gap: clamp(0.75rem, 1.7vw, 1.75rem);
   --section: clamp(4.5rem, 8.5vw, 8rem);
   --round: 4px;

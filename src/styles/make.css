@@ -98,7 +98,7 @@
 }
 /* Beside the table everything is open at once. */
 @media (min-width: 900px) and (min-height: 520px) {
-  .maker { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(25rem, 33vw, 31rem); block-size: calc(var(--room) - var(--head)); min-block-size: 28rem; }
+  .maker { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(25rem, 33vw, 28.5rem); block-size: calc(var(--room) - var(--head)); min-block-size: 28rem; }
   .bench-row, .edit { margin-block-end: 0.75rem; }
   .bench-row { justify-content: center; gap: 1.5rem; }
   .steps { border-start-start-radius: 1rem; }
@@ -116,6 +116,14 @@
   .fig img { block-size: 2.3rem; } .step-charm .fig img { block-size: 2.5rem; } .fig-small-pearl img { block-size: 1.5rem; } .fig-spacer img { block-size: 1.9rem; }
   .pay { padding-inline: 1.75rem; }
   .table .table-dish { inline-size: 21rem; left: -9rem; bottom: -8.5rem; }
-  .table .table-beads { display: block; inline-size: 8rem; right: calc(clamp(25rem, 33vw, 31rem) + 1.5rem); bottom: 3rem; }
+  .table .table-beads { display: block; inline-size: 8rem; right: calc(clamp(25rem, 33vw, 28.5rem) + 1.5rem); bottom: 3rem; }
 }
 @media (min-width: 1200px) and (min-height: 520px) { .table .table-dish { display: block; } .bench h1 { inset: 0.6rem auto auto var(--edge); z-index: 2; inline-size: auto; block-size: auto; clip-path: none; font-size: 2.5rem; } }
+/* Wider than the column: the table goes on to both edges, the piece and the panel stay together in the middle. */
+@media (min-width: 1367px) and (min-height: 520px) {
+  .maker { --out: calc((100vw - var(--most)) / 2); padding-inline: var(--out); }
+  .steps { border-start-end-radius: min(1rem, var(--out)); }
+  .bench-row { padding-inline: calc(var(--side) - 0.75rem); }
+  .bench h1 { inset-inline-start: var(--side); }
+  .table .table-beads { right: calc(var(--out) + clamp(25rem, 33vw, 28.5rem) + 1.5rem); }
+}
