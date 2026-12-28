@@ -145,7 +145,30 @@ const social = (network, v) => {
   return url.href
 }
 
-export function settings(body) {
+/** The new address, the two switches and the text of a link; a plain text is only its address. had: what is saved now. */
+const SAYS = 40
+function socialPart(k, given, had) {
+  const g = given === null || typeof given === 'string' ? { url: given } : object(given), at = `social.${k}`
+  if (g.url !== undefined && text(g.url, 300) === '') return { [at]: () => ({ ...NO_LINK }) }
+  return {
+    [at]: () => (g.url === undefined ? had.url : social(k, g.url)),
+    [`${at}.icon`]: () => (g.icon === undefined ? had.icon : flag(g.icon)),
+    [`${at}.says`]: () => {
+      const says = g.says === undefined ? had.says : flag(g.says), icon = g.icon === undefined ? had.icon : g.icon
+      if ((g.url !== undefined || had.url) && !says && !icon) throw `Nobody will see this link. Show the icon or the text of ${NETWORKS[k].label}.`
+      return says
+    },
+    [`${at}.text`]: () => {
+      const s = g.text === undefined ? had.text : text(g.text, SAYS)
+      if ((g.says ?? had.says) === true && !/[\p{L}\p{N}\p{P}\p{S}]/u.test(s)) throw 'Write the text that shoppers see, up to 40 signs.'
+      return s
+    },
+  }
+}
+export const NO_LINK = { url: '', icon: true, says: false, text: '' }
+
+/** now: the settings as they are. */
+export function settings(body, now) {
   object(body)
   const part = (k) => (body[k] === undefined ? {} : object(body[k]))
   const c = part('contact'), s = part('social'), d = part('shipping'), o = part('orders')
@@ -154,7 +177,7 @@ export function settings(body) {
       'contact.email': () => email(c.email), 'contact.phone': () => phone(c.phone), 'contact.whatsapp': () => phone(c.whatsapp),
       'contact.address': () => text(c.address, 200, { lines: true }), 'contact.hours': () => text(c.hours, 200, { lines: true }),
     }),
-    ...Object.fromEntries(Object.keys(NETWORKS).filter((k) => s[k] !== undefined).map((k) => [`social.${k}`, () => social(k, s[k])])),
+    ...Object.assign({}, ...Object.keys(NETWORKS).filter((k) => s[k] !== undefined).map((k) => socialPart(k, s[k], now.social[k]))),
     ...(d.price === undefined ? {} : { 'shipping.price': () => (d.price === null ? null : money(d.price)) }),
     ...(d.note === undefined ? {} : { 'shipping.note': () => text(d.note, 160) }),
     ...(body.currency === undefined ? {} : { currency: () => { if (!Intl.supportedValuesOf('currency').includes(body.currency)) throw 'Choose a currency from the list.'; return body.currency } }),
@@ -163,7 +186,10 @@ export function settings(body) {
     ...(body.timeZone === undefined ? {} : { timeZone: () => { try { return new Intl.DateTimeFormat('en', { timeZone: body.timeZone }).resolvedOptions().timeZone } catch { throw 'Choose a time zone from the list.' } } }),
   })
   const out = {}
-  for (const [path, v] of Object.entries(flat)) { const [a, b] = path.split('.'); if (b) (out[a] ??= {})[b] = v; else out[a] = v }
+  for (const [path, v] of Object.entries(flat)) {
+    const way = path.split('.'); if (way[0] === 'social' && way.length === 2 && typeof v === 'string') way.push('url')
+    const last = way.pop(); way.reduce((o, k) => (o[k] ??= {}), out)[last] = v
+  }
   return out
 }
 

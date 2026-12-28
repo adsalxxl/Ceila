@@ -2,7 +2,7 @@ import { T } from '../src/texts.js'
 import { WORDMARK, WORDMARK_BOX } from '../src/lib/wordmark.js'
 import { products, categories, news } from '../src/lib/catalogue.js'
 import { auto } from '../src/lib/words.js'
-import { networks } from './networks.js'
+import { networks, socialLink } from '../src/lib/networks.js'
 import { SIGNS } from './signs.js'
 import { bar, popup, keyOfNews } from '../src/lib/news.js'
 
@@ -115,7 +115,10 @@ function reach() {
     c.email && line('email', c.email, 'a', ` href="mailto:${esc(encodeURI(c.email))}"`),
     line('address', c.address), line('hours', c.hours),
   ].filter(Boolean)
-  const links = networks.filter((n) => social[n.id]).map((n) => `<li><a href="${esc(social[n.id])}" rel="noopener" aria-label="${n.name}" title="${n.name}">${n.icon}</a></li>`)
+  // Links with words first, on the lines and edges of the others; the plain signs after them in one row.
+  const seen = networks.map((n) => ({ ...n, ...social[n.id] })).filter((n) => n.url && (n.icon || n.says)).sort((a, b) => b.says - a.says)
+  const signs = lines.length || seen.some((n) => n.says && n.icon)
+  const links = seen.map((n) => `<li${n.says ? ' class="is-said"' : ''}>${socialLink(n, signs)}</li>`)
   return `${lines.length ? `<address class="foot-reach" aria-label="${T.footer.contact}">${lines.join('')}</address>` : ''}${links.length ? `<ul class="foot-social" aria-label="${T.footer.social}">${links.join('')}</ul>` : ''}`
 }
 const foot = () => {

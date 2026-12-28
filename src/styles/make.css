@@ -1,7 +1,7 @@
 /* The customiser: the table with the piece on it, large and always in view; beside or below it what can be chosen. */
 [data-page='make'] main { display: flex; flex-direction: column; }
 [data-page='make'] .head { background: none; }
-.maker { --room: 100dvh; position: relative; isolation: isolate; block-size: max(calc(var(--room) - var(--head)), 26rem); display: flex; flex-direction: column; }
+.maker { --room: calc(100dvh - var(--bar, 0px)); position: relative; isolation: isolate; block-size: max(calc(var(--room) - var(--head)), 26rem); display: flex; flex-direction: column; }
 .table { position: absolute; z-index: -1; inset: calc(var(--head) * -1) 0 0; overflow: hidden; background: url('/studio/light.webp') 40% 0 / cover, linear-gradient(115deg, #fdeeec 0%, #fbe5e2 32%, #f7d8d5 68%, #f2c9c8 100%); background-blend-mode: multiply; }
 .table img { display: none; position: absolute; max-inline-size: none; }
 [data-page='make'] .head::before { background: none; }

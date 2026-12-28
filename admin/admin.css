@@ -259,6 +259,17 @@ h1 + .part { border: 0; padding-block-start: 0; }
 .parts .save-bar { position: fixed; z-index: 21; inset-inline: 0; margin: 0; visibility: hidden; translate: 0 100%; transition: translate 0.2s var(--ease), visibility 0.2s; }
 .parts.is-changed .save-bar { visibility: visible; translate: none; }
 .parts .is-price { max-inline-size: 16rem; }
+/* How a social link looks in the footer of the store; its own line there is .reach in site.css */
+.social-look { display: grid; gap: 0.35rem; }
+.social-ticks { display: flex; flex-wrap: wrap; gap: 0 1.75rem; }
+.social-seen { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.9rem; margin-block-start: 0.25rem; }
+.social-see { display: flex; align-items: center; min-inline-size: 0; max-inline-size: 100%; min-block-size: 3.25rem; padding: 0.25rem 1.1rem; border-radius: 0.8rem; background: linear-gradient(115deg, var(--petal), var(--blush)); }
+.social-see a { display: grid; align-items: center; min-inline-size: 0; color: var(--wine); line-height: 1.5rem; text-decoration: none; }
+.social-see .reach { grid-template-columns: 1.375rem minmax(0, 1fr); gap: 0 0.75rem; }
+.social-see .is-bare { grid-template-columns: minmax(0, 1fr); }
+.social-see svg { display: block; color: var(--berry); }
+.social-see .reach svg { inline-size: 1.375rem; block-size: 1.375rem; }
+.social-see span { overflow-wrap: anywhere; }
 .social-test .link { font-size: var(--t-small); font-weight: 400; overflow-wrap: anywhere; }
 .ticks .is-price { margin-inline-start: 2.35rem; margin-block-end: 0.75rem; }
 .bag-box { max-inline-size: 24rem; padding: 1rem 1.25rem; border-radius: var(--r); background: var(--pearl); border: 1px solid var(--hair); }
@@ -382,7 +393,7 @@ html:has(.add-btn:not([hidden])) .toasts { inset-block-end: calc(var(--bar) + va
   .ask-do .btn { padding-inline: 1.5rem; }
   .photos { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
   .is-social { grid-template-columns: 7rem minmax(0, 1fr); align-items: center; gap: 0.2rem 1rem; }
-  .is-social > :is(.wrong, .social-test) { grid-column: 2; }
+  .is-social > :is(.wrong, .social-test, .social-look) { grid-column: 2; }
 }
 @media (min-width: 900px) {
   :root { --bar: 0rem; --pad: clamp(1.5rem, 3vw, 3rem); }

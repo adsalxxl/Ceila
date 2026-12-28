@@ -76,11 +76,11 @@ LAYOUT = {
     'pearl-cherry-necklace': (0, 1.12, 0, 1, [('cherries-1', .98, -.6, .3, .9), ('ribbon-2', -.94, -.9, .5, .9)]),
     'heart-necklace': (0, 1.12, 0, 1, [('dish', -.98, -.98, 0, .95), ('beads-1', .82, -.78, .4, 1)]),
     'kind-necklace': (0, 1.12, 0, 1, [('spool-tidy', -.95, .9, 0, .9), ('cherries-1', .98, -.7, .2, .9)]),
-    'name-bracelet': (0, 1.16, .1, 1, [('dish', 1.0, 1.02, 0, .7), ('beads-2', -.8, -.72, .3, 1)]),
+    'name-bracelet': (0, 1.16, .14, 1, [('dish', 1.12, 1.14, 0, .7), ('beads-2', -.8, -.72, .3, 1)]),
     'glass-bead-bracelet': (0, 1.16, 0, 1, [('ribbon-1', -.8, .8, 2.2, .8), ('beads-1', .8, -.74, -.9, 1)]),
     'kind-bracelet': (0, 1.16, 0, 1, [('spool-tidy', .92, .88, 1.1, .8), ('cherries-2', -1.02, -.35, 2.6, .7)]),
-    'cherry-earrings': (0, 1.3, 0, 1, [('ribbon-1', -.86, -1.2, .9, .8), ('beads-1', .84, .7, 0, 1)]),
-    'pearl-bow-earrings': (0, 1.35, 0, 1, [('ribbon-2', .95, 1.12, 0, .8), ('beads-1', -1.08, -.8, 0, 1)]),
+    'cherry-earrings': (0, 1.3, 0, 1, [('ribbon-1', -1.0, -1.8, .9, .8), ('beads-1', .84, .7, 0, 1)]),
+    'pearl-bow-earrings': (0, 1.35, 0, 1, [('ribbon-2', 1.0, 1.5, 0, .8), ('beads-1', -1.08, -.8, 0, 1)]),
     'pearl-phone-strap': (42, 1.12, 0, 1, [('spool-tidy', -.9, -.86, .4, .85), ('beads-2', .8, .74, 1, 1)]),
     'kind-phone-strap': (38, 1.12, 0, 1, [('dish', .98, .98, 0, .85), ('beads-1', -.8, -.72, 1, 1)]),
 }
@@ -133,7 +133,8 @@ def scene(name):
     lo, hi = (v.tolist() for v in bounds(tree(e))); tall = max((hi[1] - lo[1]) / 2, (hi[0] - lo[0]) / 2 * .75) * air; wide = tall / .75
     mid = ((lo[0] + hi[0]) / 2 - shift * wide, (lo[1] + hi[1]) / 2)
     for what, u, v, a, k in props: corner(root, what, mid[0] + u * wide, mid[1] + v * tall, a, k)
-    look = tuple(e.matrix_world @ Vector(look)); return root, wide, mid, look, near * 1.3 * zoom, az
+    # View 2 looks from the front, 43 degrees up, and has the whole piece in it too: its depth is foreshortened.
+    look = (mid[0] + shift * wide * .5, mid[1] - (hi[1] - lo[1]) * .02, .4); near = max(hi[0] - lo[0], (hi[1] - lo[1]) * .74 / .75) * 1.2 * zoom; return root, wide, mid, look, near, az
 SLUGS = ['pearl-cherry-necklace', 'name-bracelet', 'cherry-bag-charm', 'heart-necklace', 'bow-bag-charm', 'name-bag-charm', 'glass-bead-bracelet', 'cherry-earrings', 'pearl-bow-earrings', 'pearl-phone-strap']
 SHOTS = [f'kind-{k}' for k in ('necklace', 'bracelet', 'bag-charm', 'phone-strap')] + [f'{s}-1' for s in SLUGS] + [f'{s}-2' for s in SLUGS]
 if __name__ == '__main__':

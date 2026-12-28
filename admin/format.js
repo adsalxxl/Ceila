@@ -74,5 +74,12 @@ export function socialLink(net, text) {
   try { show = decodeURI(show) } catch { /* shown as it is */ }
   return { url, show }
 }
+/** What to write beside the sign: the name of the account, "@ceila.co"; without one in the address, the address. */
+export function socialName(net, text) {
+  const l = socialLink(net, text)
+  if (!l) return ''
+  const [name, more] = l.show.replace(/[?#].*$/, '').split('/').slice(net === 'snapchat' ? 2 : 1)
+  return [...(name && !more && !/\.php$/.test(name) ? `@${name.replace(/^@/, '')}` : l.show)].slice(0, 40).join('')
+}
 /** For "is there already": the same name in any case. */
 export const same = (a, b) => a.trim().normalize('NFKC').toLowerCase() === b.trim().normalize('NFKC').toLowerCase()

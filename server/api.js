@@ -81,7 +81,7 @@ export async function api(app, { shop, dir, sessions, tries, changed }) {
   app.delete('/tags/:id', async (req, reply) => { shop.deleteTag(req.params.id); return reply.code(204).send() })
 
   app.get('/settings', async () => shop.settings())
-  app.patch('/settings', async (req) => shop.editSettings(check.settings(req.body)))
+  app.patch('/settings', async (req) => shop.editSettings(check.settings(req.body, shop.settings())))
   app.get('/beads', async () => shop.beads())
   app.patch('/beads', async (req) => { shop.editBeads(check.beads(req.body)); return shop.beads() })
 

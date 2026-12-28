@@ -78,6 +78,11 @@ const MIGRATIONS = [`
   CREATE TABLE views (day TEXT NOT NULL, page TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, page)) WITHOUT ROWID;
   -- "On sale" now looks after itself: a tag of the owner with this name stays on its products under a name of its own.
   UPDATE tags SET name = name || ' (by hand)', key = key || ' (by hand)' WHERE replace(replace(key, ' ', ''), '-', '') = 'onsale';
+`, `
+  -- Round 3: a social link also says whether its icon and a text of the owner are shown. What was there stays as it looked.
+  UPDATE settings SET value = (
+    SELECT json_group_object(key, CASE type WHEN 'text' THEN json_object('url', value, 'icon', json('true'), 'says', json('false'), 'text', '') ELSE json(value) END) FROM json_each(settings.value)
+  ) WHERE key = 'social';
 `]
 
 export const now = () => new Date().toISOString()

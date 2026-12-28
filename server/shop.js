@@ -6,6 +6,7 @@ import { drop, duplicate } from './photos.js'
 import { BASES, PIECES, setPrices } from '../src/lib/pieces.js'
 import { fromProduct, priceOf } from '../src/lib/design.js'
 import { cents, saleRuns, withSale } from '../src/lib/prices.js'
+import { NO_LINK } from './check.js'
 import { dayIn } from './days.js'
 import { numbers } from './numbers.js'
 import { orders } from './orders.js'
@@ -19,7 +20,7 @@ const COLUMNS = { name: 'name', categoryId: 'category_id', price: 'price', brief
 const strand = (categoryId) => BASES.some((b) => b.id === categoryId)
 const SETTINGS = {
   contact: { email: '', phone: '', whatsapp: '', address: '', hours: '' },
-  social: { instagram: '', facebook: '', tiktok: '', snapchat: '', pinterest: '', youtube: '', x: '', telegram: '' },
+  social: Object.fromEntries(['instagram', 'facebook', 'tiktok', 'snapchat', 'pinterest', 'youtube', 'x', 'telegram'].map((n) => [n, NO_LINK])),
   shipping: { price: null, note: '' },
   orders: { open: false, says: '' },
 }

@@ -117,13 +117,34 @@ test('categories and tags', async (t) => {
   assert.ok(!(await s.page('/shop/')).includes('name="tag"'))
 })
 
+test('a social link: its sign, words of the owner, or both', async (t) => {
+  const s = await open(t), set = async (instagram) => (await s.call('PATCH', '/settings', { social: { instagram } })).body?.social?.instagram, url = 'https://www.instagram.com/ceila.co'
+  const foot = async () => (await s.page('/shop/')).match(/<ul class="foot-social".*?<\/ul>/)?.[0] || ''
+  same(await set('@ceila.co'), { url, icon: true, says: false, text: '' })
+  assert.match(await foot(), /aria-label="Instagram" title="Instagram"><svg/)
+  same(await set({ says: true, text: '  سيلا على إنستغرام ' }), { url, icon: true, says: true, text: 'سيلا على إنستغرام' })
+  let f = await foot(); assert.ok(f.includes('<svg') && f.includes('<span dir="auto" data-rtl>سيلا على إنستغرام</span>') && f.includes('aria-label="Instagram: '), f)
+  await set({ icon: false, text: '<b>Us & them</b>' })
+  f = await foot(); assert.ok(!f.includes('<svg') && f.includes('&lt;b&gt;Us &amp; them'), f)
+  // A new address leaves the rest; without one everything starts again.
+  same(await set('other'), { url: 'https://www.instagram.com/other', icon: false, says: true, text: '<b>Us & them</b>' })
+  const send = (instagram) => s.call('PATCH', '/settings', { social: { instagram } })
+  bad(await send({ says: false }), 400, 'invalid', 'social.instagram.says'); assert.match((await send({ says: false })).body.error.message, /Nobody will see this link/)
+  bad(await send({ text: ' ' }), 400, 'invalid', 'social.instagram.text'); bad(await send({ text: 'a'.repeat(41) }), 400, 'invalid', 'social.instagram.text')
+  bad(await send({ icon: 1 }), 400, 'invalid', 'social.instagram.icon'); bad(await send(['x']), 400, 'invalid'); bad(await send({ url: 'https://evil.test/a' }), 400, 'invalid', 'social.instagram')
+  same(await set({ url: '' }), { url: '', icon: true, says: false, text: '' }); is(await foot(), '')
+  // Links with words come first, signs alone after them.
+  await s.call('PATCH', '/settings', { social: { instagram: 'a', telegram: { url: 'b', says: true, text: 'Write to us' } } })
+  f = await foot(); assert.ok(f.indexOf('t.me/b') < f.indexOf('instagram.com/a') && f.indexOf('t.me/b') > 0, f)
+})
+
 test('settings and bead prices', async (t) => {
   const s = await open(t), before = (await s.call('GET', '/settings')).body
   is(before.currency, 'USD'); is(before.shipping.price, null)
   const set = async (b) => (await s.call('PATCH', '/settings', b)).body
   const x = await set({ contact: { email: 'hello@example.com', phone: '0044 20 7946 0000', whatsapp: '+٤٤ ٢٠ ٧٩٤٦ ٠٠٠٠' }, social: { instagram: '@ceila.test', facebook: 'facebook.com/ceila', tiktok: 'ceila', youtube: 'http://m.youtube.com/@ceila', x: 'https://twitter.com/ceila' }, shipping: { price: 4.5, note: 'Two days' }, currency: 'EUR' })
   is(x.contact.phone, '+44 20 7946 0000'); is(x.contact.whatsapp, '+44 20 7946 0000')
-  same([x.social.instagram, x.social.facebook, x.social.tiktok, x.social.youtube, x.social.x, x.social.snapchat], ['https://www.instagram.com/ceila.test', 'https://facebook.com/ceila', 'https://www.tiktok.com/@ceila', 'https://m.youtube.com/@ceila', 'https://twitter.com/ceila', ''])
+  same(['instagram', 'facebook', 'tiktok', 'youtube', 'x', 'snapchat'].map((n) => x.social[n].url), ['https://www.instagram.com/ceila.test', 'https://facebook.com/ceila', 'https://www.tiktok.com/@ceila', 'https://m.youtube.com/@ceila', 'https://twitter.com/ceila', ''])
   same(x.shipping, { price: 4.5, note: 'Two days' }); is(x.currency, 'EUR')
   const page = await s.page('/shop/')
   for (const part of ['mailto:hello@example.com', 'tel:+442079460000', 'https://wa.me/442079460000', 'https://www.instagram.com/ceila.test', '€24']) assert.ok(page.includes(part), part)
@@ -140,7 +161,7 @@ test('settings and bead prices', async (t) => {
   ]) bad(await s.call('PATCH', '/settings', body), 400, 'invalid', field)
 
   const pin = (host) => s.call('PATCH', '/settings', { social: { pinterest: `https://${host}/ceila` } })
-  for (const host of ['www.pinterest.com', 'pinterest.de', 'www.pinterest.co.uk', 'de.pinterest.com', 'pinterest.com.au', 'pin.it']) is((await pin(host)).body.social.pinterest, `https://${host}/ceila`)
+  for (const host of ['www.pinterest.com', 'pinterest.de', 'www.pinterest.co.uk', 'de.pinterest.com', 'pinterest.com.au', 'pin.it']) is((await pin(host)).body.social.pinterest.url, `https://${host}/ceila`)
   for (const host of ['pinterest.xyz', 'pinterest.co.com', 'pinterest.evil.com', 'pinterest.app', 'uk.pinterest.top', 'notpinterest.com', 'pinterest.de.evil.test']) bad(await pin(host), 400, 'invalid', 'social.pinterest')
 
   const beads = (await s.call('PATCH', '/beads', { bases: { necklace: 25 }, pieces: { pearl: 1.25 } })).body

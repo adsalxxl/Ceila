@@ -245,7 +245,7 @@ dialog .qty { background: var(--petal); }
 .item-name, .item-text, .buy h1, .buy-text, .facts dd, .bag-text a, .search-list b, .hint { overflow-wrap: break-word; min-inline-size: 0; }
 [dir='auto'] { text-align: start; }
 /* Everything short starts at the one left edge its neighbours have; Arabic in it still reads from right to left. */
-:is(.item-name, .item-text, .buy h1, .facts dd, .bag-text a, .search-list b, .foot a, .foot-reach span)[dir='auto'], .bag-text a[dir='auto'] { text-align: left; }
+:is(.item-name, .item-text, .buy h1, .facts dd, .bag-text a, .search-list b, .foot a, .foot-reach span, .foot-social span)[dir='auto'], .bag-text a[dir='auto'] { text-align: left; }
 :root [data-rtl] { line-height: 1.55; letter-spacing: 0; } /* room above and below for the marks; spaced letters would come apart */
 .item-add:disabled { pointer-events: none; }
 .gone { display: inline-block; font-size: var(--t-small); font-weight: 500; line-height: 1.5rem; color: var(--berry); }
@@ -268,6 +268,12 @@ dialog .qty { background: var(--petal); }
 .reach > span { white-space: pre-line; overflow-wrap: anywhere; }
 a.reach:hover > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.35em; }
 .foot .foot-social { display: flex; flex-wrap: wrap; margin: 0; margin-inline-start: -0.7rem; }
-.foot-social a { justify-content: center; border-radius: 50%; color: var(--berry); }
-.foot-social a:hover { color: var(--cherry); }
+.foot-social .is-sign { justify-content: center; border-radius: 50%; color: var(--berry); }
+.foot-social .is-sign:hover { color: var(--cherry); }
+/* A link with words is a line like the ones above it; signs alone share one row below. */
+.foot-social .is-said { flex: 1 0 100%; min-inline-size: 0; padding-inline-start: 0.7rem; }
+.foot li a.reach { display: grid; justify-content: start; align-items: start; }
+.foot li a.reach.is-bare { grid-template-columns: minmax(0, 1fr); }
+.foot li a.reach:hover { text-decoration: none; }
+.foot-social .reach svg { inline-size: 1.375rem; block-size: 1.375rem; }
 @media (max-width: 699.9px) { .foot ul:empty { display: none; } }

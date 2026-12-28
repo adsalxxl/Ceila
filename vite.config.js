@@ -22,6 +22,7 @@ const SHARED = {
   'tokens.css': 'src/styles/tokens.css',
   'wordmark.js': 'src/lib/wordmark.js',
   'words.js': 'src/lib/words.js',
+  'networks.js': 'src/lib/networks.js',
   'sale.js': 'src/lib/sale.js',
   'sale.css': 'src/styles/sale.css',
   'news.js': 'src/lib/news.js',
