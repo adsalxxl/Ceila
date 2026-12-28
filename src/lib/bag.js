@@ -33,13 +33,13 @@ function sums() {
   const ship = counted.length ? shipping.price : null
   return { before, sale: cents(before - goods) / 100, coupon: null, shipping: ship, total: cents(goods + (ship || 0)) / 100 }
 }
-const row = (what, sum, cls = '') => `<p class="bag-sum${cls}"><span>${what}</span><span>${sum}</span></p>`
+const row = (what, sum, cls = '') => `<p class="bag-sum sum${cls}"><span>${what}</span><span>${sum}</span></p>`
 const minus = (n) => `−${money(n)}`
 /** The lines above the total, the total, and what the shop says about shipping. */
 function sumsHtml() {
   const s = sums(), some = bagCount() > 0, plain = s.shipping === null && !s.sale && !s.coupon
   return [`${plain || !some ? '' : row(B.goods, money(s.before)) + (s.sale ? row(B.sale, minus(s.sale)) : '')}${s.coupon ? row(`${esc(s.coupon.code)} <small>${esc(s.coupon.says)}</small>`, minus(s.coupon.off)) : ''}${some && s.shipping !== null ? row(B.shipping, s.shipping ? money(s.shipping) : B.free) : ''}`,
-    `<p class="bag-total"><span>${B.total}</span><span data-sum>${money(s.total)}</span></p>`,
+    `<p class="bag-total sum is-total"><span>${B.total}</span><span data-sum>${money(s.total)}</span></p>`,
     `${s.shipping === null && some ? `<p class="hint">${B.later}</p>` : ''}${shipping.note ? `<p class="hint"${auto(shipping.note)}>${esc(shipping.note)}</p>` : ''}`]
 }
 const thumb = (p) => { const im = p.photos[0]; return im ? `<img src="${im.small}" alt="" width="${im.width}" height="${im.height}"${focus(im)} loading="lazy">` : '' }
@@ -53,20 +53,21 @@ function lineHtml(l) {
     <div class="bag-text"><a href="${href}"${auto(name)}>${esc(name)}</a>${p && word ? `<span class="bag-word">${B.withName(word[0] + word.slice(1).toLowerCase())}</span>` : ''}
       <span class="bag-price">${out ? '' : n.price < n.was ? priceTag({ was: money((cents(n.was) * l.qty) / 100), now: sum }) : sum}</span></div>
     <div class="bag-do">${out ? `<span class="gone">${n.gone ? B.gone : B.soldOut}</span>` : `<div class="qty" role="group" aria-label="${T.product.qty}"><button type="button" data-do="less" aria-label="${T.product.less}"${l.qty < 2 ? ' disabled' : ''}>−</button><output>${l.qty}</output><button type="button" data-do="more" aria-label="${T.product.more}"${l.qty >= Math.min(MAX_QTY, n.left ?? MAX_QTY) ? ' disabled' : ''}>+</button></div>`}
-    <button type="button" class="link" data-do="remove" aria-label="${B.remove} ${esc(apart(name))}">${B.remove}</button></div></li>`
+    <button type="button" class="link is-light" data-do="remove" aria-label="${B.remove} ${esc(apart(name))}">${B.remove}</button></div></li>`
 }
 const couponHtml = () => {
   const on = quote?.coupon
-  return `<div class="bag-coupon">${on ? `<p class="bag-code"><span>${B.couponOn(esc(on.code))}</span><button type="button" class="link" data-coupon-off>${B.remove}</button></p>`
-    : `<label for="coupon">${B.coupon}</label><div class="coupon-in"><input class="field" id="coupon" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" value="${esc(coupon)}"${couponSays ? ' aria-invalid="true"' : ''} aria-describedby="coupon-says"><button type="button" class="btn is-quiet" data-coupon-use>${B.couponUse}</button></div>`}
-    <p class="hint field-wrong" id="coupon-says" role="status">${esc(couponSays)}</p></div>`
+  return `<div class="bag-coupon field-box">${on ? `<p class="bag-code"><span>${B.couponOn(esc(on.code))}</span><button type="button" class="link is-light" data-coupon-off>${B.remove}</button></p>`
+    : `<label class="field-label" for="coupon">${B.coupon}</label><div class="coupon-in"><input class="field" id="coupon" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" value="${esc(coupon)}"${couponSays ? ' aria-invalid="true"' : ''} aria-describedby="coupon-says"><button type="button" class="btn is-quiet" data-coupon-use>${B.couponUse}</button></div>`}
+    <p class="field-wrong" id="coupon-says" role="status">${esc(couponSays)}</p></div>`
 }
 
 // The three views
+const HINTS = ['phone', 'address'] // these fields have a line of help below them
 body.innerHTML = `<div class="bag-view" data-view="bag"></div>${orders.open ? `<form class="bag-view order" data-view="order" novalidate hidden>
   <div class="order-in">
-    <button type="button" class="link order-back" data-back>${B.back}</button>
-    ${[['name', 'text', 'name', 80], ['phone', 'tel', 'tel', 40], ['address', '', 'street-address', 300], ['note', '', 'off', 500]].map(([k, type, fill, max]) => `<div class="ask-one"><label for="order-${k}">${B.form[k]}</label>${type ? `<input class="field" id="order-${k}" name="${k}" type="${type}" maxlength="${max}" autocomplete="${fill}"${k === 'phone' ? ' dir="ltr" inputmode="tel"' : ' dir="auto"'}${k === 'note' ? '' : ' required'} aria-describedby="order-${k}-wrong">` : `<textarea class="field" id="order-${k}" name="${k}" rows="${k === 'address' ? 3 : 2}" maxlength="${max}" autocomplete="${fill}" dir="auto"${k === 'note' ? '' : ' required'} aria-describedby="order-${k}-wrong"></textarea>`}<p class="hint field-wrong" id="order-${k}-wrong"></p></div>`).join('')}
+    <button type="button" class="link is-light order-back" data-back>${B.back}</button>
+    ${[['name', 'text', 'name', 80], ['phone', 'tel', 'tel', 40], ['address', '', 'street-address', 300], ['note', '', 'off', 500]].map(([k, type, fill, max]) => `<div class="field-box"><label class="field-label" for="order-${k}">${B.form[k]}${k === 'note' ? ` <small>${B.form.optional}</small>` : ''}</label>${type ? `<input class="field" id="order-${k}" name="${k}" type="${type}" maxlength="${max}" autocomplete="${fill}"${k === 'phone' ? ' dir="ltr" inputmode="tel"' : ' dir="auto"'}${k === 'note' ? '' : ' required'} aria-describedby="${HINTS.includes(k) ? `order-${k}-hint ` : ''}order-${k}-wrong">` : `<textarea class="field" id="order-${k}" name="${k}" rows="${k === 'address' ? 3 : 2}" maxlength="${max}" autocomplete="${fill}" dir="auto"${k === 'note' ? '' : ' required'} aria-describedby="${HINTS.includes(k) ? `order-${k}-hint ` : ''}order-${k}-wrong"></textarea>`}${HINTS.includes(k) ? `<p class="hint" id="order-${k}-hint">${B.form[`${k}Hint`]}</p>` : ''}<p class="field-wrong" id="order-${k}-wrong"></p></div>`).join('')}
     <div class="order-trap" aria-hidden="true"><label for="order-website">Website</label><input id="order-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
     ${orders.says ? `<p class="order-says"${auto(orders.says)}>${esc(orders.says)}</p>` : ''}
     <div class="order-parts" data-form-parts></div>
@@ -80,10 +81,10 @@ function draw() {
   const focus = view.bag.contains(document.activeElement) ? [document.activeElement.closest('[data-key]')?.dataset.key, document.activeElement.dataset.do] : null
   const at = $('.bag-lines', view.bag)?.scrollTop
   view.bag.innerHTML = lines.length
-    ? `${notes.length ? `<div class="bag-news" role="status">${notes.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}<ul class="bag-lines">${lines.map(lineHtml).join('')}</ul>
-      <div class="bag-end">${orders.open && bagCount() ? couponHtml() : ''}<div>${sumsHtml().join('')}</div>
+    ? `${notes.length ? `<div class="bag-news notice" role="status">${notes.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}<ul class="bag-lines">${lines.map(lineHtml).join('')}</ul>
+      <div class="bag-end">${orders.open && bagCount() ? couponHtml() : ''}<div class="bag-sums">${sumsHtml().join('')}</div>
       ${orders.open ? `<button class="btn" type="button" data-order${bagCount() ? '' : ' disabled'}>${B.order}</button>${ok ? '' : `<p class="hint">${B.full}</p>`}` : `<button class="btn" type="button" disabled>${B.checkout}</button><p class="hint">${ok ? B.note : B.full}</p>`}</div>`
-    : `${notes.length ? `<div class="bag-news" role="status">${notes.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}<div class="bag-empty"><p class="bag-none">${B.empty}</p><p>${B.emptyText}</p><p class="row"><a class="btn" href="/shop/">${B.shop}</a><a class="link" href="/make/">${B.make}</a></p></div>`
+    : `${notes.length ? `<div class="bag-news notice" role="status">${notes.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}<div class="bag-empty empty"><p class="empty-title">${B.empty}</p><p>${B.emptyText}</p><p class="row"><a class="btn" href="/shop/">${B.shop}</a><a class="link" href="/make/">${B.make}</a></p></div>`
   if (at) $('.bag-lines', view.bag).scrollTop = at
   if (form) { const [parts, total, says] = sumsHtml(); $('[data-form-parts]', form).innerHTML = parts + says; $('[data-form-total]', form).innerHTML = total }
   if (had) { const c = $('#coupon'); if (c) { c.value = had[0]; c.focus({ preventScroll: true }); c.setSelectionRange(had[1], had[1]) } } else if (focus) {

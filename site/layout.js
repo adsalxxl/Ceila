@@ -91,7 +91,7 @@ ${footer ? foot() : ''}
   <div class="search-in">
     <div class="drawer-top"><h2 id="search-title">${T.search.title}</h2><button class="head-btn" type="button" data-close aria-label="${T.nav.close}">${icon.close}</button></div>
     <label class="field-label" for="q">${T.search.label}</label>
-    <input class="field search-field" id="q" type="search" dir="auto" autofocus autocomplete="off" spellcheck="false" enterkeyhint="search">
+    <input class="field is-pill search-field" id="q" type="search" dir="auto" autofocus autocomplete="off" spellcheck="false" enterkeyhint="search">
     <p class="hint" data-search-count role="status"></p>
     <ul class="search-list" data-search-list></ul>
   </div>
@@ -119,15 +119,15 @@ function reach() {
   const seen = networks.map((n) => ({ ...n, ...social[n.id] })).filter((n) => n.url && (n.icon || n.says)).sort((a, b) => b.says - a.says)
   const signs = lines.length || seen.some((n) => n.says && n.icon)
   const links = seen.map((n) => `<li${n.says ? ' class="is-said"' : ''}>${socialLink(n, signs)}</li>`)
-  return `${lines.length ? `<address class="foot-reach" aria-label="${T.footer.contact}">${lines.join('')}</address>` : ''}${links.length ? `<ul class="foot-social" aria-label="${T.footer.social}">${links.join('')}</ul>` : ''}`
+  return lines.length || links.length ? `<div class="foot-contact"><h2>${T.footer.contact}</h2>${lines.length ? `<address class="foot-reach" aria-label="${T.footer.contact}">${lines.join('')}</address>` : ''}${links.length ? `<ul class="foot-social" aria-label="${T.footer.social}">${links.join('')}</ul>` : ''}</div>` : ''
 }
 const foot = () => {
   const link = (href, text) => `<li><a href="${href}"${auto(text)}>${esc(text)}</a></li>`
-  const list = kinds().map((c) => link(`/shop/?kind=${c.id}`, c.name)), half = Math.ceil(list.length / 2)
+  // One list in two columns: everything there is, then what is made by hand or to her name.
+  const list = [link('/shop/', T.footer.all), ...kinds().map((c) => link(`/shop/?kind=${c.id}`, c.name)), link('/shop/?handmade=1', T.shop.handmade), link('/make/', T.footer.make)]
   return `<footer class="foot">
-  <div class="foot-about"><a class="foot-logo" href="/" aria-label="${T.nav.home}">${logo('foot-mark')}</a><p>${T.footer.about}</p>${reach()}</div>
-  <ul>${list.slice(0, half).join('')}</ul>
-  <ul>${list.slice(half).join('')}</ul>
-  <ul>${link('/shop/', T.footer.shop)}${link('/make/', T.footer.make)}${link('/shop/?handmade=1', T.shop.handmade)}</ul>
+  <div class="foot-about"><a class="foot-logo" href="/" aria-label="${T.nav.home}">${logo('foot-mark')}</a><p>${T.footer.about}</p></div>
+  <nav class="foot-goods" aria-labelledby="foot-goods"><h2 id="foot-goods">${T.footer.goods}</h2><ul>${list.join('')}</ul></nav>
+  ${reach()}
 </footer>`
 }

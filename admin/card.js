@@ -1,5 +1,5 @@
-// The card of a product as the store shows it (item() in site/pages.js, .card and .item in src/styles/site.css), from what
-// is in the form right now. Its look is in card.css; scripts/check-admin.mjs compares both cards.
+// The card of a product as the store shows it (item() in site/pages.js, src/styles/card.css), from what
+// is in the form right now. Its look is that file too; scripts/check-admin.mjs compares both cards.
 import { h, icon, filled } from './dom.js'
 import { T } from './texts.js'
 import { money, withSale } from './format.js'
@@ -20,6 +20,6 @@ export function card({ name, brief, price, photo, handmade, customisable, out, s
     h('div', { class: 'item-words' }, h('span', { class: `item-name${name ? '' : ' is-ghost'}`, dir: 'auto', 'data-rtl': rtl(name) }, name || P.previewName),
       h('p', { class: `item-text${brief ? '' : ' is-ghost'}`, dir: 'auto', 'data-rtl': rtl(brief) }, brief || P.previewBrief)),
     h('div', { class: 'item-row' }, h('span', { class: `item-price${price === null ? ' is-ghost' : ''}` }, price === null ? money(0) : runs ? made(priceTag({ was: money(price), now: money(now), from: customisable ? P.fromWord : '' })) : customisable ? T.products.from(money(price)) : money(price)),
-      h('span', { class: `item-add btn${out ? ' is-out' : ''}` }, out ? P.soldOut : customisable ? P.make : [icon('bag', 19), h('span', {}, P.add)])),
+      h('span', { class: `item-add btn is-small${out ? ' is-out' : ''}` }, out ? P.soldOut : customisable ? P.make : [icon('bag', 19), h('span', {}, P.add)])),
     out ? made(ribbon('gone', P.soldOut)) : runs && made(ribbon('sale', saleWords(sale))))
 }

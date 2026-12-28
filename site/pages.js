@@ -23,9 +23,9 @@ const COLUMN = '(min-width: 1366px) 400px, (min-width: 700px) 31vw, (min-width: 
 
 const unbroken = (s) => esc(s).replace(/gold-tone/gi, '<span class="whole">$&</span>')
 /** The one thing to do with a piece: into the bag, or to where she puts her name on it. */
-const buy = (p) => (p.out ? `<button class="item-add btn" type="button" disabled>${T.shop.soldOut}</button>` : p.customisable
-  ? `<a class="item-add btn" href="/product/${p.slug}/#your-name" aria-label="${esc(T.product.makeThis(apart(p.name)))}">${T.product.make}</a>`
-  : `<button class="item-add btn" type="button" data-add-slug="${p.slug}" aria-label="${esc(T.product.addThis(apart(p.name)))}">${BAG}<span>${T.product.add}</span></button>`)
+const buy = (p) => (p.out ? `<button class="item-add btn is-small" type="button" disabled>${T.shop.soldOut}</button>` : p.customisable
+  ? `<a class="item-add btn is-small" href="/product/${p.slug}/#your-name" aria-label="${esc(T.product.makeThis(apart(p.name)))}">${T.product.make}</a>`
+  : `<button class="item-add btn is-small" type="button" data-add-slug="${p.slug}" aria-label="${esc(T.product.addThis(apart(p.name)))}">${BAG}<span>${T.product.add}</span></button>`)
 
 /** One piece in the grid: see .goods in site.css. */
 const item = (p, { eager = false, lead = false, sizes = lead ? LARGE : COLUMN } = {}) => {
@@ -83,7 +83,7 @@ function home() {
     <p>${H.handmade.text}</p>
     <a class="link" href="/shop/?handmade=1">${H.handmade.link}</a>
   </div>
-  <div class="hand-lily item card">
+  <div class="hand-lily item card${card.photos[0].height > card.photos[0].width ? ' is-tall' : ''}">
     <div class="card-top"><span class="shot">${img(card.photos[0], '', { sizes: COLUMN })}</span>${mark(card)}</div>
     <div class="hand-info"><span class="item-name"${auto(card.name)}><a href="/product/${card.slug}/">${esc(card.name)}</a></span><p class="item-text"${auto(words)}>${esc(words)}</p><div class="item-row"><span class="item-price">${price(card)}</span>${buy(card)}</div></div>
     ${satin(card)}
@@ -153,7 +153,7 @@ function related(p) {
   return out
 }
 
-const choice = (name, legend, list, on) => `<fieldset class="choice"><legend>${legend}</legend><div class="choice-in">${list.map(([v, text, dot]) => `<label class="opt"><input type="radio" name="${name}" value="${v}"${v === on ? ' checked' : ''}><span>${dot ? `<i class="dot" style="background:${dot}"></i>` : ''}${text}</span></label>`).join('')}</div></fieldset>`
+const choice = (name, legend, list, on) => `<fieldset class="choice"><legend>${legend}</legend><div class="choice-in">${list.map(([v, text, dot]) => `<label class="opt"><input type="radio" name="${name}" value="${v}"${v === on ? ' checked' : ''}><span class="chip">${dot ? `<i class="dot" style="background:${dot}"></i>` : ''}${text}</span></label>`).join('')}</div></fieldset>`
 const METALS = Object.entries(T.make.metals).map(([k, n]) => [k, n.replace('-tone', ''), k === 'gold' ? 'linear-gradient(135deg,#f3dfa4,#b98a36)' : 'linear-gradient(135deg,#f4f5f7,#a3a7ae)'])
 const LETTERS = PIECES.find((p) => p.id === 'letter').colours.map((c) => [c.id, c.name.replace('Pearl white', 'White'), c.hex])
 
@@ -180,14 +180,14 @@ function product(p) {
     ${p.customisable ? `<div class="buy-yours" id="your-name">
       <div class="buy-strand" data-strand aria-hidden="true"></div>
       <label class="sr" for="piece-name">${T.product.yourName}</label>
-      <input class="field name-field" id="piece-name" type="text" maxlength="40" placeholder="${T.product.namePlaceholder}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="piece-name-hint">
+      <input class="field is-pill name-field" id="piece-name" type="text" maxlength="40" placeholder="${T.product.namePlaceholder}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="piece-name-hint">
       <p class="hint" id="piece-name-hint" role="status" data-hint="${esc(T.product.nameHint)}">${T.product.nameHint}</p>
       <div class="choices">${choice('letters', T.product.letters, LETTERS, 'white')}${start.base === 'bag-charm' || start.pieces.some((x) => x.colour === 'gold') ? choice('metal', T.make.steps.metal, METALS, 'gold') : ''}</div>
       <a class="link" href="/make/?from=${p.slug}" data-more>${T.product.more_}</a>
     </div>` : ''}
     ${p.out ? `<div class="buy-go"><button class="btn" type="submit" data-add disabled>${T.shop.soldOut}</button></div>` : `<div class="buy-go"><div class="qty" role="group" aria-label="${T.product.qty}"><button type="button" data-step="-1" aria-label="${T.product.less}" disabled>−</button><output data-qty>1</output><button type="button" data-step="1" aria-label="${T.product.more}">+</button></div><button class="btn" type="submit" data-add>${T.product.add}</button></div>`}
     ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd${auto(v)}>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
-    ${own.length ? `<ul class="buy-tags" aria-label="${T.product.tags}">${own.map((t) => `<li><a href="/shop/?tag=${t.id}"${auto(t.name)}>${esc(t.name)}</a></li>`).join('')}</ul>` : ''}
+    ${own.length ? `<ul class="buy-tags" aria-label="${T.product.tags}">${own.map((t) => `<li><a class="chip" href="/shop/?tag=${t.id}"${auto(t.name)}>${esc(t.name)}</a></li>`).join('')}</ul>` : ''}
     ${!p.customisable && BASES.some((b) => b.id === p.kind) ? `<p>${T.product.own} <a class="link" href="/make/?base=${p.kind}">${T.nav.make}</a></p>` : ''}
   </form>
 </article>
@@ -223,10 +223,10 @@ function make() {
     <div class="tabs" data-tabs>${Object.entries(M.steps).map(([k, n], i) => `<button type="button" data-tab="${k}" aria-pressed="${!i}">${n}</button>`).join('')}</div>
     <div class="steps-in">
     ${step('base', `<div class="kinds4">${['necklace', 'bracelet', 'bag-charm', 'phone-strap'].map((id) => { const b = BASES.find((x) => x.id === id); return `<label class="kind4"><input type="radio" name="base" value="${id}"><span>${flatStrand(starter(id), 120, 132)}<b>${b.name}</b></span></label>` }).join('')}</div>`)}
-    ${step('metal', `<div class="opts">${METALS.map(([v, n, dot]) => `<label class="opt"><input type="radio" name="metal" value="${v}"><span><i class="dot" style="background:${dot}"></i>${T.make.metals[v]}</span></label>`).join('')}</div>`)}
-    ${step('name', `<label class="ask" for="make-name">${M.asks.name}</label><input class="field name-field" id="make-name" type="text" maxlength="40" placeholder="${T.home.namePlaceholder}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="make-name-hint">
+    ${step('metal', `<div class="opts">${METALS.map(([v, n, dot]) => `<label class="opt"><input type="radio" name="metal" value="${v}"><span class="chip"><i class="dot" style="background:${dot}"></i>${T.make.metals[v]}</span></label>`).join('')}</div>`)}
+    ${step('name', `<label class="ask" for="make-name">${M.asks.name}</label><input class="field is-pill name-field" id="make-name" type="text" maxlength="40" placeholder="${T.home.namePlaceholder}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="make-name-hint">
       <p class="hint" id="make-name-hint" role="status" data-hint="${esc(M.nameHint)}">${M.nameHint}</p>
-      <div class="opts" role="group" aria-label="${T.product.letters}">${LETTERS.map(([v, n, dot]) => `<label class="opt"><input type="radio" name="letters" value="${v}"${v === 'white' ? ' checked' : ''}><span><i class="dot" style="background:${dot}"></i>${M.lettersIn(n)}</span></label>`).join('')}</div>`, 'div')}
+      <div class="opts" role="group" aria-label="${T.product.letters}">${LETTERS.map(([v, n, dot]) => `<label class="opt"><input type="radio" name="letters" value="${v}"${v === 'white' ? ' checked' : ''}><span class="chip"><i class="dot" style="background:${dot}"></i>${M.lettersIn(n)}</span></label>`).join('')}</div>`, 'div')}
     ${step('bead', tiles('bead'))}
     ${step('charm', tiles('charm'))}
     </div>

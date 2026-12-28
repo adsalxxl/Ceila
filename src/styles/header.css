@@ -1,14 +1,14 @@
 /* The header of every page. On the home page the wordmark arrives from the necklace (src/lib/logo-flight.js). */
 html { --logo: clamp(4.5rem, 3.8rem + 2.4vw, 6.5rem); --logo-gap: clamp(0.75rem, 2.2vw, 2.25rem); --nav-gap: clamp(0.1rem, 1vw, 1rem); --nav-pad: 0.45rem; scroll-padding-block-start: var(--head); }
 .head { position: sticky; inset-block-start: 0; z-index: 10; display: flex; align-items: center; gap: var(--nav-gap); block-size: var(--head); min-block-size: 0; padding: 0 var(--edge); flex: none; }
-.head::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--petal); }
-.head-logo { flex: none; display: grid; align-items: center; min-block-size: 2.75rem; margin-inline-end: var(--logo-gap); color: var(--cherry); }
+.head::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ground); }
+.head-logo { flex: none; display: grid; align-items: center; min-block-size: var(--touch); margin-inline-end: var(--logo-gap); color: var(--action); }
 .head .logo { inline-size: var(--logo); block-size: auto; overflow: visible; max-inline-size: none; }
 .head-nav { display: flex; gap: clamp(0rem, 1.4vw, 1.25rem); margin-inline-end: auto; }
-.head-btn { color: var(--berry); }
+.head-btn { color: var(--heading); }
 
 [data-page='home'] .head { margin-block-end: calc(var(--head) * -1); }
-[data-page='home'] .head::before { opacity: 0; transition: opacity 0.35s; }
+[data-page='home'] .head::before { opacity: 0; transition: opacity var(--calm); }
 [data-page='home'] .head.has-ground::before { opacity: 1; }
 /* Until the wordmark comes the links stand in its place; its link stays there for the keyboard. */
 [data-page='home'] .head-logo { pointer-events: none; }
@@ -21,20 +21,20 @@ html { --logo: clamp(4.5rem, 3.8rem + 2.4vw, 6.5rem); --logo-gap: clamp(0.75rem,
 [data-page='home'] .head > .head-btn { transform: translateX(calc(var(--wide, 1) * var(--out))); }
 [data-page='home'] .head-logo { transform: translateX(calc(var(--wide, 1) * -1 * var(--out))); }
 [dir='rtl'][data-page='home'] :is(.head-nav, .head-logo, .head > .head-btn) { transform: none; }
-[data-page='home'] .head-nav a { transition: opacity 0.25s, visibility 0.25s; }
+[data-page='home'] .head-nav a { transition: opacity var(--fast), visibility var(--fast); }
 @media (max-width: 1100px), (max-aspect-ratio: 5/4) { [data-page='home'] .is-hers .nav-make { opacity: 0; visibility: hidden; } }
 @media (max-width: 599.9px) { [data-page='home'] .is-hers .nav-shop { opacity: 0; visibility: hidden; } }
 .fly-bead { pointer-events: none; }
 
 @media (max-width: 599.9px) {
   html { --nav-pad: 0.4rem; }
-  .head { padding-inline: 1rem 0.75rem; }
-  .head-nav a { padding-inline: 0.5rem; margin-inline-start: -0.1rem; }
+  .head { padding-inline: var(--sp-4) var(--sp-3); }
+  .head-nav a { padding-inline: var(--sp-2); margin-inline-start: -0.1rem; }
   /* The strand comes in where "Make yours" would stand; the hero itself says it. */
   [data-page='home'] .head:not(.is-hers) .nav-make { opacity: var(--make, 0); visibility: var(--make-is, hidden); transition: none; }
 }
-@media (max-width: 359.9px) { html { --logo: 3.75rem; --logo-gap: 0.3rem; --nav-gap: 0rem; --nav-pad: 0.25rem; } .head { padding-inline: 0.875rem 0.375rem; } .head-nav a { padding-inline: 0.3rem; font-size: 0.9375rem; } .head-btn:last-child { margin-inline-end: 0; } }
+@media (max-width: 359.9px) { html { --logo: 3.75rem; --logo-gap: 0.3rem; --nav-gap: 0rem; --nav-pad: 0.25rem; } .head { padding-inline: var(--sp-3) var(--sp-2); } .head-nav a { padding-inline: var(--sp-1); font-size: var(--t-small); } .head-btn:last-child { margin-inline-end: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  [data-page='home'] .head .logo > path { visibility: visible; opacity: 0; transition: opacity 0.3s; }
+  [data-page='home'] .head .logo > path { visibility: visible; opacity: 0; transition: opacity var(--calm); }
   [data-page='home'] .head-logo.is-home .logo > path { opacity: 1; }
 }

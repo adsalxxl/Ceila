@@ -151,7 +151,7 @@ export const T = {
     back: 'Back to the bag',
     send: 'Send order',
     sending: 'Sending',
-    form: { title: 'Your order', name: 'Your name', phone: 'Phone', address: 'Address', note: 'Anything we should know? (optional)', needName: 'Tell us your name.', needPhone: 'We need a number to reach you.', needAddress: 'Where shall it go?' },
+    form: { title: 'Your order', name: 'Your name', phone: 'Phone', address: 'Address', note: 'Anything we should know?', optional: '(optional)', phoneHint: 'With the country code, such as +44.', addressHint: 'Street and number, town, country.', needName: 'Tell us your name.', needPhone: 'We need a number to reach you.', needAddress: 'Where shall it go?' },
     news: {
       gone: (name) => `${name} is no longer in the shop.`,
       soldOut: (name) => `${name} has just sold out. It is not counted any more.`,
@@ -171,7 +171,7 @@ export const T = {
     count: (n) => (n === 1 ? '1 piece' : `${n} pieces`),
   },
 
-  footer: { shop: 'Shop', make: 'Make yours', about: 'Accessories for women, ready to wear, made by hand or strung to your own design.', top: 'Back to top', contact: 'Contact', social: 'Ceila elsewhere', phone: 'Phone', whatsapp: 'WhatsApp' },
+  footer: { shop: 'Shop', make: 'Make yours', about: 'Accessories for women, ready to wear, made by hand or strung to your own design.', top: 'Back to top', goods: 'In the shop', all: 'Everything', contact: 'Contact', social: 'Ceila elsewhere', phone: 'Phone', whatsapp: 'WhatsApp' },
 
   notFound: { title: 'This one slipped off the strand', text: 'The page you were looking for is not here. These are.', shop: 'Go to the shop', make: 'Make yours', meta: 'Page not found, Ceila' },
 

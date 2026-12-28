@@ -1,58 +1,52 @@
 .shop { padding: clamp(0.5rem, 1.4vw, 1.25rem) var(--edge) var(--section); min-block-size: 100svh; }
 .shop h1 { display: inline; }
-.shop-top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.shop-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); }
 .count { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* One line: what kind, only which, in what order. It stays while she looks. */
-.filters { position: sticky; inset-block-start: var(--head); z-index: 5; display: flex; align-items: center; gap: 0 1.5rem; margin-inline: calc(var(--edge) * -1); padding: 0.25rem var(--edge); margin-block-end: clamp(0.75rem, 1.4vw, 1.25rem); background: var(--petal); }
+.filters { position: sticky; inset-block-start: var(--head); z-index: 5; display: flex; align-items: center; gap: 0 var(--sp-5); margin-inline: calc(var(--edge) * -1); padding: var(--sp-1) var(--edge); margin-block-end: clamp(0.75rem, 1.4vw, 1.25rem); background: var(--ground); }
 .filters-in { position: relative; display: flex; align-items: center; gap: 0 clamp(1rem, 2vw, 1.75rem); flex: 1; min-inline-size: 0; }
 .kinds, .only { flex: none; }
 .kinds { display: flex; gap: 0 clamp(1rem, 1.7vw, 1.6rem); }
 .kind { position: relative; flex: none; }
 .kind input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.kind span { display: inline-flex; align-items: center; justify-content: center; min-block-size: 2.75rem; min-inline-size: 2.75rem; white-space: nowrap; text-decoration: underline transparent; text-decoration-thickness: 2px; text-underline-offset: 0.45em; transition: text-decoration-color 0.2s; }
-.kind:hover span { text-decoration-color: var(--thread); }
-.kind input:checked + span { color: var(--cherry); font-weight: 500; text-decoration-color: currentColor; }
-.kind span::after { content: attr(data-t); font-weight: 500; block-size: 0; visibility: hidden; inline-size: 0; }
-.kind input:focus-visible + span { outline: 2px solid var(--berry); outline-offset: 2px; border-radius: var(--round); }
-.only { display: flex; gap: 0 1.25rem; margin-inline-start: auto; }
-.check { display: inline-flex; align-items: center; gap: 0.5rem; min-block-size: 2.75rem; white-space: nowrap; cursor: pointer; }
-.check input { appearance: none; flex: none; display: grid; place-items: center; inline-size: 1.2rem; block-size: 1.2rem; margin: 0; border-radius: var(--round); background: var(--pearl); box-shadow: inset 0 0 0 1px #b9798a; cursor: pointer; }
-.check input:checked { background: var(--cherry); box-shadow: none; }
-.check input:checked::before { content: ''; inline-size: 0.62rem; block-size: 0.32rem; border: solid var(--pearl); border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
-.select { position: relative; display: block; flex: none; }
-.select select { appearance: none; min-block-size: 2.75rem; padding-inline: 0 1.4rem; border: 0; background: none; cursor: pointer; field-sizing: content; }
+.kind span { display: inline-flex; align-items: center; justify-content: center; min-block-size: var(--touch); min-inline-size: var(--touch); white-space: nowrap; text-decoration: underline transparent; text-decoration-thickness: 2px; text-underline-offset: 0.45em; transition: text-decoration-color var(--fast); }
+.kind:hover span { text-decoration-color: var(--line-field); }
+.kind input:checked + span { color: var(--action); font-weight: var(--w-strong); text-decoration-color: currentColor; }
+.kind span::after { content: attr(data-t); font-weight: var(--w-strong); block-size: 0; visibility: hidden; inline-size: 0; }
+.kind input:focus-visible + span { outline: var(--focus); outline-offset: 2px; border-radius: var(--r-1); }
+.only { display: flex; gap: 0 var(--sp-5); margin-inline-start: auto; }
+.check { white-space: nowrap; }
+.select { flex: none; }
+.select select { field-sizing: content; }
 .select select:focus-visible { outline-offset: 0; }
-.select-tag select { max-inline-size: 11rem; text-overflow: ellipsis; }
-.select::after { content: ''; position: absolute; inset-block-start: calc(50% - 0.35rem); inset-inline-end: 0.2rem; inline-size: 0.45rem; block-size: 0.45rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none; }
+.select-tag select { max-inline-size: 11rem; }
 @media (max-width: 1179.9px) {
   .filters { padding-inline: 0; gap: 0; }
   .filters-in { overflow-x: auto; scrollbar-width: none; padding-inline: var(--edge); scroll-padding-inline: var(--edge); }
-  .filters .select { padding-inline: 1rem var(--edge); background: var(--petal); box-shadow: -14px 0 12px -4px var(--petal); }
+  .filters .select { padding-inline: var(--sp-4) var(--edge); background: var(--ground); box-shadow: -14px 0 12px -4px var(--ground); }
   .filters .select-tag select { max-inline-size: 11rem; text-overflow: ellipsis; }
 .select::after { inset-inline-end: calc(var(--edge) + 0.2rem); }
-  .only { margin-inline-start: 0.25rem; }
+  .only { margin-inline-start: var(--sp-1); }
 }
 /* Many categories of her own: a second line where there is room for it, never on a phone */
 @media (min-width: 1180px) { .filters, .filters-in { align-items: start; } .kinds { flex: 0 1 auto; flex-wrap: wrap; } }
 /* Small laptops: a little closer together, so that the last box is not cut */
 @media (min-width: 1100px) and (max-width: 1359.9px) {
-  .filters { font-size: 1rem; }
-  .filters-in, .kinds { gap: 0 0.65rem; }
-  .only { gap: 0 0.7rem; }
-  .check { gap: 0.35rem; }
-  .filters .select { padding-inline-start: 0.5rem; }
+  .filters { font-size: var(--t-body); }
+  .filters-in, .kinds { gap: 0 var(--sp-3); }
+  .only { gap: 0 var(--sp-3); }
+  .check { gap: var(--sp-2); }
+  .filters .select { padding-inline-start: var(--sp-2); }
 }
 .is-filtering .goods { visibility: hidden; }
-.empty { max-inline-size: 40rem; display: grid; gap: 1rem; padding-block: 1.5rem 4rem; }
-.empty h2 { font-size: 1.75rem; }
 
 /* The last card: a corner of the worktable, as wide as the row has room */
 .own { grid-row: span 3; display: grid; }
 @media (min-width: 560px) { .own { grid-column: span var(--s2); } }
 @media (min-width: 700px) { .own { grid-column: span var(--s3); } }
-.own-in { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; container-type: inline-size; min-block-size: 15rem; border-radius: calc(var(--card-round) - var(--mat) * 0.75); background: linear-gradient(115deg, #fcebe9, #f6d3d1 62%, #efc3c4); }
-.own-text { position: relative; z-index: 1; display: grid; gap: 0.7rem; justify-items: start; padding: clamp(1rem, 7cqi, 2.75rem) clamp(0.8rem, 6cqi, 2.75rem) 0; max-inline-size: 30rem; }
+.own-in { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-5); container-type: inline-size; min-block-size: 15rem; border-radius: var(--r-shot); background: var(--table); }
+.own-text { position: relative; z-index: 1; display: grid; gap: var(--sp-3); justify-items: start; padding: clamp(1rem, 7cqi, 2.75rem) clamp(0.8rem, 6cqi, 2.75rem) 0; max-inline-size: 30rem; }
 .own h2 { font-size: clamp(1.375rem, 9cqi, 2.75rem); }
 .own-dish, .own-ribbon { position: absolute; max-inline-size: none; }
 .own-ribbon { display: none; }
@@ -61,6 +55,6 @@
   .own-dish { inline-size: 24rem; inset-block: auto -7rem; inset-inline-end: -5rem; }
   .own-ribbon { display: block; inline-size: 20rem; inset-block-start: -4rem; inset-inline-end: 1rem; }
 }
-.own .own-text p { font-size: 1.0625rem; }
-@media (max-width: 559.9px) { .own .btn { padding-inline: 1.1rem; } }
-.filters[hidden] ~ .goods { margin-block-start: 1.25rem; }
+.own .own-text p { font-size: var(--t-body); }
+@media (max-width: 559.9px) { .own .btn { padding-inline: var(--sp-4); } }
+.filters[hidden] ~ .goods { margin-block-start: var(--sp-5); }

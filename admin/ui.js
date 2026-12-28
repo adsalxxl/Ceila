@@ -99,7 +99,7 @@ export function field({ label, hint, type = 'text', value = '', rows, before, af
 }
 /** A box to tick with a sentence: { el, input }. */
 export function tick({ label, hint, checked, onchange, type = 'checkbox', name, value }) {
-  const id = uid('tick'), input = h('input', { type, id, name, value, checked: !!checked, onchange, role: type === 'checkbox' ? 'switch' : null, 'aria-describedby': hint ? `${id}-hint` : null })
+  const id = uid('tick'), input = h('input', { class: type === 'checkbox' ? 'switch' : null, type, id, name, value, checked: !!checked, onchange, role: type === 'checkbox' ? 'switch' : null, 'aria-describedby': hint ? `${id}-hint` : null })
   const tip = h('span', { class: 'hint', id: `${id}-hint` }, hint)
   return { el: h('label', { class: `tick is-${type}` }, input, h('span', { class: 'tick-text' }, h('span', {}, label), hint !== undefined && tip)), input, tip }
 }
@@ -108,7 +108,7 @@ export function choose({ label, options, value = '', onchange, cls = '', hideLab
   const set = (list, v) => { fill(select, list.map((o) => (o.group ? h('optgroup', { label: o.group }, o.options.map(([k, t]) => h('option', { value: k }, t))) : h('option', { value: o[0], disabled: o[2] === 'off' }, o[1])))); select.value = v }
   set(options, value)
   return {
-    el: h('div', { class: `field-row ${cls}` }, h('div', { class: hideLabel ? 'sr' : 'label-line' }, h('label', { for: id }, label)), h('div', { class: 'select' }, select, icon('down', 18)), err),
+    el: h('div', { class: `field-row ${cls}` }, h('div', { class: hideLabel ? 'sr' : 'label-line' }, h('label', { for: id }, label)), h('div', { class: 'select' }, select), err),
     select, set, input: select,
     error(text) { if (text) { fill(err, icon('alert', 18), h('span', {}, text)); select.setAttribute('aria-invalid', 'true'); select.setAttribute('aria-describedby', eid) } else { err.replaceChildren(); select.removeAttribute('aria-invalid'); select.removeAttribute('aria-describedby') } },
   }
@@ -120,7 +120,7 @@ export function picks({ label, options, value, onchange, cls = '' }) {
   let list = options, now = value
   const paint = () => {
     const at = el.contains(document.activeElement) ? document.activeElement.dataset.id : null
-    fill(el, list.map(([id, text, count]) => h('button', { class: 'pick-one', type: 'button', data: { id }, 'aria-pressed': id === now, onclick: () => { if (id === now) return; now = id; paint(); onchange?.(id) } }, text, count > 0 && h('span', { class: 'pick-n' }, String(count)))))
+    fill(el, list.map(([id, text, count]) => h('button', { class: 'chip pick-one', type: 'button', data: { id }, 'aria-pressed': id === now, onclick: () => { if (id === now) return; now = id; paint(); onchange?.(id) } }, text, count > 0 && h('span', { class: 'pick-n' }, String(count)))))
     if (at !== null) el.querySelector(`[data-id="${CSS.escape(at)}"]`)?.focus({ preventScroll: true })
   }
   paint()

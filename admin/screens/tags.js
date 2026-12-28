@@ -24,7 +24,7 @@ export async function tagsScreen() {
       if (!name) { say(G.need); return input.focus() }
       if (shop[kind].some((t) => same(t.name, name))) { say(G.exists(name)); return input.select() }
       try { await api('POST', `/${kind}`, { name }); await load(kind); input.value = ''; paint(kind); toast(G.added(name)); input.focus() } catch (x) { say(x.code === 'offline' ? T.errors.offlineAction : x.fields?.name || x.message) }
-    } }, h('label', { for: id }, label), h('div', { class: 'adder-line' }, input, h('button', { class: 'btn is-soft', type: 'submit' }, icon('plus', 20), T.common.add)), wrong)
+    } }, h('label', { for: id }, label), h('div', { class: 'adder-line' }, input, h('button', { class: 'btn is-quiet', type: 'submit' }, icon('plus', 20), T.common.add)), wrong)
   }
 
   async function remove(kind, t) {

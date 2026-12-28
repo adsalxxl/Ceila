@@ -1,0 +1,31 @@
+/* The card a piece is sold on: pearl stock, a rose edge, the photograph mounted in it. Its shadow falls where all shadows fall here, to the
+   lower right. Shared with the admin, whose preview is this very card. */
+
+/* A photograph on the table. Always 4:3; a plain piece of the table while it is not there. */
+.shot { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r-2); background: var(--table); }
+.shot img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+
+.card { position: relative; min-inline-size: 0; padding: var(--mat); border-radius: var(--r-card); background: var(--surface); border: 1.5px solid var(--line-edge); box-shadow: var(--lift-2); transition: border-color var(--fast), box-shadow var(--fast); }
+.card .shot { border-radius: var(--r-shot); }
+@media (hover: hover) { a.card:hover, .card:has(a):hover { border-color: var(--line-edge-on); box-shadow: var(--lift-3); } }
+
+/* Name, words, price and button begin 7 px inside the picture's edge, on every card. */
+.item { --in: 0.45rem; }
+.card-top { position: relative; }
+.item-name { display: block; padding: 0.9rem var(--in) 0; font: 400 var(--t-name) / 1.18 var(--display); color: var(--heading); text-wrap: balance; }
+.item-text { padding: var(--sp-1) var(--in) 0; line-height: 1.4; }
+.item-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-3); padding: var(--sp-3) 0.15rem 0.2rem var(--in); }
+.item-price { font-size: var(--t-large); font-weight: var(--w-number); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.item-price small { font-size: var(--t-small); font-weight: var(--w-text); }
+.item-add.btn { position: relative; z-index: var(--z-part); min-block-size: var(--touch); padding: var(--sp-1) 1.15rem; white-space: nowrap; }
+.item-add.is-in { background: var(--heading); }
+.item-add:disabled { pointer-events: none; }
+/* Handmade: a small seal on the photograph */
+.made { position: absolute; inset-block-end: 0.6rem; inset-inline-start: 0.6rem; display: inline-flex; align-items: center; gap: 0.35em; padding: 0.2rem 0.7rem 0.2rem var(--sp-2); border-radius: var(--r-pill); background: var(--surface); color: var(--handmade); font-size: var(--t-small); font-weight: var(--w-strong); line-height: 1.5rem; }
+.leaf { flex: none; color: var(--handmade); }
+
+/* Words of the owner: whatever she writes stays in its place. Everything short starts at the one left edge its neighbours have; Arabic in
+   it still reads from right to left, and gets room above and below for its marks. */
+.item-name, .item-text { overflow-wrap: break-word; min-inline-size: 0; }
+:is(.item-name, .item-text)[dir='auto'] { text-align: left; }
+:root [data-rtl] { line-height: 1.55; letter-spacing: 0; }

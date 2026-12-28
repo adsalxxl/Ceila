@@ -52,7 +52,7 @@ export async function homeScreen() {
         const name = partName(id), why = on ? lacks(id) : H.partHidden
         return h('li', { class: `line is-part${on ? '' : ' is-off'}`, data: { id } }, h('span', { class: 'grip' }, icon('grip')), h('span', { class: 'line-text' }, h('b', {}, name), why && h('span', { class: 'line-count' }, why)),
           h('span', { class: 'updown' }, h('button', { class: 'round', type: 'button', data: { by: -1 }, disabled: !i, 'aria-label': T.common.up(name), onclick: () => shiftPart(id, -1) }, icon('up', 22)), h('button', { class: 'round', type: 'button', data: { by: 1 }, disabled: i === l.length - 1, 'aria-label': T.common.down(name), onclick: () => shiftPart(id, 1) }, icon('down', 22))),
-          h('label', { class: 'tick is-alone' }, h('input', { type: 'checkbox', role: 'switch', checked: on, 'aria-label': H.showPart(name), onchange: (e) => showPart(id, e.currentTarget.checked) })))
+          h('label', { class: 'tick is-alone' }, h('input', { class: 'switch', type: 'checkbox', role: 'switch', checked: on, 'aria-label': H.showPart(name), onchange: (e) => showPart(id, e.currentTarget.checked) })))
       }))
   }
   sortable(partList, { item: '.is-part[data-id]', handle: '.grip', onDrop: (l) => setParts(l.map((id) => now.parts.find((p) => p.id === id)), H.saved) })
@@ -74,7 +74,7 @@ export async function homeScreen() {
     }
   }
   for (const k of ['featured', 'ready']) {
-    adds[k] = h('button', { class: 'btn is-soft', type: 'button', onclick: () => add(k) }, icon('plus', 20), H.add)
+    adds[k] = h('button', { class: 'btn is-quiet', type: 'button', onclick: () => add(k) }, icon('plus', 20), H.add)
     sortable(lists[k], { item: '.is-home', handle: '.grip', onDrop: (l) => { set(k, l.map(Number), H.saved) } })
   }
   paint()

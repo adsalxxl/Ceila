@@ -20,6 +20,8 @@ const small = {
 /** What the admin shares with the store, served at /admin/shared/. */
 const SHARED = {
   'tokens.css': 'src/styles/tokens.css',
+  'components.css': 'src/styles/components.css',
+  'card.css': 'src/styles/card.css',
   'wordmark.js': 'src/lib/wordmark.js',
   'words.js': 'src/lib/words.js',
   'networks.js': 'src/lib/networks.js',
@@ -49,6 +51,6 @@ export default defineConfig({
   plugins: [small, shared],
   build: {
     target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 900, manifest: 'manifest.json',
-    rollupOptions: { input: [...files('src/pages', '.js'), ...files('src/styles', '.css').filter((f) => !f.endsWith('tokens.css'))].map((f) => resolve(root, f)) },
+    rollupOptions: { input: [...files('src/pages', '.js'), ...files('src/styles', '.css').filter((f) => !/(tokens|components|card)\.css$/.test(f))].map((f) => resolve(root, f)) },
   },
 })

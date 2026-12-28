@@ -1,11 +1,11 @@
 /* Not found: the last letter came off the strand */
-.lost { position: relative; isolation: isolate; margin-block-start: calc(var(--head) * -1); padding: 0 var(--edge) var(--section); min-block-size: 86svh; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; justify-items: center; align-content: start; text-align: center; overflow: clip; }
-.lost::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url('/studio/light.webp') 40% 0 / cover, linear-gradient(115deg, #fdeeec 0%, #fbe5e2 32%, #f7d8d5 68%, #f2c9c8 100%); background-blend-mode: multiply; mask-image: linear-gradient(#000 60%, transparent); }
+.lost { position: relative; isolation: isolate; margin-block-start: calc(var(--head) * -1); padding: 0 var(--edge) var(--section); min-block-size: 86svh; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); justify-items: center; align-content: start; text-align: center; overflow: clip; }
+.lost::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--table-lit); background-blend-mode: multiply; mask-image: linear-gradient(#000 60%, transparent); }
 [data-page='lost'] .head::before { background: none; }
 .lost-strand { inline-size: max(100vw, 40rem); margin-inline: calc((100% - max(100vw, 40rem)) / 2); margin-block-start: var(--head); }
 .lost-strand svg { inline-size: 100%; block-size: auto; max-inline-size: none; overflow: visible; }
 .lost p { font-size: var(--t-lead); }
-.lost .row { font-size: var(--t-body); justify-content: center; margin-block-start: 0.5rem; }
+.lost .row { font-size: var(--t-body); justify-content: center; margin-block-start: var(--sp-2); }
 .lost .is-off { translate: 46px 118px; }
 @media (prefers-reduced-motion: no-preference) {
   .lost .is-off { animation: slip 0.8s 0.7s cubic-bezier(0.5, 0, 0.8, 0.5) backwards; }

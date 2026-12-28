@@ -1,38 +1,38 @@
 /* Sold out and on sale: satin and paper from the studio (scripts/studio/ribbons.py) with real words on them. HTML in src/lib/sale.js.
-   Shared with the admin's previews: classes only, every value of the store's tokens with a fallback. */
+   Shared with the admin's previews: classes only, only tokens. */
 
 /* A band of satin round the top left corner of a card. The picture is 7.6 units wide, the corner of the card lies .7 in from its edges. */
 .ribbon { --rb: 7.25rem; position: absolute; z-index: 2; inset-block-start: calc(var(--rb) * -0.0921 - 1.5px); inset-inline-start: calc(var(--rb) * -0.0921 - 1.5px); inline-size: var(--rb); block-size: var(--rb); background: url('/studio/sale/corner-sale.webp') 0 0 / 100% 100% no-repeat; pointer-events: none; }
 .ribbon.is-gone { background-image: url('/studio/sale/corner-gone.webp'); }
-.ribbon > span { position: absolute; inset-block-start: 39.5%; inset-inline-start: 39.5%; translate: -50% -50%; rotate: -45deg; font: 600 0.9375rem / 1 var(--text, sans-serif); font-variant-numeric: tabular-nums; letter-spacing: 0.005em; white-space: nowrap; color: #fff4ee; text-shadow: 0 -0.5px 0.5px rgb(60 0 24 / 0.45), 0 0.5px 0 rgb(255 190 208 / 0.22); }
-@media (max-width: 859.9px), (min-width: 1100px) and (max-width: 1279.9px) { .ribbon { --rb: 6.5rem; } .ribbon > span { font-size: 0.875rem; } }
+.ribbon > span { position: absolute; inset-block-start: 39.5%; inset-inline-start: 39.5%; translate: -50% -50%; rotate: -45deg; font: var(--w-number) var(--t-small) / 1 var(--text); font-variant-numeric: tabular-nums; letter-spacing: 0.005em; white-space: nowrap; color: var(--on-satin); text-shadow: 0 -0.5px 0.5px rgb(60 0 24 / 0.45), 0 0.5px 0 rgb(255 190 208 / 0.22); }
+@media (max-width: 859.9px), (min-width: 1100px) and (max-width: 1279.9px) { .ribbon { --rb: 6.5rem; } .ribbon > span { font-size: var(--t-small); } }
 @media (max-width: 559.9px) { .ribbon { --rb: clamp(5.1rem, 3.1rem + 10vw, 5.75rem); } .ribbon > span { font-size: clamp(0.71875rem, 0.55rem + 0.85vw, 0.8125rem); } }
 
 /* The same satin across a pendant, its ends drawn round behind the frame */
 .sash { position: absolute; z-index: 2; aspect-ratio: 440 / 161; background: url('/studio/sale/sash-sale.webp') 0 0 / 100% 100% no-repeat; pointer-events: none; }
 .sash.is-gone { background-image: url('/studio/sale/sash-gone.webp'); }
-.sash > span { position: absolute; inset-inline: 0 3%; inset-block-start: 51%; translate: 0 -50%; text-align: center; font: 600 1rem / 1 var(--text, sans-serif); font-variant-numeric: tabular-nums; white-space: nowrap; color: #fff4ee; text-shadow: 0 -0.5px 0.5px rgb(60 0 24 / 0.45); }
+.sash > span { position: absolute; inset-inline: 0 3%; inset-block-start: 51%; translate: 0 -50%; text-align: center; font: var(--w-number) var(--t-body) / 1 var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--on-satin); text-shadow: 0 -0.5px 0.5px rgb(60 0 24 / 0.45); }
 
 /* The tag. Its paper stretches over whatever is written on it; the gold eyelet is the point it swings round. */
-.ptag { --tu: 0.6875rem; --tie: calc(var(--mat, 0.6rem) + 0.45rem + 1.5px); position: relative; display: inline-block; max-inline-size: 100%; color: var(--wine, #4a0a22); vertical-align: middle; }
-.ptag-paper { position: relative; display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; min-block-size: calc(var(--tu) * 3.1); padding: calc(var(--tu) * 0.36) calc(var(--tu) * 0.8) calc(var(--tu) * 0.36) calc(var(--tu) * 1.85); transform-origin: calc(var(--tu) * 1.02) 50%; rotate: -1deg; line-height: 1.3; }
+.ptag { --tu: 0.6875rem; --tie: calc(var(--mat, 0.6rem) + 0.45rem + 1.5px); position: relative; display: inline-block; max-inline-size: 100%; color: var(--ink); vertical-align: middle; }
+.ptag-paper { position: relative; display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-2); min-block-size: calc(var(--tu) * 3.1); padding: calc(var(--tu) * 0.36) calc(var(--tu) * 0.8) calc(var(--tu) * 0.36) calc(var(--tu) * 1.85); transform-origin: calc(var(--tu) * 1.02) 50%; rotate: -1deg; line-height: 1.3; }
 .ptag-paper > * { position: relative; }
 .ptag-paper::before { content: ''; position: absolute; inset: calc(var(--tu) * -0.32) calc(var(--tu) * -0.8) calc(var(--tu) * -0.62) calc(var(--tu) * -0.4); border: solid transparent; border-width: calc(var(--tu) * 1.35) calc(var(--tu) * 1.2) calc(var(--tu) * 1.6) calc(var(--tu) * 1.35); border-image: url('/studio/sale/tag.webp') 66 59 78 66 fill stretch; }
 .ptag-paper::after { content: ''; position: absolute; inset-block-start: calc(50% - var(--tu) * 0.7); inset-inline-start: calc(var(--tu) * 0.32); inline-size: calc(var(--tu) * 1.4); block-size: calc(var(--tu) * 1.4); background: url('/studio/sale/eyelet.webp') 0 0 / 100% 100%; }
 .ptag-thread { position: absolute; z-index: 1; pointer-events: none; inset-block-start: calc(50% - var(--tu) * 0.6); inset-inline-start: calc(var(--tie) * -1 - 1px); inline-size: calc((var(--tie) + 1px + var(--tu) * 1.05) * 1.18); aspect-ratio: 240 / 87; background: url('/studio/sale/tie.webp') 0 0 / 100% 100%; block-size: auto; }
-.ptag-now { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ptag-now b { font-weight: 600; }
-.ptag-now small { font-size: 0.9375rem; font-weight: 400; }
-.ptag-was { position: relative; text-decoration: none; font-size: 0.9375rem; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; color: color-mix(in srgb, var(--wine, #4a0a22) 82%, #f4e2d3); }
+.ptag-now { font-weight: var(--w-number); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ptag-now b { font-weight: var(--w-number); }
+.ptag-now small { font-size: var(--t-small); font-weight: var(--w-text); }
+.ptag-was { position: relative; text-decoration: none; font-size: var(--t-small); font-weight: var(--w-text); font-variant-numeric: tabular-nums; white-space: nowrap; color: color-mix(in srgb, var(--ink) 82%, #f4e2d3); }
 /* crossed out by a thread */
 .ptag-was::after { content: ''; position: absolute; inset: auto -0.2rem; inset-block-start: calc(50% - 0.25rem); block-size: 0.5rem; background: url('/studio/sale/strike.svg') 0 0 / 100% 100%; }
 /* Too long for one line of a narrow card: the old price goes below the new one, and the paper stays close to both. */
 .ptag.is-long .ptag-paper { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; line-height: 1.22; }
-.ptag-until { flex-basis: 100%; font-size: 0.9375rem; font-weight: 400; }
+.ptag-until { flex-basis: 100%; font-size: var(--t-small); font-weight: var(--w-text); }
 .ptag.is-large { --tu: 0.875rem; padding-inline-start: calc(var(--tu) * 3.1); }
-.ptag.is-large .ptag-paper { gap: 0 0.7rem; padding-block: calc(var(--tu) * 0.55); padding-inline: calc(var(--tu) * 2.05) calc(var(--tu) * 1.1); }
+.ptag.is-large .ptag-paper { gap: 0 var(--sp-3); padding-block: calc(var(--tu) * 0.55); padding-inline: calc(var(--tu) * 2.05) calc(var(--tu) * 1.1); }
 .ptag.is-large .ptag-thread { inset-block-start: calc(50% - var(--tu) * 1.22); inset-inline-start: 0; inline-size: calc(var(--tu) * 4.58); aspect-ratio: 300 / 153; background-image: url('/studio/sale/loop.webp'); }
-.ptag.is-large .ptag-was { font-size: 1.0625rem; }
+.ptag.is-large .ptag-was { font-size: var(--t-body); }
 
 /* On a small phone its two prices always lie one above the other, so that the paper stays close to them */
 @media (max-width: 389.9px) { .ptag.is-large .ptag-paper { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; line-height: 1.22; } }

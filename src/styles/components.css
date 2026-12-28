@@ -1,0 +1,113 @@
+/* The components, each written once, for store and admin. Every state is here: at rest, under the pointer, pressed, focus, busy, off, wrong.
+   Only tokens. Seen together at /design-system/. The card and its picture: card.css. Ribbon and tag: sale.css. Bar and pop-up: news.css. */
+
+:focus-visible { outline: var(--focus); outline-offset: var(--focus-gap); }
+.sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Button. One main button for each thing on a page; the others are quiet or links. */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-block-size: var(--control); padding: var(--sp-2) var(--sp-5); border-radius: var(--r-pill); background: var(--action); color: var(--on-action); font-weight: var(--w-strong); line-height: var(--l-short); text-decoration: none; text-align: center; transition: background-color var(--fast), box-shadow var(--fast); }
+.btn:hover { background: var(--action-on); }
+.btn:active { background: var(--action-down); }
+.btn svg { flex: none; }
+.btn.is-small { min-block-size: var(--touch); padding: var(--sp-1) 1.15rem; }
+.btn.is-wide { inline-size: 100%; }
+.btn.is-quiet { background: transparent; color: var(--heading); box-shadow: var(--thin) var(--line-field); }
+.btn.is-quiet:hover { background: var(--sunken); }
+.btn.is-quiet:active { background: var(--shade); }
+.btn.is-danger { background: var(--danger); }
+.btn.is-danger:is(:hover, :active) { background: var(--danger-on); }
+.btn:is(.is-busy, [aria-disabled]) { background: var(--shade); color: var(--ink); cursor: progress; }
+.btn:is(:disabled, .is-out) { background: var(--shade); color: color-mix(in srgb, var(--ink) 82%, var(--shade)); box-shadow: none; cursor: not-allowed; }
+
+/* A link that stands alone. In a line of text a link is only underlined. */
+.link { display: inline-flex; align-items: center; gap: var(--sp-2); min-block-size: var(--touch); font-weight: var(--w-strong); text-align: start; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--heading) 55%, transparent); text-underline-offset: 0.35em; }
+.link:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+.link:active { color: var(--action); }
+.link.is-light { font-weight: var(--w-text); font-size: var(--t-small); }
+
+/* Field: label above, hint and error below, always in this order.
+   <div class="field-box"><label class="field-label">, <input class="field">, <p class="hint">, <p class="field-wrong"></div> */
+.field-box { display: grid; gap: 0.35rem; min-inline-size: 0; align-content: start; }
+.field-label { display: block; font-weight: var(--w-strong); line-height: var(--l-short); }
+.field-label small { font-size: var(--t-small); font-weight: var(--w-text); color: var(--quiet); }
+.field { inline-size: 100%; min-inline-size: 0; min-block-size: var(--control); margin: 0; padding: 0.6rem var(--sp-4); border: 0; border-radius: var(--r-3); background: var(--surface); box-shadow: var(--thin) var(--line-field); color: var(--ink); font-size: var(--t-body); line-height: var(--l-short); appearance: none; transition: box-shadow var(--fast); }
+.field:hover { box-shadow: var(--thin) var(--heading); }
+.field:focus-visible { outline: var(--focus); outline-offset: 0; }
+.field::placeholder { color: var(--quiet); opacity: 1; }
+.field:disabled { background: var(--shade); box-shadow: none; cursor: not-allowed; }
+.field[aria-invalid='true'] { background: var(--danger-tint); box-shadow: var(--thick) var(--danger); }
+textarea.field { display: block; resize: vertical; }
+/* Alone with its button, or the name she types: round like a button */
+.field.is-pill { border-radius: var(--r-pill); padding-inline: 1.35rem; }
+.hint { font-size: var(--t-small); line-height: var(--l-short); color: var(--quiet); }
+.hint.is-telling { font-weight: var(--w-strong); color: var(--ink); }
+.field-wrong { font-size: var(--t-small); font-weight: var(--w-strong); line-height: var(--l-short); color: var(--danger); }
+:is(.hint, .field-wrong):empty { display: none; }
+/* A field with something to choose in front of it: <div class="field-join"><span class="select"><select class="field">…</span><input class="field"></div> */
+.field-join { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+.field-join > .select .field { inline-size: auto; max-inline-size: 9.5rem; border-start-end-radius: 0; border-end-end-radius: 0; }
+.field-join > .field { border-start-start-radius: 0; border-end-start-radius: 0; margin-inline-start: -1px; inline-size: calc(100% + 1px); }
+.field-join :is(.field:hover, .field:focus-visible, [aria-invalid='true']) { position: relative; z-index: var(--z-part); }
+
+/* Something to choose from a list. Bare in a line of filters; with .field on the select it is a field. */
+.select { position: relative; display: block; min-inline-size: 0; }
+.select select { appearance: none; min-block-size: var(--touch); padding-inline: 0 var(--sp-5); border: 0; background-color: transparent; cursor: pointer; text-overflow: ellipsis; }
+.select .field { min-block-size: var(--control); padding-inline: var(--sp-4) 2.4rem; background-color: var(--surface); }
+.select::after { content: ''; position: absolute; z-index: var(--z-part); inset-block-start: calc(50% - 0.35rem); inset-inline-end: 0.2rem; inline-size: 0.45rem; block-size: 0.45rem; border: solid var(--heading); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none; }
+.select:has(.field)::after { inset-inline-end: 1.1rem; }
+
+/* Box to tick, and switch: for something that holds at once */
+.check { display: inline-flex; align-items: center; gap: var(--sp-2); min-block-size: var(--touch); cursor: pointer; }
+.check input { appearance: none; flex: none; display: grid; place-items: center; inline-size: 1.25rem; block-size: 1.25rem; margin: 0; border-radius: var(--r-1); background: var(--surface); box-shadow: var(--thin) var(--line-field); cursor: pointer; }
+.check:hover input:not(:checked, :disabled) { box-shadow: var(--thin) var(--heading); }
+.check input:checked { background: var(--action); box-shadow: none; }
+.check input:checked::before { content: ''; inline-size: 0.62rem; block-size: 0.32rem; border: solid var(--on-action); border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+.check:has(input:disabled) { color: var(--quiet); cursor: not-allowed; }
+.switch { appearance: none; flex: none; display: block; position: relative; inline-size: 3rem; block-size: 1.75rem; margin: 0; border-radius: var(--r-pill); background: var(--line-field); cursor: pointer; transition: background-color var(--fast); }
+.switch::after { content: ''; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; inline-size: calc(1.75rem - 6px); block-size: calc(1.75rem - 6px); border-radius: 50%; background: var(--surface); transition: inset-inline-start var(--fast); }
+:is(.switch:checked, [aria-checked='true'] > .switch) { background: var(--heading); }
+:is(.switch:checked, [aria-checked='true'] > .switch)::after { inset-inline-start: calc(1.25rem + 3px); }
+.switch:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Chip: one of several, side by side. A link, a button (aria-pressed), or the span after a radio button. */
+.chip { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-block-size: var(--touch); min-inline-size: var(--touch); max-inline-size: 100%; padding: var(--sp-1) var(--sp-4); border-radius: var(--r-pill); box-shadow: var(--thin) var(--line-edge); line-height: var(--l-short); text-decoration: none; transition: background-color var(--fast), box-shadow var(--fast); }
+.chip:hover, input:hover + .chip { background: var(--surface); box-shadow: var(--thin) var(--line-field); }
+.chip:active { background: var(--shade); }
+.chip:is(.is-on, [aria-pressed='true'], [aria-current]), input:checked + .chip { background: var(--surface); box-shadow: var(--thick) var(--action); }
+input:focus-visible + .chip { outline: var(--focus); outline-offset: var(--focus-gap); }
+input:disabled + .chip, .chip:disabled { color: var(--quiet); background: none; cursor: not-allowed; }
+.opt { position: relative; display: inline-flex; }
+.opt input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.dot { flex: none; inline-size: 1.15rem; block-size: 1.15rem; margin-inline-start: -0.2rem; border-radius: 50%; box-shadow: var(--thin) rgb(122 18 56 / 0.25); }
+
+/* How many */
+.qty { display: inline-flex; align-items: center; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--thin) var(--line-field); }
+.qty button { display: grid; place-items: center; inline-size: var(--touch); block-size: var(--touch); border-radius: var(--r-pill); font-size: var(--t-large); line-height: 1; color: var(--heading); transition: background-color var(--fast); }
+.qty button:hover { background: var(--sunken); }
+.qty button:active { background: var(--shade); }
+.qty button:disabled { background: none; color: var(--line-field); cursor: not-allowed; }
+.qty output { min-inline-size: 1.5rem; text-align: center; font-weight: var(--w-strong); font-variant-numeric: tabular-nums; }
+
+/* Notice: something to know, right where it matters */
+.notice { display: grid; gap: var(--sp-1); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-3); background: var(--sunken); line-height: var(--l-short); }
+.notice.is-good { background: var(--success-tint); color: var(--success); font-weight: var(--w-strong); }
+.notice.is-wrong { background: var(--danger-tint); color: var(--danger); font-weight: var(--w-strong); }
+
+/* How far an order is: pearls on a thread. <ol class="thread"><li class="is-past"><i></i>New</li><li class="is-now" aria-current="step">… */
+.thread { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 0; max-inline-size: 30rem; }
+.thread li { position: relative; display: grid; justify-items: center; gap: 0.35rem; font-size: var(--t-small); line-height: var(--l-short); text-align: center; color: var(--quiet); }
+.thread li + li::before { content: ''; position: absolute; inset-block-start: 0.7rem; inset-inline: calc(-50% + 0.75rem) calc(50% + 0.75rem); block-size: 1.5px; background: var(--line-edge); }
+.thread li:is(.is-past, .is-now) + li:is(.is-past, .is-now)::before { background: var(--heading); }
+.thread i { display: block; inline-size: 1.45rem; block-size: 1.45rem; border-radius: 50%; border: 1.5px solid var(--line-field); background: var(--surface); }
+.thread .is-past i { border: 0; background: url('/studio/sprites/pearl-white.webp') center / 112% no-repeat; }
+.thread .is-now i { border: 0; background: url('/studio/sprites/glass-cherry.webp') center / 112% no-repeat; }
+.thread .is-now { color: var(--heading); font-weight: var(--w-number); }
+
+/* Lines of a sum: words left, numbers right */
+.sum { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-4); padding-block: 0.15rem; font-variant-numeric: tabular-nums; }
+.sum.is-total { margin-block-start: var(--sp-2); padding-block-start: var(--sp-2); border-block-start: 1px solid var(--line); font-size: var(--t-large); font-weight: var(--w-number); }
+
+/* Nothing here: what is so, why, and the one thing to do about it */
+.empty { display: grid; justify-items: start; gap: var(--sp-3); max-inline-size: 36rem; padding-block: var(--sp-6) var(--sp-8); }
+.empty :is(h2, .empty-title) { font: 400 var(--t-sub) / var(--l-display) var(--display); color: var(--heading); }
+.empty :is(.btn, .row) { margin-block-start: var(--sp-2); }

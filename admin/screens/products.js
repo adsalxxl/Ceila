@@ -118,7 +118,7 @@ export async function productsScreen() {
     if (did === 'copy') try { const c = await api('POST', `/products/${p.id}/copy`); await load('products'); view.fresh = c.id; paint(); toast(P.isCopied(c.name)); list.querySelector(`[data-id="${c.id}"]`)?.scrollIntoView({ block: 'nearest' }) } catch (e) { failed(e) }
   }
 
-  const flag = (p, key, on, label, change, said) => h('button', { class: 'flag', type: 'button', role: 'switch', 'aria-checked': on, 'aria-label': `${label}: ${p.name}`, data: { key }, onclick: () => update(p, change, said) }, h('i'))
+  const flag = (p, key, on, label, change, said) => h('button', { class: 'flag', type: 'button', role: 'switch', 'aria-checked': on, 'aria-label': `${label}: ${p.name}`, data: { key }, onclick: () => update(p, change, said) }, h('i', { class: 'switch' }))
   const shift = (p, by) => {
     const ids = shop.products.map((x) => x.id), i = ids.indexOf(p.id), to = i + by
     if (to < 0 || to >= ids.length) return

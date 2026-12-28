@@ -8,7 +8,7 @@
   --cx: 50%;
   --name: calc(var(--h) - 0.315 * var(--w) - 0.02 * var(--h));
   --size: calc(0.08 * var(--w));
-  position: relative; isolation: isolate; block-size: var(--h); overflow: clip; color: var(--wine);
+  position: relative; isolation: isolate; block-size: var(--h); overflow: clip; color: var(--ink);
 }
 .hero-loop { position: absolute; inset-block-start: var(--name); left: calc(var(--cx) - var(--w) / 2); inline-size: var(--w); block-size: 0; z-index: 1; }
 .still { display: none; position: absolute; left: 0; top: 0; inline-size: 100%; block-size: auto; max-inline-size: none; overflow: visible; pointer-events: none; }
@@ -16,12 +16,12 @@
 .is-live .still { display: none; }
 
 /* Shadows that reach the lower end run out too. */
-.hero::after { content: ''; position: absolute; z-index: 1; inset: auto 0 0; block-size: 2.25rem; background: linear-gradient(rgb(252 235 233 / 0), rgb(252 235 233 / 0.6) 55%, var(--petal)); pointer-events: none; }
+.hero::after { content: ''; position: absolute; z-index: 1; inset: auto 0 0; block-size: 2.25rem; background: linear-gradient(rgb(252 235 233 / 0), rgb(252 235 233 / 0.6) 55%, var(--ground)); pointer-events: none; }
 
 /* The table */
 /* The table and its light run out into the ground of the page, slowly; what lies on it does not fade. */
 .hero-table { position: absolute; inset: 0; z-index: 0; }
-.hero-light { position: absolute; inset: 0; background: url('/studio/light.webp') 40% 0 / cover, linear-gradient(115deg, #fdeeec 0%, #fbe5e2 32%, #f7d8d5 68%, #f2c9c8 100%); background-blend-mode: multiply;
+.hero-light { position: absolute; inset: 0; background: var(--table-lit); background-blend-mode: multiply;
   mask-image: linear-gradient(#000 48%, rgb(0 0 0 / 0.93) 56%, rgb(0 0 0 / 0.76) 66%, rgb(0 0 0 / 0.5) 77%, rgb(0 0 0 / 0.24) 87%, rgb(0 0 0 / 0.07) 95%, transparent); }
 .prop { position: absolute; block-size: auto; max-inline-size: none; inline-size: calc(var(--s) * var(--w)); left: calc(var(--cx) + var(--x) * var(--w)); top: calc(var(--name) + var(--y) * var(--w));
   /* A cut-out never shows where it ends. */
@@ -32,7 +32,7 @@
 .prop-ribbon-1 { --s: 0.5; --x: 0.47; top: calc(-0.05 * var(--w)); }
 .prop-cherries-1 { --s: 0.35; --x: 0.565; --y: -0.04; }
 .prop-beads-1, .prop-beads-2 { mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent); }
-.prop-beads-1 { transition: opacity 0.35s, visibility 0.35s; }
+.prop-beads-1 { transition: opacity var(--calm), visibility var(--calm); }
 .is-hers .prop-beads-1 { opacity: 0; visibility: hidden; } /* the links move there */
 .prop-beads-1 { --s: 0.19; --x: -0.61; top: calc(0.02 * var(--w)); }
 .prop-beads-2 { --s: 0.16; --x: -0.36; --y: 0.13; }
@@ -40,22 +40,22 @@
 
 /* The words, inside the loop */
 .hero-words { position: absolute; z-index: 2; pointer-events: none; left: calc(var(--cx) - var(--w) / 2); inline-size: var(--w); text-align: center; inset-block-start: calc(var(--name) - 0.515 * var(--w)); }
-.hero h1 { font-size: var(--size); line-height: 1.06; letter-spacing: -0.012em; color: var(--berry); }
+.hero h1 { font-size: var(--size); line-height: 1.06; letter-spacing: -0.012em; color: var(--heading); }
 .hero h1 span { display: block; }
 .hero-form { position: absolute; z-index: 3; left: calc(var(--cx) - var(--form) / 2); inline-size: var(--form); --form: min(0.6 * var(--w), 30rem); inset-block-start: calc(var(--name) - 0.295 * var(--w)); }
-.name-bar { display: flex; align-items: center; gap: 0.25rem; padding: 0.3rem; border-radius: 99px; background: var(--pearl); box-shadow: 0 1px 1px rgb(168 60 78 / 0.1), 6px 10px 22px rgb(168 60 78 / 0.16); }
-.name-bar:focus-within { outline: 2px solid var(--berry); outline-offset: 2px; }
-.name-bar input { flex: 1; min-inline-size: 0; block-size: 3rem; padding: 0 0.5rem 0 1.25rem; border: 0; background: none; outline: none; font: 400 1.375rem / 3rem var(--display); letter-spacing: 0.01em; text-transform: lowercase; color: var(--berry); }
-.name-bar input::placeholder { font: 400 1.0625rem / 1.2 var(--text); letter-spacing: 0; text-transform: none; color: color-mix(in srgb, var(--wine) 82%, var(--pearl)); opacity: 1; line-height: 3rem; }
-.name-bar .btn { flex: none; min-block-size: 3rem; padding: 0.5rem 1.35rem; font-weight: 500; white-space: nowrap; }
-.hero-form .hint { position: absolute; inset-inline: 0; text-align: center; margin-block-start: 0.5rem; }
+.name-bar { display: flex; align-items: center; gap: var(--sp-1); padding: var(--sp-1); border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--lift-1), var(--thin) var(--line-edge); }
+.name-bar:focus-within { outline: var(--focus); outline-offset: 2px; }
+.name-bar input { flex: 1; min-inline-size: 0; block-size: 3rem; padding: 0 var(--sp-2) 0 var(--sp-5); border: 0; background: none; outline: none; font: 400 var(--t-name) / 3rem var(--display); letter-spacing: 0.01em; text-transform: lowercase; color: var(--heading); }
+.name-bar input::placeholder { font: 400 var(--t-body) / 1.2 var(--text); letter-spacing: 0; text-transform: none; color: var(--quiet); opacity: 1; line-height: 3rem; }
+.name-bar .btn { flex: none; min-block-size: var(--control); padding: var(--sp-2) var(--sp-5); font-weight: var(--w-strong); white-space: nowrap; }
+.hero-form .hint { position: absolute; inset-inline: 0; text-align: center; margin-block-start: var(--sp-2); }
 .hero-form .hint:not(.is-telling) { inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
-.hero-form .hint.is-telling { font-weight: 500; }
+.hero-form .hint.is-telling { font-weight: var(--w-strong); }
 
 /* Charms are buttons; the pictures are on the canvas. */
-.swap { position: absolute; z-index: 2; border-radius: 1rem; touch-action: pan-y; }
-.swap-tag { position: absolute; z-index: 2; padding: 0.35rem 0.85rem; border-radius: 99px; background: var(--pearl); font-size: var(--t-small); line-height: 1.4; white-space: nowrap; pointer-events: none; color: var(--wine); transition: opacity 0.4s, left 0.35s var(--ease), top 0.35s var(--ease); animation: appear 0.6s both; }
-.swap-tag::before { content: ''; position: absolute; left: calc(var(--at, 1.4rem) - 1px); bottom: 100%; block-size: var(--lead, 1.25rem); border-inline-start: 2px dotted var(--cherry); }
+.swap { position: absolute; z-index: 2; border-radius: var(--r-card); touch-action: pan-y; }
+.swap-tag { position: absolute; z-index: 2; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-pill); background: var(--surface); font-size: var(--t-small); line-height: 1.4; white-space: nowrap; pointer-events: none; color: var(--ink); transition: opacity var(--calm), left var(--calm) var(--ease), top var(--calm) var(--ease); animation: appear 0.6s both; }
+.swap-tag::before { content: ''; position: absolute; left: calc(var(--at, 1.4rem) - 1px); bottom: 100%; block-size: var(--lead, 1.25rem); border-inline-start: 2px dotted var(--action); }
 .swap-tag.is-done { opacity: 0; }
 @keyframes appear { from { opacity: 0; } }
 
@@ -91,7 +91,7 @@
   .hero h1 { line-height: 1.01; }
   .hero h1 span { inline-size: min-content; min-inline-size: 5.6em; margin-inline: auto; text-wrap: balance; max-inline-size: 5.6em; }
   .hero-form { --form: min(100vw - 2rem, 26rem); inset-block-start: auto; inset-block-end: max(1.25rem, env(safe-area-inset-bottom), (var(--h) - var(--name) - 0.33 * var(--w) - 3.6rem) / 2); }
-  .hero-form .hint { inset-block-end: 100%; margin-block: 0 0.4rem; }
+  .hero-form .hint { inset-block-end: 100%; margin-block: 0 var(--sp-2); }
 }
 @media (max-width: 599.9px) and (max-aspect-ratio: 5/4) {
   .prop-spool { --s: 0.42; --x: -0.67; }
@@ -113,7 +113,7 @@
   .prop-beads-2 { --s: 0.17; --x: -0.5; --y: 0.08; }
 }
 @media (max-width: 359.9px), (min-aspect-ratio: 5/4) and (max-width: 700px) {
-  .name-bar .btn { padding-inline: 1rem; }
-  .name-bar input { padding-inline-start: 0.9rem; font-size: 1.25rem; }
-  .name-bar input::placeholder { font-size: 1rem; }
+  .name-bar .btn { padding-inline: var(--sp-4); }
+  .name-bar input { padding-inline-start: var(--sp-4); font-size: var(--t-large); }
+  .name-bar input::placeholder { font-size: var(--t-body); }
 }

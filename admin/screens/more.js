@@ -21,7 +21,7 @@ export async function deletedScreen() {
   const days = (p) => Math.ceil((new Date(p.deletedAt).getTime() + 30 * 864e5 - Date.now()) / 864e5)
   const paint = () => {
     fill(list, shop.deleted.map((p) => h('li', { class: 'row is-gone' }, picture(p), h('span', { class: 'row-text' }, h('b', { dir: 'auto' }, p.name), h('span', { class: 'row-sub' }, D.days(days(p)))),
-      h('button', { class: 'btn is-soft', type: 'button', 'aria-label': D.backThis(p.name), onclick: async () => {
+      h('button', { class: 'btn is-quiet', type: 'button', 'aria-label': D.backThis(p.name), onclick: async () => {
         try { const b = await api('POST', `/products/${p.id}/restore`); keep(b); paint(); toast(D.isBack(b.name), { label: D.show, action: async () => { try { keep(await api('PATCH', `/products/${b.id}`, { hidden: false })); toast(T.products.isShown(b.name)) } catch (e) { failed(e) } } }) } catch (e) { failed(e) }
       } }, D.back))))
     list.hidden = !shop.deleted.length

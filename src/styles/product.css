@@ -5,39 +5,32 @@
 .gallery-in .shot { inline-size: 100%; border-radius: 0; scroll-snap-align: start; scroll-snap-stop: always; cursor: zoom-in; }
 .gallery-in:focus-visible, .gallery-in .shot:focus-visible { outline-offset: -6px; }
 /* Eight fit side by side on a large window; on a phone the row scrolls. */
-.thumbs { position: relative; display: flex; gap: clamp(0.5rem, 0.8vw, 0.75rem); margin: 0.5rem 0 0; padding: 0.25rem var(--edge); overflow-x: auto; scrollbar-width: none; }
+.thumbs { position: relative; display: flex; gap: clamp(0.5rem, 0.8vw, 0.75rem); margin: var(--sp-2) 0 0; padding: var(--sp-1) var(--edge); overflow-x: auto; scrollbar-width: none; }
 .thumbs li { flex: 0 1 6.5rem; min-inline-size: 4.5rem; }
-.thumbs .shot { border-radius: 0.5rem; }
-.thumbs .shot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(150 40 66 / 0.14); transition: box-shadow 0.2s; }
-.thumbs .shot:hover::after { box-shadow: inset 0 0 0 1.5px var(--cherry); }
-.thumbs .shot[aria-current]::after { box-shadow: inset 0 0 0 2.5px var(--cherry), inset 0 0 0 4.5px var(--pearl); }
+.thumbs .shot { border-radius: var(--r-2); }
+.thumbs .shot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--thin) var(--line-edge); transition: box-shadow var(--fast); }
+.thumbs .shot:hover::after { box-shadow: var(--thick) var(--action); }
+.thumbs .shot[aria-current]::after { box-shadow: var(--thick) var(--action), inset 0 0 0 4.5px var(--surface); }
 
-.buy { display: grid; gap: 1.1rem; align-content: start; padding-block: 1.5rem 0; }
+.buy { display: grid; gap: var(--sp-4); align-content: start; padding-block: var(--sp-5) 0; }
 .buy > * { min-inline-size: 0; }
-.buy h1 { font-size: clamp(2rem, 1.5rem + 1.45vw, 2.75rem); }
-.buy-price { display: flex; align-items: center; gap: 1.25rem; font-size: 1.375rem; line-height: 1.5rem; margin-block-start: -0.35rem; font-variant-numeric: tabular-nums; }
+.buy h1 { font-size: var(--t-section); }
+.buy-price { display: flex; align-items: center; gap: var(--sp-5); font-size: var(--t-large); line-height: 1.5rem; margin-block-start: -0.35rem; font-variant-numeric: tabular-nums; }
 .buy-price .made { position: static; }
 .buy-text { font-size: var(--t-lead); max-inline-size: 34rem; }
-.buy-yours { display: grid; gap: 0.65rem; justify-items: start; }
-.buy-strand { position: relative; inline-size: 100%; block-size: clamp(9.5rem, 21svh, 14rem); border-radius: var(--card-round); overflow: hidden; background: linear-gradient(115deg, #fdeeec, #f9dfdc 45%, #f2c9c8); }
+.buy-yours { display: grid; gap: var(--sp-3); justify-items: start; }
+.buy-strand { position: relative; inline-size: 100%; block-size: clamp(9.5rem, 21svh, 14rem); border-radius: var(--r-card); overflow: hidden; background: var(--table); }
 .buy-yours .hint { margin: -0.25rem 0 0; }
-.choices { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; }
-.choice { display: flex; align-items: center; gap: 0.6rem; }
+.choices { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-6); }
+.choice { display: flex; align-items: center; gap: var(--sp-2); }
 .choice legend { float: left; margin-block-end: 0.15rem; }
-.choice-in { display: flex; gap: 0.35rem; }
-.opt { position: relative; }
-.opt input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.opt span { display: inline-flex; align-items: center; gap: 0.5rem; min-block-size: 2.75rem; padding-inline: 0.65rem 0.95rem; border-radius: 99px; }
-.opt input:checked + span { background: var(--pearl); }
-.opt:hover span { background: color-mix(in srgb, var(--pearl) 55%, transparent); }
-.opt input:focus-visible + span { outline: 2px solid var(--berry); outline-offset: 1px; }
-.dot { flex: none; inline-size: 1.15rem; block-size: 1.15rem; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(122 18 56 / 0.2); }
-.buy-go { display: flex; gap: 0.75rem; }
+.choice-in { display: flex; gap: var(--sp-2); }
+.buy-go { display: flex; gap: var(--sp-3); }
 .buy-go .btn { flex: 1; }
-.buy-go .qty button { block-size: 3.25rem; }
-.facts { display: grid; gap: 0.35rem; }
-.facts div { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; }
-.facts dt { color: var(--berry); font-weight: 500; }
+.buy-go .qty button { block-size: var(--control); }
+.facts { display: grid; gap: var(--sp-2); }
+.facts div { display: grid; grid-template-columns: 6rem 1fr; gap: var(--sp-4); }
+.facts dt { color: var(--heading); font-weight: var(--w-strong); }
 .facts dd { margin: 0; }
 
 .also { padding: var(--section) var(--edge) calc(var(--section) * 0.35); }
@@ -46,38 +39,36 @@
 
 /* Phones, also held sideways: the button is always in reach of the thumb. */
 @media (max-width: 799.9px), (max-height: 559.9px) {
-  .buy-go { position: fixed; z-index: 6; inset-block-end: 0; inset-inline: 0; padding: 0.6rem var(--edge) max(0.6rem, env(safe-area-inset-bottom)); background: var(--petal); box-shadow: 0 -8px 24px rgb(168 60 78 / 0.1); }
+  .buy-go { position: fixed; z-index: var(--z-stick); inset-block-end: 0; inset-inline: 0; padding: 0.6rem var(--edge) max(0.6rem, env(safe-area-inset-bottom)); background: var(--ground); box-shadow: var(--lift-bar); }
   .foot { padding-block-end: 6.5rem; }
 }
 @media (min-width: 800px) {
-  .prod { display: grid; column-gap: clamp(2rem, 4.4vw, 4rem); padding-block-start: 0.5rem;
+  .prod { display: grid; column-gap: clamp(2rem, 4.4vw, 4rem); padding-block-start: var(--sp-2);
     /* The large picture is as wide as the window's height allows for it and its thumbnails, between half and six tenths of the column. */
     --col: calc(100vw - 2 * var(--edge));
     --pic: clamp(0.5 * var(--col), (100svh - var(--head) - 2.25rem - var(--row, 6.25rem)) * 4 / 3, 0.61 * var(--col));
     grid-template-columns: var(--pic) minmax(0, 1fr); }
   .is-single { --row: 0rem; }
   .gallery { margin-inline: 0; }
-  .gallery-in { border-radius: var(--card-round); }
-  .gallery-in .shot { border-radius: var(--card-round); }
-  .thumbs { margin-block-start: 0.75rem; padding: 0.25rem 0; }
-  .buy { position: sticky; inset-block-start: var(--head); align-self: start; max-inline-size: 38rem; padding-block: 0.25rem 1.5rem; gap: clamp(0.8rem, 1.9svh, 1.25rem); }
+  .gallery-in { border-radius: var(--r-card); }
+  .gallery-in .shot { border-radius: var(--r-card); }
+  .thumbs { margin-block-start: var(--sp-3); padding: var(--sp-1) 0; }
+  .buy { position: sticky; inset-block-start: var(--head); align-self: start; max-inline-size: 38rem; padding-block: var(--sp-1) var(--sp-5); gap: clamp(0.8rem, 1.9svh, 1.25rem); }
   /* Little to choose: the few lines stand beside the middle of the picture. */
-  .is-plain .buy { min-block-size: calc(var(--pic) * 0.75); align-content: center; gap: 1.35rem; }
-  .is-plain .facts { gap: 0.6rem; }
+  .is-plain .buy { min-block-size: calc(var(--pic) * 0.75); align-content: center; gap: var(--sp-5); }
+  .is-plain .facts { gap: var(--sp-2); }
   .is-small { --pic: min(0.5 * var(--col), 40rem); }
 }
 @media (min-width: 800px) and (max-width: 1099.9px) { .prod { --pic: calc(0.5 * var(--col)); } }
 
 /* A closer look */
-.closer { inline-size: 100vw; block-size: 100dvh; max-inline-size: none; max-block-size: none; background: var(--blush); }
+.closer { inline-size: 100vw; block-size: 100dvh; max-inline-size: none; max-block-size: none; background: var(--shade); }
 .closer-in { inline-size: 100%; block-size: 100%; overflow: auto; cursor: zoom-out; outline: none; }
 .closer-in img { inline-size: max(100vw, 1600px); max-inline-size: none; block-size: auto; }
 .is-small ~ .closer .closer-in { display: grid; place-items: center; }
 .is-small ~ .closer img { inline-size: 800px; }
-.closer .head-btn { position: fixed; z-index: 1; inset-block-start: 0.75rem; inset-inline-end: 0.75rem; background: var(--pearl); margin: 0; }
+.closer .head-btn { position: fixed; z-index: 1; inset-block-start: 0.75rem; inset-inline-end: 0.75rem; background: var(--surface); margin: 0; }
 
-.buy-price .gone { padding: 0.2rem 0.8rem; border-radius: 99px; background: var(--blush); }
+.buy-price .gone { padding: 0.2rem var(--sp-3); border-radius: var(--r-pill); background: var(--shade); }
 .buy-text { white-space: pre-line; }
-.buy-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.buy-tags a { display: inline-flex; align-items: center; justify-content: center; min-block-size: 2.75rem; min-inline-size: 2.75rem; padding-inline: 1.05rem; border-radius: 99px; background: var(--pearl); font-size: 1rem; text-decoration: none; }
-.buy-tags a:hover { background: var(--blush); }
+.buy-tags { display: flex; flex-wrap: wrap; gap: var(--sp-2); }

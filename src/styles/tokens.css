@@ -1,4 +1,7 @@
+/* The values of the whole shop, store and admin. What each is for and when to use which: design-system/ceila/MASTER.md, seen at /design-system/.
+   A file never writes a colour, size, radius, shadow or time that stands here. The admin changes only what admin.css says at its top. */
 :root {
+  /* The palette. Styles use the roles below, not these names. */
   --petal: #fcebe9;
   --blush: #f6d3d1;
   --berry: #7a1238;
@@ -7,31 +10,113 @@
   --cherry-deep: #a8144a;
   --pearl: #fff9f6;
   --leaf: #4f5b22;
-  --thread: #ecc3c2; /* the only line there is: thin, between a line of controls and what it controls */
 
+  /* Colour roles */
+  --ground: var(--petal);          /* the page */
+  --surface: var(--pearl);         /* what lies on it: cards, drawers, fields */
+  --sunken: var(--petal);          /* a field, notice or tile on a surface */
+  --shade: var(--blush);           /* pressed in, chosen, switched off */
+  --line: #f0d6d5;                 /* between things that belong together */
+  --line-edge: #e8b9bf;            /* the edge of a card or a chip */
+  --line-edge-on: #cf7f92;         /* the same edge under the pointer */
+  --line-field: #b9798a;           /* the edge of everything that can be filled in: 3:1 on every ground */
+  --ink: var(--wine);              /* reading text */
+  --heading: var(--berry);         /* headlines, names, icons */
+  --quiet: #7d4a5b;                /* second words: 5:1 on blush, 7:1 on white */
+  --action: var(--cherry);         /* the one main thing to do, the wordmark, what is chosen */
+  --action-on: var(--cherry-deep); /* under the pointer */
+  --action-down: #8c0f3e;          /* pressed */
+  --on-action: var(--pearl);
+  --danger: #a3200d;
+  --danger-on: #861a0a;
+  --danger-tint: #fdeee9;
+  --success: #2f6046;
+  --success-tint: #edf3ea;
+  --handmade: var(--leaf);         /* the leaf and its word, nothing else */
+  --veil: rgb(74 10 34 / 0.34);    /* over the page, behind a drawer or a dialog */
+  --on-satin: #fff4ee;             /* words on ribbon, sash and news bar */
+  --paper: #fbeee4;                /* tags and slips of paper */
+  --paper-shade: #f4ddd0;
+  --gold: #c9a253;
+  /* A piece of the table: under pictures that are not there yet, and behind strands */
+  --table: linear-gradient(115deg, #fae3e0, var(--blush) 60%, #f2c9c8);
+  --table-lit: url('/studio/light.webp') 40% 0 / cover, linear-gradient(115deg, #fdeeec 0%, #fbe5e2 32%, #f7d8d5 68%, #f2c9c8 100%);
+
+  /* Type: two families, nine sizes, three weights, three line heights */
   --display: 'DM Serif Display', 'Amiri', 'Display fallback', Georgia, serif;
   --text: 'Hanken Grotesk Variable', 'Vazirmatn Variable', 'Hanken fallback', system-ui, sans-serif;
+  --t-mini: 0.8125rem;   /* only a number in a badge, words on a small ribbon */
+  --t-small: 0.9375rem;  /* hints, labels of small things */
+  --t-body: 1.0625rem;   /* everything that is read, buttons, fields */
+  --t-lead: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem); /* the sentence under a headline */
+  --t-large: 1.25rem;    /* prices, sums, counts */
+  --t-name: 1.375rem;    /* display: the name on a card */
+  --t-sub: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);         /* display: dialogs, drawers, large cards */
+  --t-section: clamp(2rem, 1.5rem + 1.9vw, 3.25rem);     /* display: a part of a page */
+  --t-title: clamp(2.25rem, 1.7rem + 2vw, 3.5rem);       /* display: the page */
+  --w-text: 400;
+  --w-strong: 500;       /* labels, buttons, what is chosen */
+  --w-number: 600;       /* prices, sums, badges */
+  --l-display: 1.12;
+  --l-short: 1.35;       /* lines that are not read as a text */
+  --l-text: 1.55;
 
-  --t-small: 0.9375rem;
-  --t-body: 1.0625rem;
-  --t-lead: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
-  --t-section: clamp(2rem, 1.5rem + 1.9vw, 3.25rem);
-  --t-title: clamp(2.25rem, 1.7rem + 2vw, 3.5rem);
-
-  --head: 4.5rem;
+  /* Space: one scale, then what grows with the window */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+  --gap: clamp(0.75rem, 1.7vw, 1.75rem);
+  --shelf: clamp(0.75rem, 1.6vw, 1.5rem);     /* between cards */
+  --mat: clamp(0.45rem, 0.75vw, 0.65rem);     /* round the picture of a card, the same on every side */
+  --section: clamp(4.5rem, 8.5vw, 8rem);
   /* One centred column, 1366 px at most with its margins. Hero, charm strand and coloured grounds are as wide as the window; what stands
      on them begins at --edge like everything else. */
   --most: 1366px;
   --side: clamp(1rem, 4.4vw, 2.75rem);
   --edge: calc(max(0px, (100vw - var(--most)) / 2) + var(--side));
   --edge-hero: max(clamp(1rem, 4.4vw, 5.5rem), (100vw - 112rem) / 2); /* where the header stands over the hero, clear of its props */
-  --gap: clamp(0.75rem, 1.7vw, 1.75rem);
-  --section: clamp(4.5rem, 8.5vw, 8rem);
-  --round: 4px;
-  --shelf: clamp(0.75rem, 1.6vw, 1.5rem);
-  --mat: clamp(0.45rem, 0.75vw, 0.65rem);
-  --card-round: clamp(0.9rem, 1.3vw, 1.25rem);
-  --edge-line: #e8b9bf;
+  --head: 4.5rem;
+
+  /* Corners */
+  --r-1: 0.25rem;        /* boxes to tick, slips of paper */
+  --r-2: 0.5rem;         /* thumbnails, tiles */
+  --r-3: 0.75rem;        /* fields, notices */
+  --r-card: clamp(0.9rem, 1.3vw, 1.25rem);
+  --r-shot: calc(var(--r-card) - var(--mat)); /* the picture in a card: its corner runs beside the card's */
+  --r-pill: 99px;        /* buttons, chips, one field with its button */
+
+  /* Edges and shadows. Every shadow is rosy and falls to the lower right, as in the pictures. */
+  --thin: inset 0 0 0 1px;                                      /* box-shadow: var(--thin) var(--line-field) */
+  --thick: inset 0 0 0 2px;                                     /* chosen, wrong */
+  --lift-1: 0.2rem 0.4rem 0.8rem -0.25rem rgb(150 40 66 / 0.4);   /* a small thing: arrow, slip of paper */
+  --lift-2: 0.5rem 0.9rem 1.6rem -0.9rem rgb(150 40 66 / 0.34);   /* a card */
+  --lift-3: 0.7rem 1.2rem 2rem -0.8rem rgb(150 40 66 / 0.42);     /* a card under the pointer, a menu */
+  --lift-4: 1.4rem 2.2rem 3.4rem -1.2rem rgb(110 16 48 / 0.5);    /* over the page: dialog, pop-up */
+  --lift-bar: 0 -0.5rem 1.5rem rgb(150 40 66 / 0.1);              /* a bar at the lower edge of a phone */
+
+  /* Time */
+  --fast: 0.15s;         /* colour under the pointer */
+  --calm: 0.35s;         /* something comes or goes */
+  --slow: 0.6s;          /* it lands on the table */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Controls */
+  --control: 3rem;       /* main buttons and fields */
+  --touch: 2.75rem;      /* everything else that can be tapped: 44 px, never less */
+  --focus: 2px solid var(--berry);
+  --focus-gap: 2px;
+
+  /* Layers. Every part of a page keeps its own to itself (isolation). */
+  --z-part: 1;
+  --z-stick: 5;
+  --z-head: 10;
+  --z-over: 20;
+  --z-say: 30;
+  --z-skip: 50;
 }
 @media (max-width: 599.9px), (max-height: 559.9px) { :root { --head: 3.75rem; } }

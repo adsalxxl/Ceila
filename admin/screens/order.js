@@ -74,8 +74,8 @@ export async function orderScreen({ id }) {
     fill(who, h('h2', {}, O.customer),
       o.name || o.phone || o.address ? [
         o.phone && h('p', { class: 'who-phone' }, h('bdi', { dir: 'ltr' }, o.phone)),
-        o.phone && h('div', { class: 'who-do' }, h('a', { class: 'btn is-soft', href: `tel:${o.phone.replace(/[^\d+]/g, '')}` }, icon('phone', 20), O.call),
-          chat && h('a', { class: 'btn is-soft', href: `https://wa.me/${chat}?text=${hello}`, target: '_blank', rel: 'noopener noreferrer', 'aria-label': O.writeLabel }, icon('whatsapp', 22), O.write)),
+        o.phone && h('div', { class: 'who-do' }, h('a', { class: 'btn is-quiet', href: `tel:${o.phone.replace(/[^\d+]/g, '')}` }, icon('phone', 20), O.call),
+          chat && h('a', { class: 'btn is-quiet', href: `https://wa.me/${chat}?text=${hello}`, target: '_blank', rel: 'noopener noreferrer', 'aria-label': O.writeLabel }, icon('whatsapp', 22), O.write)),
         o.phone && !chat && h('p', { class: 'hint' }, O.noCountry),
         o.address && h('div', { class: 'who-address' }, h('p', { dir: 'auto' }, o.address), h('button', { class: 'round', type: 'button', 'aria-label': O.copyAddress, onclick: () => navigator.clipboard.writeText(o.address).then(() => toast(O.copied), failed) }, icon('copy', 20))),
       ] : h('p', { class: 'hint' }, O.noCustomer),
@@ -91,7 +91,7 @@ export async function orderScreen({ id }) {
     fill(cost, h('h2', {}, O.money), h('dl', { class: 'bag' }, !plain && line(O.goods, money(o.goods)), code && line(O.coupon(code), o.off ? `−${money(o.off)}` : O.free), !plain && line(O.shipping, o.shipping === null || o.shipping === undefined ? O.openShipping : o.shipping === 0 ? O.free : money(o.shipping)), line(O.total, money(o.total), 'is-total')), !off && paid.el)
     fill(past, h('summary', {}, h('span', { class: 'more-title' }, O.history), icon('down', 22)), h('ol', { class: 'past' }, (o.history || []).map((x) => h('li', {}, h('span', {}, x.what), h('span', { class: 'hint' }, whenText(x.at))))))
     const next = off ? null : O.next[o.state], dots = h('button', { class: 'btn is-quiet bar-more', type: 'button', 'aria-label': O.menu, 'aria-haspopup': 'dialog', onclick: () => more(dots) }, icon('more'))
-    fill(bar, h('div', { class: 'save-do' }, dots, next ? h('button', { class: 'btn', type: 'button', onclick: () => to(STEPS[i + 1]) }, icon(i === 0 ? 'spark' : i === 1 ? 'out' : 'check', 20), next) : off ? h('button', { class: 'btn is-soft', type: 'button', onclick: () => to('new') }, O.again) : h('p', { class: 'bar-done' }, icon('check', 22), O.isDone)))
+    fill(bar, h('div', { class: 'save-do' }, dots, next ? h('button', { class: 'btn', type: 'button', onclick: () => to(STEPS[i + 1]) }, icon(i === 0 ? 'spark' : i === 1 ? 'out' : 'check', 20), next) : off ? h('button', { class: 'btn is-quiet', type: 'button', onclick: () => to('new') }, O.again) : h('p', { class: 'bar-done' }, icon('check', 22), O.isDone)))
   }
 
   /* Her own note saves itself, and waits on this device while there is no line. */
