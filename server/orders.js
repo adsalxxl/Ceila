@@ -21,7 +21,7 @@ export function orders({ db, all, one, run, out, today, costs, prices, settings,
   const says = (c) => (c.kind === 'percent' ? `${c.value}% off` : c.kind === 'amount' ? `${money(c.value)} off` : 'Free shipping')
 
   /** What this bag costs today, in hundredths. useCoupon(code) gives the coupon or throws a text. */
-  function reckon(input, code, useCoupon) {
+  function reckon(input, code, useCoupon, wantsPickup = false) {
     setPrices(prices())
     const day = today(), left = new Map(), merged = new Map()
     for (const l of input) { const k = `${l.slug ?? ''}|${l.design ?? ''}`; merged.set(k, { ...l, qty: (merged.get(k)?.qty || 0) + l.qty }) }
@@ -40,7 +40,7 @@ export function orders({ db, all, one, run, out, today, costs, prices, settings,
         soldOut: !sold, left: there <= 3 || there < qty ? there : null, letters: d ? nameOf(d) : '',
       }
     })
-    const counted = lines.filter((l) => !l.soldOut), { shipping } = settings(), ship = shipping.price === null ? null : cents(shipping.price)
+    const counted = lines.filter((l) => !l.soldOut), { shipping, pickup: way } = settings(), pickup = wantsPickup && way.on, price = pickup ? way.price : shipping.price, ship = price === null ? null : cents(price)
     let coupon = null, couponError = null
     if (code) {
       try {
@@ -49,12 +49,12 @@ export function orders({ db, all, one, run, out, today, costs, prices, settings,
         if (coupon.least !== null && goods < coupon.least) { const { least } = coupon; coupon = null; throw `This coupon works from ${money(least)}.` }
       } catch (e) { if (typeof e !== 'string') throw e; couponError = e }
     }
-    return { lines, counted, coupon, couponError, ...sums(counted, { coupon, shipping: ship }) }
+    return { lines, counted, coupon, couponError, pickup: pickup ? `${way.from}-${way.until}` : '', ...sums(counted, { coupon, shipping: ship }) }
   }
   const quoteOut = (q) => ({
     lines: q.lines.map((l) => ({ slug: l.slug, design: l.design, name: l.name, qty: l.qty, was: l.was / 100, price: l.price / 100, sum: l.soldOut ? 0 : (l.price * l.qty) / 100, soldOut: l.soldOut, left: l.left, ...(l.gone ? { gone: true } : {}) })),
     goods: q.goods / 100, coupon: q.coupon && { code: q.coupon.code, says: says(q.coupon), off: q.off / 100 }, couponError: q.couponError,
-    shipping: q.shipping === null ? null : q.shipping / 100, total: q.total / 100,
+    shipping: q.shipping === null ? null : q.shipping / 100, pickup: !!q.pickup, total: q.total / 100,
   })
   const anyCoupon = (code) => runningCoupon(code) || (() => { throw UNKNOWN })()
 
@@ -75,7 +75,7 @@ export function orders({ db, all, one, run, out, today, costs, prices, settings,
   const event = (what) => ({ at: now(), what })
   function insert(o, lines) {
     const number = freeNumber()
-    const columns = { number, key: o.key ?? null, source: o.source, state: o.state, paid: +!!o.paid, held: +!!o.held, at: o.at, day: o.day, name: o.name, email: o.email || '', phone: o.phone, track: o.source === 'store' ? newTrack() : null, address: o.address, note: o.note, own_note: o.ownNote || '', goods: o.goods, coupon: o.coupon?.code ?? null, coupon_id: o.coupon?.id ?? null, off: o.off || 0, shipping: o.shipping ?? null, total: o.total, history: JSON.stringify(o.history) }
+    const columns = { number, key: o.key ?? null, source: o.source, state: o.state, paid: +!!o.paid, held: +!!o.held, at: o.at, day: o.day, name: o.name, email: o.email || '', phone: o.phone, track: o.source === 'store' ? newTrack() : null, pickup: o.pickup || '', address: o.address, note: o.note, own_note: o.ownNote || '', goods: o.goods, coupon: o.coupon?.code ?? null, coupon_id: o.coupon?.id ?? null, off: o.off || 0, shipping: o.shipping ?? null, total: o.total, history: JSON.stringify(o.history) }
     const id = run(`INSERT INTO orders (${Object.keys(columns)}) VALUES (${Object.keys(columns).map(() => '?')})`, ...Object.values(columns)).lastInsertRowid
     lines.forEach((l, place) => run('INSERT INTO order_lines (order_id, place, product_id, name, qty, was, price, photo_id, design, letters) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', id, place, l.productId, l.name, l.qty, l.was, l.price,
       l.productId ? one('SELECT id FROM photos WHERE product_id = ? ORDER BY place LIMIT 1', l.productId)?.id ?? null : null, l.design, l.letters || ''))
@@ -92,7 +92,7 @@ export function orders({ db, all, one, run, out, today, costs, prices, settings,
     const r = row(number), lines = linesOf(r.id)
     return {
       number: r.number, source: r.source, state: r.state, paid: !!r.paid, held: !!r.held, at: r.at, day: r.day,
-      name: r.name, email: r.email, phone: r.phone, phoneText: readable(r.phone), address: r.address, note: r.note, ownNote: r.own_note,
+      name: r.name, email: r.email, phone: r.phone, phoneText: readable(r.phone), pickup: pickupOf(r), address: r.address, note: r.note, ownNote: r.own_note,
       lines: lines.map((l) => ({
         productId: l.productId, name: l.name, qty: l.qty, was: l.was / 100, price: l.price / 100, sum: (l.price * l.qty) / 100, photo: photoOf(l), design: l.design,
         ...(l.design ? strandOf(l.design) : { base: null, metal: null, letters: '' }), parts: l.design ? partsOf(l.design) : [],
@@ -101,10 +101,12 @@ export function orders({ db, all, one, run, out, today, costs, prices, settings,
       link: ['new', 'making', 'sent'].includes(r.state) ? linkTo(r) : null, mail: mail && r.source === 'store' ? mail.of(r) : null, short: shortFor(r, lines), history: JSON.parse(r.history),
     }
   }
+  /** { from, until } of an order that is fetched, as the hours were when it was sent; otherwise null. */
+  const pickupOf = (r) => { const [from, until] = r.pickup.split('-'); return until ? { from, until } : null }
   const short = (r) => {
     const lines = linesOf(r.id)
     return {
-      number: r.number, source: r.source, state: r.state, paid: !!r.paid, at: r.at, day: r.day, name: r.name, pieces: lines.reduce((n, l) => n + l.qty, 0), total: r.total / 100,
+      number: r.number, source: r.source, state: r.state, paid: !!r.paid, at: r.at, day: r.day, name: r.name, pickup: !!r.pickup, pieces: lines.reduce((n, l) => n + l.qty, 0), total: r.total / 100,
       custom: lines.some((l) => l.design), short: shortFor(r, lines).length > 0, lines: lines.slice(0, 3).map((l) => ({ name: l.name, qty: l.qty, photo: photoOf(l), design: l.design })),
     }
   }
@@ -127,16 +129,16 @@ export function orders({ db, all, one, run, out, today, costs, prices, settings,
   }
 
   return {
-    quote: (lines, code, useCoupon = anyCoupon) => quoteOut(reckon(lines, code, useCoupon)),
+    quote: (lines, code, useCoupon = anyCoupon, pickup = false) => quoteOut(reckon(lines, code, useCoupon, pickup)),
     /** The answer to an order that is there already: a second tap, or an answer that was lost on the way. */
     answered: (key) => { const r = one("SELECT * FROM orders WHERE key = ? AND source = 'store'", key); return r ? placed(r) : null },
     storeOrders: (day) => one("SELECT count(*) AS n FROM orders WHERE source = 'store' AND day = ?", day).n,
     openOf: (numbers) => numbers.filter((n) => one("SELECT 1 FROM orders WHERE number = ? AND held = 1 AND state IN ('new', 'making')", n)).length,
     /** From a shopper. hold: whether it takes its pieces off the shelf at once. */
-    placeOrder({ lines, coupon: code, total, ...who }, { hold = true, useCoupon = anyCoupon } = {}) {
+    placeOrder({ lines, coupon: code, total, pickup = false, ...who }, { hold = true, useCoupon = anyCoupon } = {}) {
       return tx(db, () => {
-        const q = reckon(lines, code, useCoupon)
-        if (q.couponError || q.total !== total || q.lines.some((l) => l.soldOut || l.qty < l.asked)) throw new Problem(409, 'changed', 'Something in your bag has changed since you filled it. Look it over once more, then send your order.', { quote: quoteOut(q) })
+        const q = reckon(lines, code, useCoupon, pickup)
+        if (q.couponError || !!q.pickup !== pickup || q.total !== total || q.lines.some((l) => l.soldOut || l.qty < l.asked)) throw new Problem(409, 'changed', 'Something in your bag has changed since you filled it. Look it over once more, then send your order.', { quote: quoteOut(q) })
         const history = [event('Order came in'), ...(hold ? [] : [event('Many orders from one place today: its pieces are still on the shelf until you start on it')])]
         const number = insert({ ...who, ...q, source: 'store', state: 'new', held: hold, at: now(), day: today(), history }, q.counted)
         const r = row(number)
@@ -174,7 +176,7 @@ export function orders({ db, all, one, run, out, today, costs, prices, settings,
       if (!r) return null
       if (r.state === 'done' || r.state === 'cancelled') return { state: r.state, number: r.number }
       return {
-        state: r.state, number: r.number, day: r.day, goods: r.goods / 100, coupon: r.coupon, off: r.off / 100, shipping: r.shipping === null ? null : r.shipping / 100, total: r.total / 100,
+        state: r.state, number: r.number, day: r.day, pickup: pickupOf(r), goods: r.goods / 100, coupon: r.coupon, off: r.off / 100, shipping: r.shipping === null ? null : r.shipping / 100, total: r.total / 100,
         lines: linesOf(r.id).map((l) => ({ name: l.name, qty: l.qty, was: l.was / 100, price: l.price / 100, sum: (l.price * l.qty) / 100, photo: photoOf(l), design: l.design, letters: l.letters })),
       }
     },
@@ -195,7 +197,8 @@ export function orders({ db, all, one, run, out, today, costs, prices, settings,
         let { held } = r
         if (input.state !== undefined && input.state !== r.state) {
           if (input.state === 'cancelled') { if (held) giveBack(r.number); held = 0 } else if (!held) { take(r.number, linesOf(r.id)); held = 1 }
-          history.push(event(r.state === 'cancelled' ? `Taken up again: ${STATES[input.state]}` : STATES[input.state]))
+          const says = r.pickup && input.state === 'sent' ? 'Ready for pickup' : STATES[input.state]
+          history.push(event(r.state === 'cancelled' ? `Taken up again: ${says}` : says))
         }
         if (input.paid !== undefined && +input.paid !== r.paid) history.push(event(input.paid ? 'Paid' : 'Not paid'))
         run('UPDATE orders SET state = ?, held = ?, paid = ?, note = ?, own_note = ?, history = ? WHERE id = ?', input.state ?? r.state, held, +(input.paid ?? r.paid), input.note ?? r.note, input.ownNote ?? r.own_note, JSON.stringify(history.slice(-100)), r.id)

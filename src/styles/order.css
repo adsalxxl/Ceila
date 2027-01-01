@@ -1,5 +1,5 @@
 /* The page to follow an order: what the shop knows about it, on one sheet. The step line, sums and links are components. */
-.track { inline-size: 100%; max-inline-size: 64rem; margin-inline: auto; padding: var(--sp-6) var(--edge) var(--section); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); align-content: start; }
+.track { padding: var(--sp-6) var(--edge) var(--section); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); align-content: start; }
 .track h1 { overflow-wrap: anywhere; }
 .track h2 { font-size: var(--t-sub); margin-block-end: var(--sp-3); }
 .track-head p { margin-block-start: var(--sp-2); }
@@ -18,7 +18,7 @@
 .track-keep { max-inline-size: 36rem; }
 .track.is-ended { justify-items: start; min-block-size: 60svh; align-content: center; gap: var(--sp-4); }
 @media (min-width: 900px) {
-  .track:not(.is-ended) { grid-template-columns: minmax(0, 1fr) 20rem; column-gap: var(--sp-8); }
+  .track:not(.is-ended) { grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem); column-gap: var(--sp-8); }
   .track-head, .track-far, .track-keep { grid-column: 1 / -1; }
   .track-pieces { grid-row: 3 / span 2; }
 }

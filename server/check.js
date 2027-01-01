@@ -172,7 +172,8 @@ export const NO_LINK = { url: '', icon: true, says: false, text: '' }
 export function settings(body, now) {
   object(body)
   const part = (k) => (body[k] === undefined ? {} : object(body[k]))
-  const c = part('contact'), s = part('social'), d = part('shipping'), o = part('orders')
+  const c = part('contact'), s = part('social'), d = part('shipping'), o = part('orders'), p = part('pickup'), hours = { ...now.pickup, ...p }
+  const time = (v) => { if (typeof v !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) throw 'Choose a time.'; return v }
   const flat = collect({
     ...only(Object.fromEntries(Object.entries(c).map(([k, v]) => [`contact.${k}`, v])), {
       'contact.email': () => email(c.email), 'contact.phone': () => phone(c.phone), 'contact.whatsapp': () => phone(c.whatsapp),
@@ -184,6 +185,9 @@ export function settings(body, now) {
     ...(body.currency === undefined ? {} : { currency: () => { if (!Intl.supportedValuesOf('currency').includes(body.currency)) throw 'Choose a currency from the list.'; return body.currency } }),
     ...(o.open === undefined ? {} : { 'orders.open': () => flag(o.open) }),
     ...(o.says === undefined ? {} : { 'orders.says': () => text(o.says, 300, { lines: true }) }),
+    ...(p.on === undefined ? {} : { 'pickup.on': () => flag(p.on) }),
+    ...(p.price === undefined ? {} : { 'pickup.price': () => money(p.price) }),
+    ...(p.from === undefined && p.until === undefined ? {} : { 'pickup.from': () => time(hours.from), 'pickup.until': () => { if (time(hours.until) <= hours.from) throw 'This has to be later than the beginning.'; return hours.until } }),
     ...(body.timeZone === undefined ? {} : { timeZone: () => { try { return new Intl.DateTimeFormat('en', { timeZone: body.timeZone }).resolvedOptions().timeZone } catch { throw 'Choose a time zone from the list.' } } }),
   })
   const out = {}
@@ -302,7 +306,7 @@ export function bag(body) {
   })
   const { coupon } = body
   if (coupon != null && (typeof coupon !== 'string' || coupon.length > 60)) throw new Problem(400, 'invalid', 'This code is too long.', { fields: { coupon: 'This code is too long.' } })
-  return { lines: out, coupon: coupon ? codeOf(coupon) || null : null }
+  return { lines: out, coupon: coupon ? codeOf(coupon) || null : null, pickup: body.pickup === true }
 }
 /** The mailbox emails are sent from. An empty address takes it away; a password only comes when she types one. */
 export function mail(body) {
@@ -325,7 +329,7 @@ export const mailbox = (v) => {
   return s
 }
 export function shopperOrder(body) {
-  const { lines, coupon } = bag(body)
+  const { lines, coupon, pickup } = bag(body)
   // The field nobody sees: only programs fill it in.
   if (body.website) throw new Problem(400, 'invalid', 'This order could not be sent. Reload the page and try again, or write to us.')
   if (typeof body.key !== 'string' || !KEY.test(body.key) || typeof body.total !== 'number' || !Number.isFinite(body.total)) throw unreadable()
@@ -334,10 +338,10 @@ export function shopperOrder(body) {
     // A page from before there was this field sends none at all.
     email: () => { if (body.email === undefined) throw 'We need your email address too. If you see no field for it, reload the page: what you typed stays.'; return mailbox(body.email) },
     phone: () => readPhone(latinDigits(text(body.phone ?? '', 40)), body.country),
-    address: () => { const s = text(body.address ?? '', 300, { lines: true }); if ([...s].length < 3) throw 'Write where it should go.'; return s },
+    address: () => { if (pickup) return ''; const s = text(body.address ?? '', 300, { lines: true }); if ([...s].length < 3) throw 'Write where it should go.'; return s },
     note: () => text(body.note ?? '', 500, { lines: true }),
   })
-  return { lines, coupon, ...who, key: body.key, total: Math.round(body.total * 100) }
+  return { lines, coupon, pickup, ...who, key: body.key, total: Math.round(body.total * 100) }
 }
 /** A sale the owner writes down. Only the lines are needed. */
 export function ownOrder(body, today) {

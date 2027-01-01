@@ -26,6 +26,13 @@ Orders that `main` takes have neither. At the next start here they get a link; w
   A sale written down: a number with its code is put into the same form, any other stays as she wrote it.
 - The country the form starts with: `CF-IPCountry` (only with `TRUST_CF=1`), else that of the shop's phone or WhatsApp number, else none.
 
+## Local pickup
+
+Settings `pickup: { on, price, from, until }` (Shop details, Local pickup), off at first, free, 14:00 to 17:00. While it is on, the order form asks
+for shipping or pickup, and pickup needs no address; the form shows the hours and the address of Contact. `orders.pickup` keeps the hours as they
+were when she ordered (`14:00-17:00`), `''` is shipping. The state stays `sent`; for pickup every screen and the email call it "Ready". An order that
+asks for pickup after it was switched off is refused with `changed`, like a price that changed.
+
 ## Link
 
 `<SITE_URL>/order/<token>`: 24 random bytes, base64url. The first 8 signs find the row (index), the whole is compared in constant time.

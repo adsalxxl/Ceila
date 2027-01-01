@@ -133,6 +133,7 @@ export const T = {
     make: 'Make yours',
     goods: 'Goods',
     shipping: 'Shipping',
+    pickup: 'Local pickup',
     free: 'Free',
     later: 'Shipping is added later.',
     soldOut: 'Sold out, not counted',
@@ -151,7 +152,7 @@ export const T = {
     back: 'Back to the bag',
     send: 'Send order',
     sending: 'Sending',
-    form: { title: 'Your order', name: 'Your name', email: 'Email', phone: 'Phone', country: 'Country of this number', countryNone: 'Country', address: 'Address', note: 'Anything we should know?', optional: '(optional)', phoneHint: 'So that we can reach you about your order.', addressHint: 'Street and number, town, country.', needName: 'Tell us your name.', needEmail: 'We need your email address.', wrongEmail: 'Write an email address like name@example.com.', needPhone: 'We need a number to reach you.', needCountry: 'Choose the country of this number.', wrongPhone: 'This number does not look complete. Look at it once more, and at its country.', needAddress: 'Where shall it go?' },
+    form: { title: 'Your order', name: 'Your name', email: 'Email', phone: 'Phone', country: 'Country of this number', countryNone: 'Country', address: 'Address', note: 'Anything we should know?', optional: '(optional)', phoneHint: 'So that we can reach you about your order.', addressHint: 'Street and number, town, country.', needName: 'Tell us your name.', needEmail: 'We need your email address.', wrongEmail: 'Write an email address like name@example.com.', needPhone: 'We need a number to reach you.', needCountry: 'Choose the country of this number.', wrongPhone: 'This number does not look complete. Look at it once more, and at its country.', needAddress: 'Where shall it go?', way: 'How do you want to get it?', pickupHint: (hours) => `Pick it up ${hours}.` },
     news: {
       gone: (name) => `${name} is no longer in the shop.`,
       soldOut: (name) => `${name} has just sold out. It is not counted any more.`,
@@ -159,7 +160,7 @@ export const T = {
       price: (name, a, b) => `${name} was ${a}, now it is ${b}.`,
       changed: 'Something in your bag has changed. Look it over once more, then send your order.',
     },
-    done: { title: 'Order sent', thanks: (name) => `Thank you, ${name}.`, number: 'Order', here: 'We have your order.', next: 'We have your order and get in touch with you to arrange payment and delivery.', keep: 'Keep this link. It shows you how far your order is, until it is done.', keepNumber: 'Keep the number, in case you want to ask about it.', follow: 'Your link to follow it', see: 'See your order', copy: 'Copy the link', copied: 'Copied', chat: 'Write to us about it', chatOn: 'Write to us about it on WhatsApp', on: 'Keep looking around' },
+    done: { title: 'Order sent', thanks: (name) => `Thank you, ${name}.`, number: 'Order', here: 'We have your order.', next: (pickup) => `We have your order and get in touch with you to arrange payment and ${pickup ? 'pickup' : 'delivery'}.`, keep: 'Keep this link. It shows you how far your order is, until it is done.', keepNumber: 'Keep the number, in case you want to ask about it.', follow: 'Your link to follow it', see: 'See your order', copy: 'Copy the link', copied: 'Copied', chat: 'Write to us about it', chatOn: 'Write to us about it on WhatsApp', on: 'Keep looking around' },
     follow: (n) => `Follow your order ${n}`,
     open: (n) => (n === 0 ? 'Bag, empty' : n === 1 ? 'Bag, 1 piece' : `Bag, ${n} pieces`),
     full: 'This browser cannot store the bag. It will be empty after a reload.',
@@ -177,7 +178,7 @@ export const T = {
   // The page behind the link in an email or after an order
   track: {
     meta: 'Your order, Ceila', description: 'How far your order is.', title: (n) => `Order ${n}`, came: (d) => `Sent to us on ${d}`, progress: 'How far your order is',
-    steps: { new: 'Received', making: 'Being made', sent: 'Sent' }, says: { new: 'We have your order.', making: 'We are making it.', sent: 'It is on its way.' },
+    steps: { new: 'Received', making: 'Being made', sent: 'Sent' }, says: { new: 'We have your order.', making: 'We are making it.', sent: 'It is on its way.' }, ready: 'Ready', isReady: 'It is ready for you.', pickup: (hours) => `Local pickup, ${hours}.`,
     pieces: 'Your pieces', times: (n) => `${n} of these`, sums: 'What it costs', reach: 'How to reach us', keep: 'Whoever has this link can see this page. It shows neither your name nor your address.',
     done: { title: 'This order is complete', text: 'Thank you for ordering with us. This link is no longer needed.', shop: 'Go to the shop' },
     cancelled: { title: 'This order was cancelled', text: 'If you did not expect this, or have a question about it, get in touch with us.', shop: 'Go to the shop' },

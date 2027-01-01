@@ -6,6 +6,7 @@ import { toast, failed, ask, menu, openDialog, tick } from '../ui.js'
 import { money, chatNumber } from '../format.js'
 import { whenText, dayName, dayOf } from '../when.js'
 import { news, redraw } from '../main.js'
+import { between } from '../shared/words.js'
 import { strandPicture, partPicture, linePicture } from '../strand.js'
 
 const O = T.order, STEPS = ['new', 'making', 'sent', 'done']
@@ -51,12 +52,12 @@ export async function orderScreen({ id }) {
     looking = setTimeout(async () => { const x = await api('GET', `/orders/${o.number}`).catch(() => null); if (x) { const news = x.mail?.state !== o.mail.state || x.mail?.why !== o.mail.why; o = { ...o, mail: x.mail }; if (news) paint() } watch(times - 1) }, 2500)
   }
   async function mailAgain() { try { o = await api('POST', `/orders/${o.number}/mail`); paint(); toast(O.isSending); watch() } catch (e) { failed(e) } }
-  const to = (state) => change({ state }, O.said[state], { state: o.state })
+  const to = (state) => change({ state }, state === 'sent' && o.pickup ? O.readySaid : O.said[state], { state: o.state })
   async function more(near) {
     const i = STEPS.indexOf(o.state), off = o.state === 'cancelled'
     const did = await menu(O.menu, h('div', { class: 'menu-head' }, h('b', {}, O.title(o.number))), [
       { id: 'print', icon: 'print', text: O.print },
-      i > 0 && { id: 'back', icon: 'back', text: O.back[o.state] },
+      i > 0 && { id: 'back', icon: 'back', text: o.state === 'done' && o.pickup ? O.backReady : O.back[o.state] },
       i >= 0 && i < 2 && { id: 'done', icon: 'check', text: O.straight },
       off && { id: 'again', icon: 'again', text: O.again },
       (o.phone || o.address || o.name || o.email) && { id: 'wipe', icon: 'person', text: O.wipe, danger: true },
@@ -76,7 +77,7 @@ export async function orderScreen({ id }) {
     const own = o.source === 'owner', off = o.state === 'cancelled', i = STEPS.indexOf(o.state)
     fill(top, h('h1', { dir: 'auto', tabindex: '-1' }, o.name || (own ? T.orders.elsewhere : O.title(o.number))), h('p', { class: 'lead' }, h('span', { class: 'order-no', dir: 'ltr' }, o.number), ' ', own ? dayName(dayOf(o.at)) : whenText(o.at)))
     // The four stages as pearls on a thread.
-    fill(stage, off ? h('p', { class: 'stage-off' }, O.isCancelled) : h('ol', { class: 'thread', 'aria-label': O.progress }, STEPS.map((s, n) => h('li', { class: n < i ? 'is-past' : n === i ? 'is-now' : '', 'aria-current': n === i ? 'step' : null }, h('i'), O.steps[s]))))
+    fill(stage, off ? h('p', { class: 'stage-off' }, O.isCancelled) : h('ol', { class: 'thread', 'aria-label': O.progress }, STEPS.map((s, n) => h('li', { class: n < i ? 'is-past' : n === i ? 'is-now' : '', 'aria-current': n === i ? 'step' : null }, h('i'), s === 'sent' && o.pickup ? O.ready : O.steps[s]))))
     const chat = chatNumber(o.phone, shop.settings.contact.whatsapp || shop.settings.contact.phone)
     const hello = encodeURIComponent(O.hello(o.name, o.number))
     fill(who, h('h2', {}, O.customer),
@@ -86,6 +87,7 @@ export async function orderScreen({ id }) {
           chat && h('a', { class: 'btn is-quiet', href: `https://wa.me/${chat}?text=${hello}`, target: '_blank', rel: 'noopener noreferrer', 'aria-label': O.writeLabel }, icon('whatsapp', 22), O.write)),
         o.phone && !chat && h('p', { class: 'hint' }, O.noCountry),
         o.email && h('p', { class: 'who-mail' }, h('a', { class: 'link', href: `mailto:${encodeURIComponent(o.email).replace('%40', '@')}?subject=${encodeURIComponent(O.mailSubject(o.number))}`, 'aria-label': O.mailTo(o.email) }, icon('mail', 20), h('bdi', { dir: 'ltr' }, o.email))),
+        o.pickup && h('div', { class: 'who-says' }, h('h3', {}, O.pickup), h('p', {}, between(o.pickup).replace(/^b/, 'B'))),
         o.address && h('div', { class: 'who-address' }, h('p', { dir: 'auto' }, o.address), h('button', { class: 'round', type: 'button', 'aria-label': O.copyAddress, onclick: () => navigator.clipboard.writeText(o.address).then(() => toast(O.copied), failed) }, icon('copy', 20))),
       ] : h('p', { class: 'hint' }, O.noCustomer),
       o.note && h('div', { class: 'who-says' }, h('h3', {}, O.says), h('p', { dir: 'auto' }, o.note)))
@@ -104,9 +106,9 @@ export async function orderScreen({ id }) {
     const code = o.coupon?.code || o.coupon
     const paid = tick({ label: O.paid, checked: o.paid, onchange: () => { const p = paid.input.checked; change({ paid: p }, p ? O.isPaid : O.isUnpaid, { paid: !p }) } })
     const plain = !code && o.shipping === null && own
-    fill(cost, h('h2', {}, O.money), h('dl', { class: 'bag' }, !plain && line(O.goods, money(o.goods)), code && line(O.coupon(code), o.off ? `−${money(o.off)}` : O.free), !plain && line(O.shipping, o.shipping === null || o.shipping === undefined ? O.openShipping : o.shipping === 0 ? O.free : money(o.shipping)), line(O.total, money(o.total), 'is-total')), !off && paid.el)
+    fill(cost, h('h2', {}, O.money), h('dl', { class: 'bag' }, !plain && line(O.goods, money(o.goods)), code && line(O.coupon(code), o.off ? `−${money(o.off)}` : O.free), !plain && line(o.pickup ? O.pickup : O.shipping, o.shipping === null || o.shipping === undefined ? O.openShipping : o.shipping === 0 ? O.free : money(o.shipping)), line(O.total, money(o.total), 'is-total')), !off && paid.el)
     fill(past, h('summary', {}, h('span', { class: 'more-title' }, O.history), icon('down', 22)), h('ol', { class: 'past' }, (o.history || []).map((x) => h('li', {}, h('span', {}, x.what), h('span', { class: 'hint' }, whenText(x.at))))))
-    const next = off ? null : O.next[o.state], dots = h('button', { class: 'btn is-quiet bar-more', type: 'button', 'aria-label': O.menu, 'aria-haspopup': 'dialog', onclick: () => more(dots) }, icon('more'))
+    const next = off ? null : o.state === 'making' && o.pickup ? O.readyNext : O.next[o.state], dots = h('button', { class: 'btn is-quiet bar-more', type: 'button', 'aria-label': O.menu, 'aria-haspopup': 'dialog', onclick: () => more(dots) }, icon('more'))
     fill(bar, h('div', { class: 'save-do' }, dots, next ? h('button', { class: 'btn', type: 'button', onclick: () => to(STEPS[i + 1]) }, icon(i === 0 ? 'spark' : i === 1 ? 'out' : 'check', 20), next) : off ? h('button', { class: 'btn is-quiet', type: 'button', onclick: () => to('new') }, O.again) : h('p', { class: 'bar-done' }, icon('check', 22), O.isDone)))
   }
 

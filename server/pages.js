@@ -24,12 +24,12 @@ export function store(shop, dist) {
   let data, script, version, pages, day
 
   function read() {
-    const { contact, social, shipping, currency, orders } = shop.settings()
+    const { contact, social, shipping, currency, orders, pickup } = shop.settings()
     // Of categories and tags only what a visible product uses: the name of something hidden may still be a secret.
     const goods = shop.visible(), used = (list, uses) => list.filter(({ id }) => goods.some((p) => uses(p, id))).map(({ id, name }) => ({ id, name }))
     const { featured, ready, parts } = shop.home(), slugs = (ids, most) => ids.map((id) => goods.find((p) => p.id === id)?.slug).filter(Boolean).slice(0, most)
     data = {
-      today: day, currency, shipping, orders, news: shop.runningNews(), featured: slugs(featured, HOME.featured), ready: slugs(ready, HOME.ready), parts: parts.filter((p) => p.on).map((p) => p.id), prices: shop.prices(),
+      today: day, currency, shipping, orders, pickup: pickup.on ? { price: pickup.price, from: pickup.from, until: pickup.until, where: contact.address } : null, news: shop.runningNews(), featured: slugs(featured, HOME.featured), ready: slugs(ready, HOME.ready), parts: parts.filter((p) => p.on).map((p) => p.id), prices: shop.prices(),
       // How many there are and where they lie is the owner's business: the store only learns when few are left.
       products: goods.map(({ categoryId, stock, keptIn, low, ...p }) => ({ ...p, kind: categoryId, soldOut: p.out, sale: p.onSale ? p.sale : null, left: p.out ? null : shop.fewLeft(stock) })),
       categories: used(shop.categories(), (p, id) => p.categoryId === id), tags: used(shop.tags(), (p, id) => p.tagIds.includes(id)),

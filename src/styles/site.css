@@ -162,6 +162,11 @@ dialog .qty button:hover { background: var(--shade); }
 .order input[dir='ltr'] { text-align: left; }
 .order-trap { position: absolute; inset-inline-start: -200vw; inline-size: 1px; block-size: 1px; overflow: hidden; }
 .order-says { white-space: pre-line; }
+/* Shipping or local pickup */
+.order-way { display: grid; gap: var(--sp-2); min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.order-way legend { padding: 0; margin-block-end: var(--sp-2); }
+.order-way > div:first-of-type { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.order-way small { color: var(--quiet); font-size: var(--t-small); }
 /* On a low screen the whole bag scrolls, and only the button stays */
 @media (max-height: 47rem) {
   .bag-view[data-view='bag'] { overflow-y: auto; margin-inline: -0.5rem; padding-inline: var(--sp-2); }

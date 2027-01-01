@@ -15,6 +15,7 @@
 .is-day input { max-inline-size: 13rem; min-inline-size: 0; }
 .days-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); align-items: start; }
 .days-pair .is-day input { max-inline-size: none; }
+.pickup { display: grid; gap: var(--sp-4); max-inline-size: 26rem; }
 .is-count input { max-inline-size: 7rem; font-variant-numeric: tabular-nums; }
 .code { font-weight: var(--w-number) !important; letter-spacing: 0.02em; }
 .badge { position: absolute; inset-block-start: 0.15rem; inset-inline-start: calc(50% + 0.35rem); min-inline-size: 1.35rem; padding-inline: var(--sp-2); border-radius: var(--r-pill); background: var(--action); color: var(--on-action); font-size: var(--t-mini); font-weight: var(--w-number); line-height: 1.35rem; text-align: center; font-variant-numeric: tabular-nums; }

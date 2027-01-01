@@ -11,7 +11,7 @@ import { linePicture } from '../strand.js'
 const O = T.orders
 const view = { state: '', q: '', scroll: 0, fresh: null }
 export const freshOrder = (number) => { view.fresh = number; view.state = view.q = ''; view.scroll = 0 }
-export const stateMark = (s) => h('span', { class: `state is-${s}` }, s === 'done' && icon('check', 16), O.states[s])
+export const stateMark = (s, pickup) => h('span', { class: `state is-${s}` }, s === 'done' && icon('check', 16), s === 'sent' && pickup ? T.order.ready : O.states[s])
 /** Opens orders after one question. Resolves true when they are open. */
 export async function openOrders() {
   const yes = await openDialog('sheet ask', (close) => [h('h2', {}, O.openAsk), h('p', {}, O.openAskText), h('a', { class: 'link', href: '#/shop?to=orders', onclick: () => close(false) }, O.words),
@@ -46,7 +46,7 @@ export async function ordersScreen() {
       h('span', { class: 'row-text' }, h('a', { class: 'row-name', href: `#/orders/${o.number}`, dir: 'auto' }, name),
         h('span', { class: 'row-sub' }, h('span', {}, O.pieces(o.pieces)), h('span', {}, o.source === 'owner' ? dayName(o.day || dayOf(o.at)) : whenText(o.at)))),
       h('span', { class: 'row-end' }, h('span', { class: 'row-price' }, money(o.total)), o.state !== 'cancelled' && h('span', { class: `pay${o.paid ? ' is-paid' : ''}` }, o.paid ? O.paid : O.notPaid)),
-      h('span', { class: 'row-state' }, stateMark(o.state), o.short && ['new', 'making'].includes(o.state) && h('span', { class: 'mark is-short' }, icon('alert', 16), O.short)))
+      h('span', { class: 'row-state' }, stateMark(o.state, o.pickup), o.short && ['new', 'making'].includes(o.state) && h('span', { class: 'mark is-short' }, icon('alert', 16), O.short)))
   }
   function paint() {
     news(got.counts.new)

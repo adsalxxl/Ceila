@@ -110,6 +110,7 @@ export const T = {
     showIcon: 'Show icon', showText: 'Show text', linkText: 'Text of the link', inFooter: 'In the store', nobody: 'Nobody will see this link. Switch on the icon or the text.', needText: 'Write the text that shoppers see, or switch it off.', test: (n) => `Test the ${own(n)} link`,
     networks: { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', snapchat: 'Snapchat', pinterest: 'Pinterest', youtube: 'YouTube', x: 'X', telegram: 'Telegram' }, socialWrong: (n) => `This is not a ${own(n)} name or address. Try your @name.`,
     shipping: 'Shipping', fixed: 'One price for every order', free: 'Free', open: 'Not decided yet', shippingPrice: 'Price of shipping', needShipping: 'Write what shipping costs, for example 5.', note: 'A line about shipping', noteHint: 'Optional, shown in the bag. For example: Sent within 3 days.',
+    pickup: 'Local pickup', pickupOn: 'Offer local pickup', pickupOnHint: 'Shoppers choose between shipping and picking it up themselves.', pickupPrice: 'Price of pickup', pickupPriceHint: 'Leave it empty when it is free.', pickupHours: 'Hours for pickup', from: 'From', until: 'Until', pickupWhere: 'Shoppers see your address from Contact, above.', pickupNoWhere: 'Write your address under Contact, above, so that shoppers know where to go.', needTime: 'Choose a time.', timeOrder: 'This has to be later than the beginning.', needPickup: 'Write a price, for example 2, or leave it empty.',
     bag: 'How the bag will look', goods: 'Goods', shippingRow: 'Shipping', total: 'Total', freeRow: 'Free', openRow: 'Shipping is added later.',
     currency: 'Currency', currencyText: 'Only the sign changes. Your prices keep their numbers.', currencyCommon: 'Often used', currencyAll: 'All currencies',
     emailWrong: 'This does not look like an email address.', phoneWrong: 'Write the number with its country code, for example +1 555 010 0199.', saved: 'Saved. The store shows it now.',
@@ -151,6 +152,7 @@ export const T = {
     short: 'Not enough in Stock', shortText: 'Get these before you start.', missing: (n) => `${n} missing`, stock: 'Open Stock',
     money: 'To pay', goods: 'Pieces', coupon: (c) => `Coupon ${c}`, shipping: 'Shipping', free: 'Free', openShipping: 'Not decided', total: 'Total', paid: 'Paid', isPaid: 'Marked as paid', isUnpaid: 'Marked as not paid',
     note: 'Note for yourself', noteHint: 'Only you see it. It is saved by itself.', noteSaved: 'Saved', noteWaits: 'Not saved yet. It is kept on this device.', history: 'What happened',
+    pickup: 'Local pickup', ready: 'Ready', readyNext: 'Ready for pickup', readySaid: 'It is ready for pickup', backReady: 'Back to Ready',
     forThem: 'For the customer', copyLink: 'Copy tracking link', linkCopied: 'The link is copied', linkHint: 'There they see how far the order is, until it is done.', mail: { off: 'Email is not set up.', none: 'No email went out for this order.', waiting: 'The email is waiting to go out.', sent: (t) => `The email went out: ${t}.`, failed: 'The email did not go out.' }, setUp: 'Set up email', sendAgain: 'Send again', sendNow: 'Send the email', isSending: 'The email is on its way out',
   },
 

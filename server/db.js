@@ -88,7 +88,7 @@ const MIGRATIONS = [`
 // What came after version 4 is only ever added, and user_version stays at 4: the program of `main` refuses a database with a higher number,
 // and going back to it has to stay possible (README.md). So: new columns with a default, new tables, new indexes, and nothing else. Each
 // is added only where it is missing, so this can run at every start. The older program does not know these columns and fills in none.
-const COLUMNS = { orders: { email: "TEXT NOT NULL DEFAULT ''", track: 'TEXT' } }
+const COLUMNS = { orders: { email: "TEXT NOT NULL DEFAULT ''", track: 'TEXT', pickup: "TEXT NOT NULL DEFAULT ''" } }
 const TABLES = {
   // Emails about orders: each row is one email, waiting, going out, sent or given up. by_hand: the owner asked for another one.
   mails: `CREATE TABLE IF NOT EXISTS mails (

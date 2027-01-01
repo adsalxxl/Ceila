@@ -47,8 +47,8 @@ export async function shopApi(app, { shop, mail, sessions, trustCf, follow, chan
   app.post('/check', small, async (req) => {
     const names = from(req)
     limit.check.take(names)
-    const { lines, coupon } = check.bag(req.body)
-    return shop.quote(lines, coupon, couponFor(names))
+    const { lines, coupon, pickup } = check.bag(req.body)
+    return shop.quote(lines, coupon, couponFor(names), pickup)
   })
 
   /** Which country the phone field starts with. Its own small answer, because the pages are the same for everybody. */

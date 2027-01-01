@@ -16,3 +16,7 @@ export function until(day, today) {
   const at = (d) => Date.parse(`${d}T12:00:00Z`), left = Math.round((at(day) - at(today)) / 864e5), say = (o) => new Intl.DateTimeFormat('en-GB', { ...o, timeZone: 'UTC' }).format(at(day))
   return left <= 0 ? 'Only today' : left === 1 ? 'Until tomorrow' : left < 7 ? `Until ${say({ weekday: 'long' })}` : `Until ${say({ day: 'numeric', month: 'long', ...(day.slice(0, 4) === today.slice(0, 4) ? {} : { year: 'numeric' }) })}`
 }
+/** "14:00" as 2:00 pm */
+export const clock = (t) => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}` }
+/** The hours for local pickup, { from, until }: "between 2:00 pm and 5:00 pm" */
+export const between = ({ from, until }) => `between ${clock(from)} and ${clock(until)}`

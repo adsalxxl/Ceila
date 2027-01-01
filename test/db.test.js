@@ -130,7 +130,7 @@ test('the update of round 3: social links and orders keep what they were, only o
   for (const p of hers) same(after.photos.find((q) => q.id === p.id), p)
   for (const p of given) { const q = after.photos.find((x) => x.id === p.id); is(q.product_id, p.product_id); assert.ok(q.y !== 50) }
   // Everything else is as it was, the pictures of old orders too.
-  for (const r of after.orders) { same([r.email, r.track], ['', null]); delete r.email; delete r.track } // what came later is empty
+  for (const r of after.orders) { same([r.email, r.track, r.pickup], ['', null, '']); delete r.email; delete r.track; delete r.pickup } // what came later is empty
   for (const name of ['products', 'categories', 'tags', 'product_tags', 'orders', 'order_lines', 'stock_log', 'coupons', 'news', 'prices', 'views', 'parts']) same(after[name], before[name], name)
   const social = (x) => JSON.parse(x.settings.find((r) => r.key === 'social').value)
   is(typeof social(before).instagram, 'string'); same(social(after).instagram, { url: social(before).instagram, icon: true, says: false, text: '' }); same(social(after).facebook.url, social(before).facebook)

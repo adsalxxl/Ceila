@@ -44,6 +44,35 @@ async function open(name, size, shopOf, more) {
 const product = async (t, name) => (await t.call('GET', '/products')).products.find((p) => p.name === name)
 
 const WORK = {
+  /** Local pickup: switched on here, chosen in the store, followed on the order's page (which uses the whole column on a large screen), made ready. */
+  async pickup(t) {
+    const { $, press, label, text, said, is, yes, part, page, sound, go, save, base } = t, size = page.viewportSize()
+    const shut = async () => { await page.waitForTimeout(500); if (await $('dialog[open]').count()) await page.keyboard.press('Escape') }
+    let path
+    await part('switch on pickup', async () => {
+      await go('#/shop', '.part'); await page.getByText('Offer local pickup').click(); await is([await label('From').inputValue(), await label('Until').inputValue(), await label('Price of pickup').inputValue()], ['14:00', '17:00', ''], 'free, two to five'); await sound()
+      await label('Until').fill('13:00'); await save(); await $('[aria-invalid=true]').first().waitFor(); await label('Until').fill('17:00'); await save(); await said('Saved')
+    })
+    await part('order with pickup', async () => {
+      await page.goto(`${base}/product/glass-bead-bracelet/`); await shut(); await $('.buy-go .btn').first().click(); await page.waitForTimeout(500); if (!await $('[data-order]').isVisible()) await $('[data-open=bag]').click(); await $('[data-order]').click()
+      await is(await $('input[name=way]:checked').inputValue(), 'shipping', 'shipping comes first'); await yes(await $('.order [name=address]').isVisible(), 'shipping asks for the address')
+      await $('input[name=way][value=pickup]').click(); await yes(!await $('.order [name=address]').isVisible(), 'pickup asks for no address'); await $('.order-way', { hasText: 'between 2:00 pm and 5:00 pm' }).waitFor(); await page.waitForTimeout(400); for (const x of await page.evaluate(SOUND)) await yes(/: website$/.test(x), x) // the field nobody sees is small
+      for (const [n, v] of [['name', 'Mona'], ['email', 'mona@example.com'], ['phone', '+963 933 111 222']]) await $(`.order [name=${n}]`).fill(v)
+      await press('Send order'); path = new URL(await $('#done-link').inputValue()).pathname
+    })
+    await part('the page of the order', async () => {
+      for (const [width, height] of t.phone ? [[390, 844]] : [[1024, 768], [1440, 900], [1920, 1080], [2560, 1440], [3840, 2160]]) {
+        await page.setViewportSize({ width, height }); await page.goto(base + path); await shut(); await sound()
+        const [logo, far, last] = await page.evaluate(() => ['.track h1', '.track-far', '.track dl, .track [class*=sum]'].map((q) => { const r = document.querySelector(q)?.getBoundingClientRect(); return r && { left: r.left, right: r.right, width: r.width } }))
+        const column = Math.min(width, 1366); await yes(far.width > column * 0.85 && Math.abs(logo.left - far.left) < 2 && Math.abs(far.left - (width - far.right)) < 20, `at ${width} the order is ${Math.round(far.width)} wide`); await yes(!last || last.width > 200, `at ${width} the sums are squeezed`)
+      }
+      await text('Local pickup, between 2:00 pm and 5:00 pm.'); await yes(/Ready/.test(await $('.thread').innerText()), 'the last step is Ready'); await page.setViewportSize(size)
+    })
+    await part('ready for pickup', async () => {
+      await page.goto(base + '/admin/#/orders'); await $('.list-screen').first().waitFor(); await page.getByText('Mona').first().click(); await text('Between 2:00 pm and 5:00 pm'); await press('Start making'); await said('You are making it now'); await sound()
+      await press('Ready for pickup'); await said('It is ready for pickup'); await page.goto(base + path); await text('It is ready for you.')
+    })
+  },
   /** The mailbox, against a mail server on this machine; what the order says about its email; the link of the customer. */
   async email(t) {
     const { $, press, label, text, said, is, yes, part, page, call, send, sound, go, quiet, save, post, base } = t

@@ -4,7 +4,7 @@ import { T } from '../src/texts.js'
 import { money, focus } from '../src/lib/catalogue.js'
 import { decode } from '../src/lib/design.js'
 import { flatStrand } from '../src/lib/flat.js'
-import { auto } from '../src/lib/words.js'
+import { auto, between } from '../src/lib/words.js'
 import { esc, layout, ways } from './layout.js'
 
 const O = T.track, STEPS = Object.keys(O.steps)
@@ -22,7 +22,7 @@ const row = (what, sum, cls = '') => `<p class="sum${cls}"><span>${what}</span><
 const sums = (o) => [
   row(T.bag.goods, money(o.goods)),
   o.coupon ? row(T.bag.couponOn(`<bdi>${esc(o.coupon)}</bdi>`), o.off ? `−${money(o.off)}` : T.bag.free) : '',
-  o.shipping === null ? '' : row(T.bag.shipping, o.shipping ? money(o.shipping) : T.bag.free),
+  o.shipping === null ? '' : row(o.pickup ? T.bag.pickup : T.bag.shipping, o.shipping ? money(o.shipping) : T.bag.free),
   row(T.bag.total, money(o.total), ' is-total'),
   o.shipping === null ? `<p class="hint">${T.bag.later}</p>` : '',
 ].join('')
@@ -36,7 +36,7 @@ export function orderPage(order, nonce) {
   }
   return page(`<div class="track">
   <header class="track-head"><h1>${O.title(`<span dir="ltr">${esc(order.number)}</span>`)}</h1><p>${O.came(`<time datetime="${order.day}">${dayText(order.day)}</time>`)}</p></header>
-  <section class="track-far" aria-label="${O.progress}"><ol class="thread">${STEPS.map((s, n) => `<li class="${n < at ? 'is-past' : n === at ? 'is-now' : ''}"${n === at ? ' aria-current="step"' : ''}><i></i>${O.steps[s]}</li>`).join('')}</ol><p class="track-lead">${O.says[order.state]}</p></section>
+  <section class="track-far" aria-label="${O.progress}"><ol class="thread">${STEPS.map((s, n) => `<li class="${n < at ? 'is-past' : n === at ? 'is-now' : ''}"${n === at ? ' aria-current="step"' : ''}><i></i>${s === 'sent' && order.pickup ? O.ready : O.steps[s]}</li>`).join('')}</ol><p class="track-lead">${order.pickup && order.state === 'sent' ? O.isReady : O.says[order.state]}</p>${order.pickup ? `<p>${O.pickup(between(order.pickup))}</p>` : ''}</section>
   <section class="track-pieces"><h2>${O.pieces}</h2><ul>${order.lines.map(piece).join('')}</ul></section>
   <section class="track-sums"><h2>${O.sums}</h2>${sums(order)}</section>
   ${reach()}

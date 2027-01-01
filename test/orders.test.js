@@ -31,7 +31,7 @@ test('a bag: the server alone knows what it costs', async (t) => {
     lines: [
       { slug: 'cherry-bag-charm', design: null, name: 'Cherry bag charm', qty: 2, was: 24, price: 18, sum: 36, soldOut: false, left: 3 },
       { slug: 'name-bracelet', design: BRACELET.design, name: 'Name bracelet', qty: 1, was: 38.5, price: 32.73, sum: 32.73, soldOut: false, left: null },
-    ], goods: 68.73, coupon: { code: 'SPRING10', says: '10% off', off: 6.87 }, couponError: null, shipping: 4.5, total: 66.36,
+    ], goods: 68.73, coupon: { code: 'SPRING10', says: '10% off', off: 6.87 }, couponError: null, shipping: 4.5, pickup: false, total: 66.36,
   })
   same((await check([CHERRY], 'FREE')).coupon, { code: 'FREE', says: 'Free shipping', off: 4.5 }); is((await check([CHERRY], 'FREE')).total, 18)
   const few = await check([CHERRY], 'five'); is(few.coupon, null); is(few.couponError, 'This coupon works from $30.'); is(few.total, 22.5)
@@ -155,7 +155,7 @@ test('the list: newest first, by state, found by number, name, phone, piece and 
   at('2027-03-10T11:00:00Z')
   const { number } = (await s.order([BRACELET, { ...CHERRY, qty: 2 }], { name: 'سِوسن Example', phone: '+963 900 123-456' })).body, list = async (q = '') => (await s.call('GET', `/orders${q}`)).body
   const one = await list(); is(one.orders.length, 50); is(one.more, true); same(one.counts, { new: 1, making: 0, sent: 0 })
-  same(Object.keys(one.orders[0]), ['number', 'source', 'state', 'paid', 'at', 'day', 'name', 'pieces', 'total', 'custom', 'short', 'lines']); same([one.orders[0].number, one.orders[0].pieces, one.orders[0].custom], [number, 3, true])
+  same(Object.keys(one.orders[0]), ['number', 'source', 'state', 'paid', 'at', 'day', 'name', 'pickup', 'pieces', 'total', 'custom', 'short', 'lines']); same([one.orders[0].number, one.orders[0].pieces, one.orders[0].custom], [number, 3, true])
   const two = await list(`?before=${one.orders.at(-1).number}`); same(two.orders.map((o) => o.number), numbers.slice(0, 4).reverse()); is(two.more, false)
   same((await list('?state=new')).orders.map((o) => o.number), [number]); bad(await s.call('GET', '/orders?state=x'), 400, 'invalid', 'state')
   for (const q of [number, number.toLowerCase().replace('-', ' '), number.slice(3), 'سوسن', 'example', '900123', '+963 900 123', '٩٠٠ ١٢٣', 'cherry bag', 'layla']) same((await list(`?find=${encodeURIComponent(q)}`)).orders.map((o) => o.number), [number], q)

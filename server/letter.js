@@ -1,7 +1,7 @@
 // What the emails say. Tables and styles on the elements, because mail programs understand little else; nothing is loaded from anywhere.
 // Whatever a person typed is escaped and finds its own direction. The address and the note of the customer are left out: somebody may
 // have typed an address that is not theirs.
-import { apart } from '../src/lib/words.js'
+import { apart, between } from '../src/lib/words.js'
 import { SITE_COLOURS as C } from './letter-colours.js'
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
@@ -28,14 +28,14 @@ export function letter(order, { site, contact, says, note, currency }) {
   const word = (l) => (l.letters ? `With the name ${l.letters[0]}${l.letters.slice(1).toLowerCase()}` : '')
   const sums = [
     ['Goods', money(order.goods)], order.coupon && [`Coupon ${order.coupon}`, order.off ? `-${money(order.off)}` : 'Free'],
-    order.shipping === null ? ['Shipping', 'Added later'] : ['Shipping', order.shipping ? money(order.shipping) : 'Free'], ['Total', money(order.total)],
+    order.shipping === null ? ['Shipping', 'Added later'] : [order.pickup ? 'Local pickup' : 'Shipping', order.shipping ? money(order.shipping) : 'Free'], ['Total', money(order.total)],
   ].filter(Boolean)
   const digits = (s) => s.replace(/\D/g, '')
   const reach = [
     contact.whatsapp && ['WhatsApp', contact.whatsapp, `https://wa.me/${digits(contact.whatsapp)}`], contact.phone && ['Phone', contact.phone, `tel:+${digits(contact.phone)}`],
     contact.email && ['Email', contact.email, `mailto:${encodeURI(contact.email)}`], contact.address && ['Address', contact.address], contact.hours && ['Hours', contact.hours],
   ].filter(Boolean)
-  const owner = [says, note].filter(Boolean), host = new URL(site).host
+  const owner = [order.pickup && `You chose local pickup, ${between(order.pickup)}.`, says, !order.pickup && note].filter(Boolean), host = new URL(site).host
   const why = `You get this email because an order was sent with this address at ${host}. If it was not you, you can ignore it.`
 
   const text = [
