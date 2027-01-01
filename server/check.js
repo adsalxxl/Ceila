@@ -186,6 +186,7 @@ export function settings(body, now) {
     ...(o.open === undefined ? {} : { 'orders.open': () => flag(o.open) }),
     ...(o.says === undefined ? {} : { 'orders.says': () => text(o.says, 300, { lines: true }) }),
     ...(p.on === undefined ? {} : { 'pickup.on': () => flag(p.on) }),
+    ...(p.where === undefined && p.on !== true ? {} : { 'pickup.where': () => { const s = text(hours.where, 200, { lines: true }); if (!s && hours.on) throw 'Write where shoppers pick up their order.'; return s } }),
     ...(p.price === undefined ? {} : { 'pickup.price': () => money(p.price) }),
     ...(p.from === undefined && p.until === undefined ? {} : { 'pickup.from': () => time(hours.from), 'pickup.until': () => { if (time(hours.until) <= hours.from) throw 'This has to be later than the beginning.'; return hours.until } }),
     ...(body.timeZone === undefined ? {} : { timeZone: () => { try { return new Intl.DateTimeFormat('en', { timeZone: body.timeZone }).resolvedOptions().timeZone } catch { throw 'Choose a time zone from the list.' } } }),
@@ -338,7 +339,7 @@ export function shopperOrder(body) {
     // A page from before there was this field sends none at all.
     email: () => { if (body.email === undefined) throw 'We need your email address too. If you see no field for it, reload the page: what you typed stays.'; return mailbox(body.email) },
     phone: () => readPhone(latinDigits(text(body.phone ?? '', 40)), body.country),
-    address: () => { if (pickup) return ''; const s = text(body.address ?? '', 300, { lines: true }); if ([...s].length < 3) throw 'Write where it should go.'; return s },
+    address: () => { const s = text(body.address ?? '', 300, { lines: true }); if ([...s].length < 3) throw 'Write your address.'; return s },
     note: () => text(body.note ?? '', 500, { lines: true }),
   })
   return { lines, coupon, pickup, ...who, key: body.key, total: Math.round(body.total * 100) }

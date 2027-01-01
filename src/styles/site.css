@@ -166,6 +166,10 @@ dialog .qty button:hover { background: var(--shade); }
 .order-way { display: grid; gap: var(--sp-2); min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .order-way legend { padding: 0; margin-block-end: var(--sp-2); }
 .order-way > div:first-of-type { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.pickup-says { display: grid; gap: var(--sp-3); margin: var(--sp-2) 0 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-3); background: var(--sunken); }
+.pickup-says[hidden] { display: none; }
+.pickup-says dt { color: var(--quiet); font-size: var(--t-small); }
+.pickup-says dd { margin: 0; overflow-wrap: anywhere; }
 .order-way small { color: var(--quiet); font-size: var(--t-small); }
 /* On a low screen the whole bag scrolls, and only the button stays */
 @media (max-height: 47rem) {

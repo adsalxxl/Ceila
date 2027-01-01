@@ -28,8 +28,9 @@ Orders that `main` takes have neither. At the next start here they get a link; w
 
 ## Local pickup
 
-Settings `pickup: { on, price, from, until }` (Shop details, Local pickup), off at first, free, 14:00 to 17:00. While it is on, the order form asks
-for shipping or pickup, and pickup needs no address; the form shows the hours and the address of Contact. `orders.pickup` keeps the hours as they
+Settings `pickup: { on, price, from, until, where }` (Shop details, Local pickup), off at first, free, 14:00 to 17:00. `where` is the pickup address,
+plain text, needed to switch it on (a map may come later). The choice stands at the end of the order form; pickup shows the address and the hours.
+The customer's own address is needed either way. `orders.pickup` keeps the hours as they
 were when she ordered (`14:00-17:00`), `''` is shipping. The state stays `sent`; for pickup every screen and the email call it "Ready". An order that
 asks for pickup after it was switched off is refused with `changed`, like a price that changed.
 

@@ -76,10 +76,10 @@ export const checkBag = (coupon = '', pickup = false) => ask('/check', { lines: 
 
 const TRY = 'ceila.order'
 let last = read(TRY)
-/** Sends everything that is not sold out: { name, email, phone, country, address or pickup, note, coupon, total } and `website`, the field nobody sees. Gives { number, whatsapp, link }
+/** Sends everything that is not sold out: { name, email, phone, country, address, pickup, note, coupon, total } and `website`, the field nobody sees. Gives { number, whatsapp, link }
     and takes what was ordered out of the bag. total is the one she saw; when it is not right any more the Error has code 'changed' and the new quote. */
 export async function sendOrder({ name, email, phone, country, address, pickup = false, note = '', coupon = '', total, website = '' }) {
-  const sent = counted(), body = { lines: plain(sent), name, email, phone, country: country || undefined, ...(pickup ? { pickup } : { address }), note, coupon: coupon || undefined, total, website }
+  const sent = counted(), body = { lines: plain(sent), name, email, phone, country: country || undefined, address, pickup: pickup || undefined, note, coupon: coupon || undefined, total, website }
   // The same order twice (a second tap, an answer that was lost) has the same key; anything changed makes it another one.
   // What is kept is a sum of it, not her address.
   const of = String([...JSON.stringify(body)].reduce((h, c) => (Math.imul(h, 31) + c.codePointAt(0)) | 0, 7))

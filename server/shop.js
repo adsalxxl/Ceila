@@ -24,7 +24,7 @@ const SETTINGS = {
   shipping: { price: null, note: '' },
   orders: { open: false, says: '' },
   // Shoppers fetch their order themselves, within these hours. The price is 0 unless the owner asks for one.
-  pickup: { on: false, price: 0, from: '14:00', until: '17:00' },
+  pickup: { on: false, price: 0, from: '14:00', until: '17:00', where: '' },
 }
 const ZONE = 'Asia/Damascus'
 export const SITE = 'https://ceila.saltimedia.com'

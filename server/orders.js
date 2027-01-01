@@ -176,7 +176,7 @@ export function orders({ db, all, one, run, out, today, costs, prices, settings,
       if (!r) return null
       if (r.state === 'done' || r.state === 'cancelled') return { state: r.state, number: r.number }
       return {
-        state: r.state, number: r.number, day: r.day, pickup: pickupOf(r), goods: r.goods / 100, coupon: r.coupon, off: r.off / 100, shipping: r.shipping === null ? null : r.shipping / 100, total: r.total / 100,
+        state: r.state, number: r.number, day: r.day, pickup: r.pickup ? { ...pickupOf(r), where: settings().pickup.where || settings().contact.address } : null, goods: r.goods / 100, coupon: r.coupon, off: r.off / 100, shipping: r.shipping === null ? null : r.shipping / 100, total: r.total / 100,
         lines: linesOf(r.id).map((l) => ({ name: l.name, qty: l.qty, was: l.was / 100, price: l.price / 100, sum: (l.price * l.qty) / 100, photo: photoOf(l), design: l.design, letters: l.letters })),
       }
     },

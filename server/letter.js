@@ -35,7 +35,7 @@ export function letter(order, { site, contact, says, note, currency }) {
     contact.whatsapp && ['WhatsApp', contact.whatsapp, `https://wa.me/${digits(contact.whatsapp)}`], contact.phone && ['Phone', contact.phone, `tel:+${digits(contact.phone)}`],
     contact.email && ['Email', contact.email, `mailto:${encodeURI(contact.email)}`], contact.address && ['Address', contact.address], contact.hours && ['Hours', contact.hours],
   ].filter(Boolean)
-  const owner = [order.pickup && `You chose local pickup, ${between(order.pickup)}.`, says, !order.pickup && note].filter(Boolean), host = new URL(site).host
+  const owner = [order.pickup && `You chose local pickup, ${between(order.pickup)}.${order.pickup.where ? `\nPickup address: ${order.pickup.where}` : ''}`, says, !order.pickup && note].filter(Boolean), host = new URL(site).host
   const why = `You get this email because an order was sent with this address at ${host}. If it was not you, you can ignore it.`
 
   const text = [

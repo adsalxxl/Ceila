@@ -80,14 +80,15 @@ const wayHtml = () => {
   if (!pickup) return ''
   const one = (v, name, price, on) => `<label class="opt"><input type="radio" name="way" value="${v}"${on ? ' checked' : ''}><span class="chip">${name}${price === null ? '' : ` <small>${price ? money(price) : B.free}</small>`}</span></label>`
   return `<fieldset class="order-way"><legend class="field-label">${B.form.way}</legend><div>${one('shipping', B.shipping, shipping.price, true)}${one('pickup', B.pickup, pickup.price)}</div>
-    <div class="hint" data-pickup-says hidden><p>${B.form.pickupHint(between(pickup))}</p>${pickup.where ? `<p class="order-says"${auto(pickup.where)}>${esc(pickup.where)}</p>` : ''}</div></fieldset>`
+    <dl class="pickup-says" data-pickup-says hidden>${pickup.where ? `<div><dt>${B.form.pickupWhere}</dt><dd class="order-says"${auto(pickup.where)}>${esc(pickup.where)}</dd></div>` : ''}<div><dt>${B.form.pickupWhen}</dt><dd>${between(pickup).replace(/^b/, 'B')}</dd></div></dl></fieldset>`
 }
 body.innerHTML = `<div class="bag-view" data-view="bag"></div>${orders.open ? `<form class="bag-view order" data-view="order" novalidate hidden>
   <div class="order-in">
     <button type="button" class="link is-light order-back" data-back>${B.back}</button>
-    ${wayHtml()}${FORM.map(fieldHtml).join('')}
+    ${FORM.map(fieldHtml).join('')}
     <div class="order-trap" aria-hidden="true"><label for="order-website">Website</label><input id="order-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
     ${orders.says ? `<p class="order-says"${auto(orders.says)}>${esc(orders.says)}</p>` : ''}
+    ${wayHtml()}
     <div class="order-parts" data-form-parts></div>
   </div>
   <div class="bag-end"><div data-form-total></div><p class="field-wrong" data-order-says role="alert"></p><button class="btn" type="submit">${B.send}</button></div>
@@ -210,7 +211,7 @@ if (form) {
   try { const d = JSON.parse(draft.get() || '{}'); for (const k of FIELDS) if (typeof d[k] === 'string') field(k).value = d[k]; if (/^[A-Z]{2}$/.test(d.country)) { country = d.country; chosen = true } if (pickup && d.fetching) setTimeout(() => { choose(true); draw() }) } catch { /* then she starts with an empty form */ }
   const choose = (on) => { // shipping or pickup: what is asked, and what it costs
     fetching = on; form.elements.way.value = on ? 'pickup' : 'shipping'
-    $('[data-pickup-says]', form).hidden = !on; $('[data-field="address"]', form).hidden = on; field('address').required = !on
+    $('[data-pickup-says]', form).hidden = !on
   }
   // The shop does not offer it any more while this page is still open.
   noPickup = () => { choose(false); $('.order-way', form).remove() }
@@ -218,7 +219,7 @@ if (form) {
   form.addEventListener('input', (e) => {
     if (e.target === select) { country = select.value; chosen = true; show(); const n = phones?.without(field('phone').value, country); if (n !== undefined) field('phone').value = n; wrong('phone', '') }
     if (e.target === field('phone')) follow()
-    if (e.target.name === 'way') { choose(e.target.value === 'pickup'); wrong('address', ''); quote = null; draw(); ask(0) }
+    if (e.target.name === 'way') { choose(e.target.value === 'pickup'); quote = null; draw(); ask(0); if (fetching) $('[data-pickup-says]', form).scrollIntoView({ block: 'nearest' }) }
     // Which country only a guess of ours chose is not kept as hers.
     draft.set(JSON.stringify({ ...Object.fromEntries(FIELDS.map((k) => [k, field(k).value])), ...(chosen && country ? { country } : {}), ...(fetching ? { fetching } : {}) })); if (FIELDS.includes(e.target.name)) wrong(e.target.name, ''); says.textContent = ''
   })
@@ -229,7 +230,7 @@ if (form) {
     if (busy) return
     says.textContent = ''
     const v = Object.fromEntries(FIELDS.map((k) => [k, field(k).value.trim()]))
-    const missing = { name: v.name ? '' : B.form.needName, email: !v.email ? B.form.needEmail : field('email').validity.typeMismatch || !/@.+\../.test(v.email) ? B.form.wrongEmail : '', phone: !/\p{Nd}/u.test(v.phone) ? B.form.needPhone : phones?.wrongWith(v.phone, country, B.form) || '', address: v.address || fetching ? '' : B.form.needAddress, note: '' }
+    const missing = { name: v.name ? '' : B.form.needName, email: !v.email ? B.form.needEmail : field('email').validity.typeMismatch || !/@.+\../.test(v.email) ? B.form.wrongEmail : '', phone: !/\p{Nd}/u.test(v.phone) ? B.form.needPhone : phones?.wrongWith(v.phone, country, B.form) || '', address: v.address ? '' : B.form.needAddress, note: '' }
     for (const k of FIELDS) wrong(k, missing[k])
     const first = FIELDS.find((k) => missing[k])
     if (first) return (first === 'phone' && missing.phone === B.form.needCountry ? select : field(first)).focus()

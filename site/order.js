@@ -36,7 +36,7 @@ export function orderPage(order, nonce) {
   }
   return page(`<div class="track">
   <header class="track-head"><h1>${O.title(`<span dir="ltr">${esc(order.number)}</span>`)}</h1><p>${O.came(`<time datetime="${order.day}">${dayText(order.day)}</time>`)}</p></header>
-  <section class="track-far" aria-label="${O.progress}"><ol class="thread">${STEPS.map((s, n) => `<li class="${n < at ? 'is-past' : n === at ? 'is-now' : ''}"${n === at ? ' aria-current="step"' : ''}><i></i>${s === 'sent' && order.pickup ? O.ready : O.steps[s]}</li>`).join('')}</ol><p class="track-lead">${order.pickup && order.state === 'sent' ? O.isReady : O.says[order.state]}</p>${order.pickup ? `<p>${O.pickup(between(order.pickup))}</p>` : ''}</section>
+  <section class="track-far" aria-label="${O.progress}"><ol class="thread">${STEPS.map((s, n) => `<li class="${n < at ? 'is-past' : n === at ? 'is-now' : ''}"${n === at ? ' aria-current="step"' : ''}><i></i>${s === 'sent' && order.pickup ? O.ready : O.steps[s]}</li>`).join('')}</ol><p class="track-lead">${order.pickup && order.state === 'sent' ? O.isReady : O.says[order.state]}</p>${order.pickup ? `<div class="track-pickup"><p>${O.pickup(between(order.pickup))}</p>${order.pickup.where ? `<p class="order-says" dir="auto">${esc(order.pickup.where)}</p>` : ''}</div>` : ''}</section>
   <section class="track-pieces"><h2>${O.pieces}</h2><ul>${order.lines.map(piece).join('')}</ul></section>
   <section class="track-sums"><h2>${O.sums}</h2>${sums(order)}</section>
   ${reach()}
